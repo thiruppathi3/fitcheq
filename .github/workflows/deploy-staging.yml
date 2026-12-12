@@ -1,11 +1,12 @@
 # Publishes the Expo web app, with STAGING settings and no trial logins, to the GitHub Pages site of a FORK.
 # It never runs in the main repository, whose Pages site is the live one.
 # One-time setup in the fork: enable Actions; Settings > Pages > Source: "GitHub Actions";
-# Settings > Environments > github-pages: allow the branch below.
+# Settings > Environments > github-pages: allow the branch below (main).
+# In the fork, main is the staging branch: merge work into it to deploy. The live repository's branches are unaffected.
 name: Deploy staging to GitHub Pages
 on:
   push:
-    branches: [thiru/react-native-migration]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

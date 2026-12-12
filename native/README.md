@@ -37,7 +37,7 @@ into `.env.development.local` (git-ignored). Only development runs read that fil
 ## Staging site
 
 `.github/workflows/deploy-staging.yml` publishes the web app with staging settings to the GitHub Pages site of a fork (it never runs in the
-main repository, whose Pages site is live). Push the branch to the fork to deploy. The site has no trial-login buttons; give testers a login.
+main repository, whose Pages site is live). Merge into the fork's `main` to deploy. The site has no trial-login buttons; give testers a login.
 
 ## Check it
 
