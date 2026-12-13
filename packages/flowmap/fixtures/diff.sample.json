@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "base": { "ref": "main", "sha": "0123456789ab" },
+  "head": { "ref": "feature/loyalty", "sha": "ba9876543210" },
+  "summary": { "added": 1, "removed": 0, "changed": 1, "moved": 0, "unchanged": 3 },
+  "flows": [
+    {
+      "flowId": "pricing/calculateCartPrice",
+      "feature": "Checkout",
+      "status": "changed",
+      "counts": { "added": 1, "removed": 0, "changed": 1, "moved": 0, "unchanged": 3 },
+      "deviations": [
+        {
+          "path": ["pricing/calculateCartPrice", "pricing/calculateLoyaltyDiscount"],
+          "pathLabels": ["Place order", "Loyalty discount"],
+          "change": "added", "testReach": false,
+          "before": null,
+          "after": { "file": "src/pricing/loyalty.ts", "line": 5, "hash": "00000000bbbb0001", "position": 3 }
+        },
+        {
+          "path": ["pricing/calculateCartPrice", "pricing/calculatePlatformFee"],
+          "pathLabels": ["Place order", "Platform fee"],
+          "change": "changed", "testReach": false,
+          "before": { "file": "src/pricing/fees.ts", "line": 42, "hash": "00000000aaaa0002", "position": 1 },
+          "after": { "file": "src/pricing/fees.ts", "line": 42, "hash": "00000000bbbb0002", "position": 1 }
+        }
+      ]
+    }
+  ]
+}

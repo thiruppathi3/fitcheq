@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "generator": { "name": "hand-written-fixture", "version": "0.0.0" },
+  "project": "Sample Shop",
+  "flows": [
+    {
+      "id": "pricing/calculateCartPrice",
+      "label": "Cart price",
+      "description": "What the customer pays for a cart",
+      "feature": "Checkout",
+      "actor": "Customer",
+      "trigger": { "type": "tap", "text": "Place order" },
+      "touches": ["Cart", "Coupon"],
+      "root": {
+        "id": "pricing/calculateCartPrice", "kind": "entry", "label": "Place order",
+        "source": { "file": "src/pricing/cart.ts", "line": 10 }, "hash": "a1b2c3d4e5f60718",
+        "testReach": true,
+        "children": [
+          { "id": "pricing/calculateItemsSubtotal", "kind": "step", "label": "Items subtotal", "layer": "business",
+            "source": { "file": "src/pricing/subtotal.ts", "line": 3 }, "hash": "00000000aaaa0001", "testReach": true, "children": [] },
+          { "id": "pricing/calculatePlatformFee", "kind": "step", "label": "Platform fee", "layer": "business",
+            "description": "Tiered percentage of subtotal, capped",
+            "source": { "file": "src/pricing/fees.ts", "line": 42 }, "hash": "00000000aaaa0002", "testReach": false, "children": [] },
+          { "id": "pricing/applyDiscounts", "kind": "step", "label": "Discounts", "layer": "business",
+            "source": { "file": "src/pricing/discounts.ts", "line": 8 }, "hash": "00000000aaaa0003", "testReach": true,
+            "children": [
+              { "id": "pricing/pickBestCoupon", "kind": "step", "label": "Pick best coupon", "layer": "business",
+                "source": { "file": "src/pricing/discounts.ts", "line": 30 }, "hash": "00000000aaaa0004", "testReach": true, "children": [] }
+            ] },
+          { "id": "pricing/goToPayment", "kind": "portal", "label": "Pay for the order", "linksTo": "payment/payForOrder",
+            "source": { "file": "src/pricing/cart.ts", "line": 22 }, "hash": "00000000aaaa0005", "children": [] },
+          { "id": "pricing/priceReady", "kind": "outcome", "outcome": "ok", "label": "Price shown", "edgeLabel": "ok",
+            "source": { "file": "src/pricing/cart.ts", "line": 24 }, "hash": "00000000aaaa0006", "children": [] }
+        ]
+      }
+    }
+  ]
+}

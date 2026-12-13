@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "project": "Sample Shop",
+  "baseBranch": "main",
+  "sources": { "include": ["src/**/*.ts"], "exclude": ["**/*.test.ts"] },
+  "actors": ["Customer", "Admin"],
+  "layers": ["ui", "client", "auth", "business", "api", "db"],
+  "entities": ["Cart", "Coupon"],
+  "lint": { "severity": "warn", "paths": ["src/pricing/**"], "maxFunctionLines": 30 }
+}

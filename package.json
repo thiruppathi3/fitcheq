@@ -5,14 +5,15 @@
   "scripts": {
     "test:db": "node supabase/tests/db.test.mjs",
     "seed": "node scripts/seed-trial.mjs",
-    "test": "npm run test:db && npm run test:function && npm run test:contract && npm run test:onboard",
+    "test": "npm run test:db && npm run test:function && npm run test:contract && npm run test:onboard && npm run test:flowmap",
     "test:function": "node --test supabase/tests/admin-function.test.mjs",
     "test:contract": "node --test supabase/tests/contract.test.mjs",
     "test:onboard": "node --test tests/onboard.test.mjs",
     "onboard:owner": "node scripts/onboard-owner.mjs",
     "onboard:check": "node scripts/onboard-staging-check.mjs",
     "contract:update": "node supabase/contract/update.mjs",
-    "contract:check": "node supabase/contract/check.mjs"
+    "contract:check": "node supabase/contract/check.mjs",
+    "test:flowmap": "npm --prefix packages/flowmap ci --no-audit --no-fund && npm --prefix packages/flowmap test && node packages/flowmap/scripts/check-portable.mjs --root packages/flowmap --terms fitcheq,supabase,inraa,plotskart,prozone && node packages/flowmap/scripts/validate.mjs config flowmap.config.json"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.11",

@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://flowmap.dev/schemas/diff.v1.json",
+  "title": "flowmap diff.json (v1)",
+  "description": "Difference between two flow.json files (base and head). Read by the renderer and by AI reviewers.",
+  "type": "object",
+  "required": ["schemaVersion", "base", "head", "summary", "flows"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "base": { "$ref": "#/$defs/revision" },
+    "head": { "$ref": "#/$defs/revision" },
+    "summary": { "$ref": "#/$defs/counts" },
+    "flows": { "type": "array", "items": { "$ref": "#/$defs/flowDiff" } }
+  },
+  "$defs": {
+    "revision": {
+      "type": "object",
+      "required": ["ref"],
+      "additionalProperties": false,
+      "properties": { "ref": { "type": "string" }, "sha": { "type": "string" } }
+    },
+    "counts": {
+      "type": "object",
+      "required": ["added", "removed", "changed", "moved", "unchanged"],
+      "additionalProperties": false,
+      "properties": {
+        "added": { "type": "integer", "minimum": 0 },
+        "removed": { "type": "integer", "minimum": 0 },
+        "changed": { "type": "integer", "minimum": 0 },
+        "moved": { "type": "integer", "minimum": 0 },
+        "unchanged": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "snapshot": {
+      "type": "object",
+      "required": ["file", "line", "hash"],
+      "additionalProperties": false,
+      "properties": {
+        "file": { "type": "string" },
+        "line": { "type": "integer", "minimum": 1 },
+        "hash": { "type": "string" },
+        "position": { "type": "integer", "minimum": 0, "description": "Index among its siblings." }
+      }
+    },
+    "deviation": {
+      "type": "object",
+      "required": ["path", "pathLabels", "change", "before", "after"],
+      "additionalProperties": false,
+      "properties": {
+        "path": { "type": "array", "items": { "type": "string" }, "minItems": 1, "description": "Node ids from the flow root to the node where the flow differs." },
+        "pathLabels": { "type": "array", "items": { "type": "string" }, "minItems": 1, "description": "Same path, human labels, same length as path." },
+        "change": { "enum": ["added", "removed", "changed", "moved"] },
+        "testReach": { "type": ["boolean", "null"], "description": "On the head side. false means no test reaches this step." },
+        "before": { "oneOf": [{ "$ref": "#/$defs/snapshot" }, { "type": "null" }], "description": "null when added." },
+        "after": { "oneOf": [{ "$ref": "#/$defs/snapshot" }, { "type": "null" }], "description": "null when removed." }
+      }
+    },
+    "flowDiff": {
+      "type": "object",
+      "required": ["flowId", "feature", "status", "counts", "deviations"],
+      "additionalProperties": false,
+      "properties": {
+        "flowId": { "type": "string" },
+        "feature": { "type": "string" },
+        "status": { "enum": ["added", "removed", "changed", "unchanged"] },
+        "counts": { "$ref": "#/$defs/counts" },
+        "deviations": { "type": "array", "items": { "$ref": "#/$defs/deviation" }, "description": "Ordered, first deviation first." }
+      }
+    }
+  }
+}
