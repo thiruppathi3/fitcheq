@@ -13,7 +13,7 @@
     "onboard:check": "node scripts/onboard-staging-check.mjs",
     "contract:update": "node supabase/contract/update.mjs",
     "contract:check": "node supabase/contract/check.mjs",
-    "test:flowdelta": "npm --prefix packages/flowdelta ci --no-audit --no-fund && npm --prefix packages/flowdelta test && node packages/flowdelta/scripts/check-portable.mjs --root packages/flowdelta --terms fitcheq,supabase,inraa,plotskart,prozone && node packages/flowdelta/scripts/validate.mjs config flowdelta.config.json && npm run flowdelta:check && npm run flowdelta:skills -- --check",
+    "test:flowdelta": "npm --prefix packages/flowdelta test && node packages/flowdelta/scripts/check-portable.mjs --root packages/flowdelta --terms fitcheq,supabase,inraa,plotskart,prozone && node packages/flowdelta/scripts/validate.mjs config flowdelta.config.json && npm run flowdelta:check && npm run flowdelta:skills -- --check",
     "flowdelta:check": "node packages/flowdelta/scripts/check.mjs --dir docs/flowdelta --root .",
     "flowdelta:sync": "node packages/flowdelta/scripts/sync.mjs --dir docs/flowdelta --root .",
     "flowdelta:setup": "node packages/flowdelta/scripts/setup.mjs --root .",

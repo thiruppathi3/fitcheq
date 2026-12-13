@@ -7,15 +7,13 @@ import type { ReactNode } from 'react';
 import { setClient } from '@/lib/supabase';
 import { SessionProvider } from '@/session/Session';
 import { ToastProvider } from '@/ui/Toast';
-import { Gate } from '@/app/_layout';
+import { Gate } from '@/screens/Gate';
 import StaffHome from '@/app/(staff)/index';
 import MemberLayout, { unstable_settings } from '@/app/(member)/_layout';
 import { StaffProvider } from './staff/StaffContext';
 
 const mockLinks = { preview: null as string | null };
 jest.mock('@/lib/links', () => ({ previewFromLocation: () => mockLinks.preview, asFromLocation: () => null, clearHash: () => undefined }));
-
-jest.mock('@expo-google-fonts/inter', () => ({ Inter_400Regular: 1, Inter_500Medium: 1, Inter_600SemiBold: 1, Inter_700Bold: 1, Inter_800ExtraBold: 1, useFonts: () => [true] }));   // the root layout loads fonts, which needs a native module
 
 jest.mock('expo-router', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports

@@ -56,7 +56,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return () => { off = true; subscription.unsubscribe(); };
   }, [boot, startPreview, qc]);
 
-  /** @step Start the sign-in  @layer client   The button shows “Signing in…” and cannot be pressed twice. */
+  /** @step Start the sign-in  @layer client   Signs in with the server, then loads who the person is (their profile and gym) so the app can open. */
   const signIn = useCallback(async (phone: string, password: string) => { await doSignIn(phone, password); await boot(); }, [boot]);
 
   const signOut = useCallback(async () => {

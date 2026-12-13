@@ -13,3 +13,4 @@
 - ESLint rules (`eslint/index.cjs`): `flowdelta/step-size` and `flowdelta/step-name`, for functions tagged `@step` or `@flow`; limits come from the config's `lint` section; warnings by default. `lint.paths` is now optional.
 - Viewer: the green outline is gone; only untested nodes get a dashed red outline (tested and unknown nodes stay plain), plus the "no test" text.
 - Setup (`scripts/setup.mjs`): checks and fixes the git pre-commit hook, the Claude Code guard against `--no-verify` (`scripts/guard-commit.mjs`, a PreToolUse hook), and the installed skills. The author and sync skills stop until `setup --check` passes; the review skill reports it.
+- Guard: refuses any abbreviation of `--no-verify` that git accepts, `--config-env` and every other option that sets `core.hooksPath`, and finds `git` behind wrappers (`env -i`, `sudo -u x`, `timeout`, `xargs`, backticks, `$(...)`); `-uno` is no longer mistaken for `-n`. Found by the code review.

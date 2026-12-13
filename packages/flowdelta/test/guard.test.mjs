@@ -22,6 +22,21 @@ const blocked = [
   'sudo git commit --no-verify',
   '/usr/bin/git commit --no-verify',
   'git commit --amend --no-verify --no-edit',
+  'git commit --no-verif -m x',          // git accepts any unambiguous abbreviation
+  'git commit --no-veri -m x',
+  'git commit --no-v',
+  'git --config-env=core.hooksPath=H commit -m x',
+  'git --config-env core.hooksPath=H commit -m x',
+  'env -i git commit -n -m x',
+  'env -u X git commit -n',
+  'sudo -u root git commit -n',
+  'timeout 60 git commit -n -m x',
+  'nice -n 5 git commit --no-verify',
+  'xargs git commit -n',
+  '`git commit -n`',
+  'echo $(git commit -n)',
+  'GIT_CONFIG_PARAMETERS="core.hookspath=/dev/null" git commit -m x',
+  'git commit -nu',
 ];
 const allowed = [
   'git commit -m "x"',
@@ -33,6 +48,13 @@ const allowed = [
   'git commit --amend --no-edit',
   'git commit --allow-empty -m x',
   'git commit -mn',                      // the message is "n"
+  'git commit -uno -m x',                // -u with the value "no"
+  'git commit --no-edit',
+  'git commit --no-status',
+  'git commit --verify',
+  'env -i git status',
+  'sudo -u root git log -n 3',
+  'xargs echo -n',
   'git commit -m "x" -S',
   'git status',
   'git log -n 5',

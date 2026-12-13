@@ -183,9 +183,9 @@
                   },
                   {
                     "source": {
-                      "file": "native/src/app/_layout.tsx",
-                      "line": 19,
-                      "endLine": 38
+                      "file": "native/src/screens/Gate.tsx",
+                      "line": 11,
+                      "endLine": 30
                     },
                     "hash": "c166a8f67d8914de",
                     "testReach": true,
@@ -254,7 +254,7 @@
             ],
             "id": "signIn#2",
             "symbol": "signIn",
-            "description": "The button shows “Signing in…” and cannot be pressed twice.",
+            "description": "Signs in with the server, then loads who the person is (their profile and gym) so the app can open.",
             "layer": "client",
             "kind": "step",
             "label": "Start the sign-in"
@@ -448,9 +448,9 @@
                   },
                   {
                     "source": {
-                      "file": "native/src/app/_layout.tsx",
-                      "line": 19,
-                      "endLine": 38
+                      "file": "native/src/screens/Gate.tsx",
+                      "line": 11,
+                      "endLine": 30
                     },
                     "hash": "c166a8f67d8914de",
                     "testReach": true,
@@ -519,7 +519,7 @@
             ],
             "id": "signIn#2",
             "symbol": "signIn",
-            "description": "The button shows “Signing in…” and cannot be pressed twice.",
+            "description": "Signs in with the server, then loads who the person is (their profile and gym) so the app can open.",
             "layer": "client",
             "kind": "step",
             "label": "Start the sign-in"
@@ -713,9 +713,9 @@
                   },
                   {
                     "source": {
-                      "file": "native/src/app/_layout.tsx",
-                      "line": 19,
-                      "endLine": 38
+                      "file": "native/src/screens/Gate.tsx",
+                      "line": 11,
+                      "endLine": 30
                     },
                     "hash": "c166a8f67d8914de",
                     "testReach": true,
@@ -785,7 +785,7 @@
             ],
             "id": "signIn#2",
             "symbol": "signIn",
-            "description": "The button shows “Signing in…” and cannot be pressed twice.",
+            "description": "Signs in with the server, then loads who the person is (their profile and gym) so the app can open.",
             "layer": "client",
             "kind": "step",
             "label": "Start the sign-in"

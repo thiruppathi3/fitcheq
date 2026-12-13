@@ -33,6 +33,7 @@ jobs:
       - run: npm run test:function
       - run: npm run test:contract
       - run: npm run test:onboard
+      - run: npm --prefix packages/flowdelta ci --no-audit --no-fund   # the module's own dependencies (not needed to run the app's tests)
       - run: npm run test:flowdelta   # flowdelta module: schemas, validator, portability (no project names inside it)
 
   # the React Native (Expo) app in native/: types, lint, component tests, then the web export opened in headless Chrome for all three roles
