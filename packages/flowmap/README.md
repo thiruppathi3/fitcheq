@@ -46,10 +46,29 @@ The module must not know which project hosts it. `scripts/check-portable.mjs --r
 ## Licence
 MIT, see [LICENSE](LICENSE).
 
-## Generated files are never committed
-`flow.json`, `diff.json` and the HTML pages are developer conveniences, created on demand and kept out of git (`outDir` in the config, default `.flowmap/`; the host project git-ignores it). Code snippets shown in the viewer are read from the code at render time (`--root`, and `--git-base <ref>` for the "before" code) and are never stored in `flow.json`.
+## Maps are committed, and checked
+Flow maps are **kept in the repository on purpose** (`outDir` in the config, default `docs/flowmap/`), so nobody has to rebuild them:
 
+| File | What it is |
+| --- | --- |
+| `<name>.flow.json` | The map. Each node has the code's own name (`symbol`), a human `label` and `description`, `source` (file, line, endLine), a hash of those lines and test reach |
+| `<name>.map.html` | Its page: self-contained, click to open next steps, details pane with description and code snippet. Generated; never edited by hand |
+
+Two things are **not** committed: code snippets inside `flow.json` (they are read from the code when the page is rendered) and per-PR diff pages (`scratchDir`, default `.flowmap/`, git-ignored).
+
+**Staying fresh.** `check` recomputes each node's hash from the current code and re-renders each page in memory:
 ```bash
-node scripts/render.mjs --flow .flowmap/x.flow.json --root . -o .flowmap/map.html
-node scripts/render.mjs --base .flowmap/base.json --head .flowmap/head.json --root . --git-base main -o .flowmap/diff.html
+node scripts/check.mjs --dir docs/flowmap --root .     # exit 1 and a list of stale steps if the map fell behind
+node scripts/sync.mjs  --dir docs/flowmap --root .     # re-render the pages
+node scripts/sync.mjs  --dir docs/flowmap --root . --accept-hashes   # after confirming the map still describes the changed code
+```
+Three layers keep it honest: a **git pre-commit hook** (`.githooks/pre-commit`, enabled per clone), the same check in **CI**, and an **agent skill** (`flowmap-sync`) that tells an agent how to review a stale step and update the map. Optionally add a Claude Code hook that runs the check before any `git commit`:
+```json
+{ "hooks": { "PreToolUse": [ { "matcher": "Bash", "hooks": [ { "type": "command", "command": "case \"$CLAUDE_TOOL_INPUT\" in *'git commit'*) npm run --silent flowmap:check ;; esac" } ] } ] } }
+```
+Limits: with hand-mapped flows, `check` can only see that code behind a *mapped* step changed. It cannot see brand-new code that belongs in a flow; the extractor (Phase 4) closes that gap.
+
+Per-PR diff pages:
+```bash
+node scripts/render.mjs --base docs/flowmap/x.flow.json --head <head.flow.json> --root . --git-base main -o .flowmap/diff.html
 ```

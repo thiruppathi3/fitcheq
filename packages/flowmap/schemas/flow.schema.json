@@ -66,7 +66,7 @@
         "edgeLabel": { "type": "string", "description": "Text on the curve from the parent, e.g. 'missing' or 'ok'." },
         "linksTo": { "type": "string", "description": "Flow id this portal jumps to. Only for kind=portal." },
         "source": { "$ref": "#/$defs/source" },
-        "hash": { "type": "string", "pattern": "^[a-f0-9]{8,64}$", "description": "Hash of the normalised function body, helpers folded in. Ignores whitespace and comments." },
+        "hash": { "type": "string", "pattern": "^[a-f0-9]{8,64}$", "description": "v1 rule: sha256 of the node's source lines (source.line to source.endLine, or the one line) with all whitespace removed, first 16 hex characters. `check` recomputes it to find maps that no longer match the code." },
         "testReach": { "type": ["boolean", "null"], "description": "true if some test reaches this step, false if none, null if unknown." },
         "children": { "type": "array", "items": { "$ref": "#/$defs/node" }, "description": "Ordered: call order, left to right in the map." }
       },

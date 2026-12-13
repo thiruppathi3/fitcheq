@@ -4,13 +4,49 @@
   "project": "Fitcheq",
   "baseBranch": "main",
   "sources": {
-    "include": ["native/src/**/*.ts", "native/src/**/*.tsx", "supabase/functions/**/*.ts", "scripts/**/*.mjs"],
-    "exclude": ["**/*.test.ts", "**/*.test.tsx", "**/node_modules/**"]
+    "include": [
+      "native/src/**/*.ts",
+      "native/src/**/*.tsx",
+      "supabase/functions/**/*.ts",
+      "scripts/**/*.mjs"
+    ],
+    "exclude": [
+      "**/*.test.ts",
+      "**/*.test.tsx",
+      "**/node_modules/**"
+    ]
   },
   "adapter": "typescript",
-  "actors": ["Owner", "Trainer", "Member", "Operator", "System"],
-  "layers": ["ui", "client", "auth", "business", "api", "db"],
-  "entities": ["Gym", "Member", "Trainer", "FeePlan", "Payment", "Workout", "Meal", "Weight", "Event", "Notice", "Template"],
+  "outDir": "docs/flowmap",
+  "scratchDir": ".flowmap",
+  "actors": [
+    "Owner",
+    "Trainer",
+    "Member",
+    "Operator",
+    "System"
+  ],
+  "layers": [
+    "ui",
+    "client",
+    "auth",
+    "business",
+    "api",
+    "db"
+  ],
+  "entities": [
+    "Gym",
+    "Member",
+    "Trainer",
+    "FeePlan",
+    "Payment",
+    "Workout",
+    "Meal",
+    "Weight",
+    "Event",
+    "Notice",
+    "Template"
+  ],
   "features": [
     "Sign in & account",
     "People",
@@ -25,11 +61,19 @@
   ],
   "lint": {
     "severity": "warn",
-    "paths": ["native/src/flows/**"],
+    "paths": [
+      "native/src/flows/**"
+    ],
     "maxFunctionLines": 30,
     "maxParams": 4,
     "maxDepth": 3,
     "maxStepsPerOrchestrator": 8,
-    "bannedNames": ["^handle[A-Z]?", "^process[A-Z]?", "^doStuff", "^tmp$", "^data$"]
+    "bannedNames": [
+      "^handle[A-Z]?",
+      "^process[A-Z]?",
+      "^doStuff",
+      "^tmp$",
+      "^data$"
+    ]
   }
 }

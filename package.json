@@ -13,7 +13,10 @@
     "onboard:check": "node scripts/onboard-staging-check.mjs",
     "contract:update": "node supabase/contract/update.mjs",
     "contract:check": "node supabase/contract/check.mjs",
-    "test:flowmap": "npm --prefix packages/flowmap ci --no-audit --no-fund && npm --prefix packages/flowmap test && node packages/flowmap/scripts/check-portable.mjs --root packages/flowmap --terms fitcheq,supabase,inraa,plotskart,prozone && node packages/flowmap/scripts/validate.mjs config flowmap.config.json"
+    "test:flowmap": "npm --prefix packages/flowmap ci --no-audit --no-fund && npm --prefix packages/flowmap test && node packages/flowmap/scripts/check-portable.mjs --root packages/flowmap --terms fitcheq,supabase,inraa,plotskart,prozone && node packages/flowmap/scripts/validate.mjs config flowmap.config.json && npm run flowmap:check",
+    "flowmap:check": "node packages/flowmap/scripts/check.mjs --dir docs/flowmap --root .",
+    "flowmap:sync": "node packages/flowmap/scripts/sync.mjs --dir docs/flowmap --root .",
+    "flowmap:hooks": "git config core.hooksPath .githooks && echo 'flowmap pre-commit check enabled for this clone'"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.11",

@@ -20,7 +20,8 @@
         "exclude": { "type": "array", "items": { "type": "string" } }
       }
     },
-    "outDir": { "type": "string", "default": ".flowmap", "description": "Where generated flow.json, diff.json and HTML go. Always git-ignored: these are developer conveniences, never committed." },
+    "outDir": { "type": "string", "default": "docs/flowmap", "description": "Where the committed maps live: <name>.flow.json and its page <name>.map.html. Committed on purpose, so nobody has to regenerate them; `check` fails when they fall behind the code." },
+    "scratchDir": { "type": "string", "default": ".flowmap", "description": "Throwaway output such as per-PR diff pages. Git-ignored." },
     "adapter": { "type": "string", "default": "typescript", "description": "Extractor adapter name or module path." },
     "actors": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1, "uniqueItems": true },
     "triggers": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true, "default": ["tap", "route", "action", "schedule", "link", "command", "db"] },

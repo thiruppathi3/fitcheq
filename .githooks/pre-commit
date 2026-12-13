@@ -1,0 +1,8 @@
+#!/bin/sh
+# Blocks a commit when a committed flow map no longer matches the code behind it.
+# Enable once per clone:  npm run flowmap:hooks
+if ! npm run --silent flowmap:check; then
+  echo ""
+  echo "Commit blocked: update the flow map first (see the flowmap-sync skill), or skip once with: git commit --no-verify"
+  exit 1
+fi
