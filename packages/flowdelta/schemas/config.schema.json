@@ -179,6 +179,41 @@
     "tsconfig": {
       "type": "string",
       "description": "TypeScript adapter: path to the tsconfig.json whose path aliases (for example \"@/*\") resolve imports. Relative to the repo root. Optional."
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Used by scripts/gaps.mjs: which code should be in a flow.",
+      "properties": {
+        "scope": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Globs of the files that should be in a flow. Default: sources.include."
+        },
+        "ignore": {
+          "type": "array",
+          "description": "Files you decided not to map, each with the reason, so the gap list only shows real gaps.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "glob",
+              "reason"
+            ],
+            "properties": {
+              "glob": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

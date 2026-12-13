@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Coverage gaps: `scripts/gaps.mjs` lists source files (and with `--functions`, functions) that no committed flow points at; config `coverage.scope` and `coverage.ignore` (a glob and a reason each); `--strict` and `--json`.
 - Viewer: zoom (30%–250%) on every page: − / + buttons, the percentage button fits the map to the width (shift-click for 100%), keys `+` `-` `0`, and ctrl/cmd + wheel or pinch around the pointer. The drawing is scaled through its viewBox, so text stays sharp.
 - Overview page: right-click a node (or use the side panel) for **Show flow from here**, which starts the view at that node with a clickable breadcrumb trail and a **Show entire view** button; a "goes to flow" link to a flow outside the current view returns to the whole view first.
 - Whole-application page: the config key `overviewPage` makes `sync` write one page with every committed flow grouped as application > actor > feature > flow > steps (flows closed until clicked, portals jump to their target flow); `check` reports it when missing or out of date, and reports a flow id used in two map files. Viewer: an overview mode, flow labels without the redundant `(actor)` suffix there, a larger label room on flow nodes.

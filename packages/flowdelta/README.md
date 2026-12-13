@@ -93,6 +93,9 @@ The module must not know which project hosts it. `scripts/check-portable.mjs --r
 ## Licence
 MIT, see [LICENSE](LICENSE).
 
+## Coverage gaps
+`node scripts/gaps.mjs` (`npm run flowdelta:gaps` here) lists the source files that no committed flow points at, read with ts-morph from every map (hand-mapped and extracted). `--functions` also lists functions inside mapped files that no step covers; `--json` prints it for tools; `--strict` exits 1 while a gap is left. Code you decided not to map goes in the config's `coverage.ignore` as `{ "glob", "reason" }`, so what remains in the list is a real gap, and each reason is reviewable. `coverage.scope` limits the files considered (default: `sources.include`). It does not judge whether a covered file has a flow for every handler in it.
+
 ## Zoom
 Every page has − / + buttons in the header (30% to 250%). The percentage button fits the map to the width; shift-click returns to 100%. Keys `+`, `-` and `0`, and ctrl/cmd + wheel (or a trackpad pinch) zoom around the pointer. A plain wheel still scrolls.
 

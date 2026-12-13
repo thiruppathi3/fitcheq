@@ -74,5 +74,53 @@
       "^data$"
     ]
   },
-  "tsconfig": "native/tsconfig.json"
+  "tsconfig": "native/tsconfig.json",
+  "coverage": {
+    "ignore": [
+      {
+        "glob": "native/src/app/**/*.tsx",
+        "reason": "Route files only open a screen; the flow starts at the screen or sheet they open."
+      },
+      {
+        "glob": "native/src/screens/member/{DietScreen,WorkoutsScreen,Page,parts,RouteError,MemberContext}.tsx",
+        "reason": "Read-only member screens and their shared parts: no action to map."
+      },
+      {
+        "glob": "native/src/screens/staff/{ClientPerfScreen,TrainerPerfScreen,MembersScreen,StaffPage,RouteError,testUtils}.tsx",
+        "reason": "Read-only staff screens (lists and performance pages), their shared page and test helpers."
+      },
+      {
+        "glob": "native/src/screens/staff/nav.ts",
+        "reason": "Menu definition, no action."
+      },
+      {
+        "glob": "native/src/screens/PreviewBar.tsx",
+        "reason": "Sample-data preview bar, not part of a real flow."
+      },
+      {
+        "glob": "native/src/ui/**/*.tsx",
+        "reason": "Shared UI building blocks, not a feature."
+      },
+      {
+        "glob": "native/src/theme/*.ts",
+        "reason": "Design tokens."
+      },
+      {
+        "glob": "native/src/{config,lib/log,lib/mockClient,lib/supabase}.ts",
+        "reason": "Configuration and infrastructure."
+      },
+      {
+        "glob": "native/src/lib/telemetry/*.ts",
+        "reason": "Logging and error reporting, not a user flow."
+      },
+      {
+        "glob": "native/src/data/{types,staff}.ts",
+        "reason": "Types and read-only queries."
+      },
+      {
+        "glob": "native/src/lib/{body,dates,format,hours,hoursForm,links,password,perf,plan}.ts",
+        "reason": "Shared helpers: reached through the steps that call them, not an entry point of their own."
+      }
+    ]
+  }
 }

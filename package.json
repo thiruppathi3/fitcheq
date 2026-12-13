@@ -20,6 +20,7 @@
     "flowdelta:hooks": "npm run --silent flowdelta:setup",
     "flowdelta:extract": "node packages/flowdelta/scripts/extract.mjs --config flowdelta.config.json --root .",
     "flowdelta:diff": "node packages/flowdelta/scripts/diff.mjs --config flowdelta.config.json --root .",
+    "flowdelta:gaps": "node packages/flowdelta/scripts/gaps.mjs --dir docs/flowdelta --root .",
     "flowdelta:skills": "node packages/flowdelta/scripts/install-skills.mjs --to .claude/skills",
     "flowdelta:coverage": "npm --prefix native test -- --silent --coverage --coverageReporters=json --coverageDirectory=../.flowdelta/coverage --collectCoverageFrom='src/**/*.{ts,tsx}' --collectCoverageFrom='!src/**/*.test.*'"
   },
