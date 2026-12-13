@@ -1,5 +1,6 @@
 // Coverage gaps: which code in scope no committed flow points at. Reads the maps (hand-mapped and extracted alike) and the source files.
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
+import { listFlowFiles } from './files.mjs';
 import { join, relative } from 'node:path';
 import { Node, Project } from 'ts-morph';
 
@@ -9,7 +10,7 @@ const posix = (p) => p.split('\\').join('/');
 // `extra`: more flow documents (for example flows just extracted from tags) counted on top of the committed maps; a missing folder counts as no maps
 export function mappedRanges(dir, extra = []) {
   const out = {};
-  const docs = [...(dir && existsSync(dir) ? readdirSync(dir).filter((n) => n.endsWith('.flow.json')).map((f) => JSON.parse(readFileSync(join(dir, f), 'utf8'))) : []), ...extra];
+  const docs = [...listFlowFiles(dir).map((f) => JSON.parse(readFileSync(f, 'utf8'))), ...extra];
   for (const doc of docs) {
     for (const flow of doc.flows) {
       (function walk(n) {

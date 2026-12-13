@@ -9,7 +9,8 @@
 //       // @links Open home screen                                          continue in another flow (a portal)
 // Not read in v1: calls written as `obj.method()`.
 // testReach is null unless a coverage report is passed (see coverage.mjs).
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { listFlowFiles } from '../files.mjs';
 import { join, relative } from 'node:path';
 import { Node, Project, SyntaxKind } from 'ts-morph';
 import { hashLines } from '../hash.mjs';
@@ -214,9 +215,8 @@ export function extractTypeScript({ root = '.', config, coverage = null }) {
     if (committed) return committed;
     committed = new Map();
     const dir = join(root, config.outDir || 'docs/flowdelta');
-    if (!existsSync(dir)) return committed;
-    for (const f of readdirSync(dir).filter((x) => x.endsWith('.flow.json')).sort()) {
-      let doc; try { doc = JSON.parse(readFileSync(join(dir, f), 'utf8')); } catch { continue; }
+    for (const f of listFlowFiles(dir)) {
+      let doc; try { doc = JSON.parse(readFileSync(f, 'utf8')); } catch { continue; }
       if (doc.generator?.name === 'flowdelta-typescript') continue;   // those are extracted here already
       for (const fl of doc.flows || []) { committed.set(fl.id, fl); committed.set(fl.label, fl); }
     }

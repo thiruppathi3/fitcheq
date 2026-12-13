@@ -312,7 +312,23 @@ ul.next i{color:var(--mut);font-style:normal}
       <details><summary>Functions in mapped files that no step covers (${c.gaps.length})</summary><ul class="covl">${c.gaps.map((g) => `<li>${esc(g.file)}${g.line ? ':' + g.line : ''} <b>${esc(g.name)}</b></li>`).join('')}</ul></details>
       <details><summary>Ignored on purpose (${c.ignored.length})</summary><ul class="covl">${c.ignored.map((i) => `<li>${esc(i.file)}<br><span class="hint">${esc(i.reason || '')}</span></li>`).join('')}</ul></details>`;
   }
+  // overview, started from a node: the files the flows under it point at, and the functions in them no step covers
+  function subtreeCov() {
+    const steps = new Map(), flowIds = new Set();
+    walk(viewRoot(), (n) => { if (n.kind === 'group' || !n.source) return; steps.set(n.source.file, (steps.get(n.source.file) || 0) + 1); if (n.flowId) flowIds.add(n.flowId); });
+    const files = [...steps.keys()].sort(), set = new Set(files), h = COV.head;
+    return { files, steps, flows: flowIds.size, gaps: h.gaps.filter((g) => set.has(g.file)), pct: h.inScope ? Math.round((files.filter((f) => h.covered.includes(f)).length / h.inScope) * 100) : 0 };
+  }
+  function covSubtree() {
+    const c = subtreeCov(), trail = crumbs().replace(/ · .*$/, '').replace(/<[^>]+>/g, '');
+    return `<div class="covhead"><b>Coverage</b><button id="covClose" aria-label="Close">✕</button></div>
+      <p class="hint">For <b>${esc(trail)}</b> only: the files its ${c.flows} flow${c.flows === 1 ? '' : 's'} point at. Files that no flow reaches belong to the whole application: use <a href="#" id="covWhole">Show entire view</a> for them.</p>
+      <h4>${c.files.length} file${c.files.length === 1 ? '' : 's'} · ${c.pct}% of the ${COV.head.inScope} in scope</h4><div class="bar"><i style="width:${c.pct}%"></i></div>
+      <h5>Files these flows touch</h5><ul class="covl">${c.files.map((f) => `<li>${esc(f)} <span class="hint">${c.steps.get(f)} step${c.steps.get(f) === 1 ? '' : 's'}</span></li>`).join('')}</ul>
+      <h5 class="bad">Functions in those files that no step covers (${c.gaps.length})</h5>${c.gaps.length ? `<ul class="covl bad">${c.gaps.map((g) => `<li>${esc(g.file)} <b>${esc(g.name)}</b></li>`).join('')}</ul>` : '<p class="hint">none</p>'}`;
+  }
   function covPanel() {
+    if (OV && st.rootId) return `<div id="covpanel" role="dialog" aria-label="Coverage">${covSubtree()}</div>`;
     const h = COV.head, b = COV.base;
     let body;
     if (b) {
@@ -349,7 +365,7 @@ ul.next i{color:var(--mut);font-style:normal}
         <span class="spacer"></span>
         ${hasDiff ? `<span class="seg"><button id="vMap" class="${dv ? '' : 'on'}">Map</button><button id="vDiff" class="${dv ? 'on' : ''}">Diff</button></span>` : ''}
         ${dv ? '<button id="bFocus" title="Open only the changed area">Focus changes</button>' : ''}
-        ${OV && st.rootId ? '<button id="bWhole" title="Back to every flow in the application">Show entire view</button>' : ''}${OV ? '<button id="bReset" title="Open down to the flows, flows closed">Show flows</button>' : ''}${COV ? `<button id="bCov" class="${st.cov ? 'on' : ''}" title="What the flows cover">Coverage ${COV.base ? pct(COV.base) + '% → ' : ''}${pct(COV.head)}%</button>` : ''}<span class="zoom" role="group" aria-label="Zoom"><button id="zOut" title="Zoom out (-)" aria-label="Zoom out">−</button><button id="zFit" title="Fit to width (0 resets to 100%)">${Math.round(st.zoom * 100)}%</button><button id="zIn" title="Zoom in (+)" aria-label="Zoom in">+</button></span><button id="bAll">Expand all</button><button id="bNone">Collapse all</button>
+        ${OV && st.rootId ? '<button id="bWhole" title="Back to every flow in the application">Show entire view</button>' : ''}${OV ? '<button id="bReset" title="Open down to the flows, flows closed">Show flows</button>' : ''}${COV ? `<button id="bCov" class="${st.cov ? 'on' : ''}" title="What the flows cover">Coverage ${OV && st.rootId ? subtreeCov().files.length + ' files' : (COV.base ? pct(COV.base) + '% → ' : '') + pct(COV.head) + '%'}</button>` : ''}<span class="zoom" role="group" aria-label="Zoom"><button id="zOut" title="Zoom out (-)" aria-label="Zoom out">−</button><button id="zFit" title="Fit to width (0 resets to 100%)">${Math.round(st.zoom * 100)}%</button><button id="zIn" title="Zoom in (+)" aria-label="Zoom in">+</button></span><button id="bAll">Expand all</button><button id="bNone">Collapse all</button>
       </header>
       <div class="main">
         <div class="panes">
@@ -448,6 +464,7 @@ ul.next i{color:var(--mut);font-style:normal}
     document.querySelectorAll('[data-jump]').forEach((e) => { e.onclick = (ev) => { ev.preventDefault(); if (!inView(e.dataset.jump)) { st.rootId = null; st.expanded = defaultExpanded(); } st.expanded.add(e.dataset.jump); go(e.dataset.jump); }; });
     document.querySelectorAll('[data-root]').forEach((e) => { e.onclick = (ev) => { ev.preventDefault(); setRoot(e.dataset.root); }; });
     if ($('#bCov')) $('#bCov').onclick = () => { st.cov = !st.cov; render(); };
+    if ($('#covWhole')) $('#covWhole').onclick = (ev) => { ev.preventDefault(); setRoot(null); };
     if ($('#covClose')) $('#covClose').onclick = () => { st.cov = false; render(); };
     $('#zIn').onclick = () => zoomStep(1); $('#zOut').onclick = () => zoomStep(-1); $('#zFit').onclick = (ev) => (ev.shiftKey ? zoomTo(1) : fitWidth());
     document.querySelectorAll('.pane').forEach((p) => { p.onwheel = (ev) => {   // ctrl/cmd + wheel or pinch zooms; a plain wheel scrolls

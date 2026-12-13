@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Maps can be grouped in sub-folders of the maps folder (found recursively by check, sync, the extractor's hand-mapped links, the gap report and the overview). Coverage panel on the whole-application page follows "Show flow from here": for a chosen actor, feature or flow it lists the files those flows touch and the functions in them that no step covers.
 - Coverage panel: a Coverage button on the whole-application page (the report of `gaps.mjs`) and on diff pages (before and after at each ref: new code in no flow, files now in a flow, new functions no step covers). `extractFromRef` can run a function on the unpacked tree (`inside`) and also unpacks the maps folder for it.
 - Coverage gaps: `scripts/gaps.mjs` lists source files (and with `--functions`, functions) that no committed flow points at; config `coverage.scope` and `coverage.ignore` (a glob and a reason each); `--strict` and `--json`.
 - Viewer: zoom (30%–250%) on every page: − / + buttons, the percentage button fits the map to the width (shift-click for 100%), keys `+` `-` `0`, and ctrl/cmd + wheel or pinch around the pointer. The drawing is scaled through its viewBox, so text stays sharp.

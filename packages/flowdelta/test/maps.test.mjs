@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, renameSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { hashLines } from '../src/hash.mjs';
@@ -120,4 +120,14 @@ test('the overview page carries the display order and a client script that parse
   assert.deepEqual(data.overview, { actors: ['User'], features: ['Y', 'X'] });
   assert.equal(data.head.flows.length, 2);
   assert.doesNotThrow(() => new Function(html.match(/<script>([\s\S]*)<\/script>\s*<\/body>/)[1]));
+});
+
+test('maps may sit in sub-folders: they are found, checked, their pages are written beside them, and the overview includes them', () => {
+  const p = project(); mkdirSync(join(p.dir, 'group'));
+  renameSync(p.flowFile, join(p.dir, 'group/x.flow.json'));
+  assert.equal(checkMaps(p.dir, p.root).files.length, 1);
+  syncMaps(p.dir, p.root);
+  assert.ok(existsSync(join(p.dir, 'group/x.map.html')));
+  assert.equal(checkMaps(p.dir, p.root).ok, true);
+  assert.deepEqual(overviewDoc(p.dir).flows.map((f) => f.id), ['f']);
 });

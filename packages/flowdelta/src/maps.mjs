@@ -1,5 +1,6 @@
 // Keeps committed flow maps in step with the code: find them, check them, and re-render their pages.
-import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { listFlowFiles } from './files.mjs';
 import { join } from 'node:path';
 import { hashLines } from './hash.mjs';
 import { renderHtml } from './render.mjs';
@@ -8,10 +9,7 @@ import { coverageData, coverageGaps } from './gaps.mjs';
 
 export const mapPageName = (flowFile) => flowFile.replace(/\.flow\.json$/, '.map.html');
 
-export function findFlowFiles(dir) {
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir).filter((f) => f.endsWith('.flow.json')).sort().map((f) => join(dir, f));
-}
+export const findFlowFiles = listFlowFiles;   // the maps folder and any folders inside it
 
 export function renderMap(doc, root) {
   return renderHtml({ head: doc, snippets: { head: collectSnippets(doc, fromDisk(root)), base: {} }, title: doc.project });

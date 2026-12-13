@@ -29,7 +29,7 @@ Reads the `@flow` / `@step` tags (see the paradigm guide) with the TypeScript ad
 ## Commit an extracted map
 
 ```
-node scripts/extract.mjs ... --coverage .flowdelta/coverage/coverage-final.json --write-map docs/flowdelta/sign-in.flow.json --only sign-in-account/LoginScreen
+node scripts/extract.mjs ... --coverage .flowdelta/coverage/coverage-final.json --write-map docs/flowdelta/sign-in-account/sign-in.flow.json --only sign-in-account/LoginScreen
 ```
 
 Writes the flows whose id starts with `--only` into one map file (it will not overwrite a hand-written map without `--force`), then `sync` renders its page. `check` re-extracts and reports **drift** if a committed extracted map no longer matches the code (a tag edited, a step added or removed), which line hashes alone cannot see. Test reach and the generator version are ignored by that comparison. To fix drift, run the same `--write-map` command again.
@@ -100,6 +100,9 @@ The **Coverage** button on the whole-application page opens the same report as a
 
 ## Zoom
 Every page has − / + buttons in the header (30% to 250%). The percentage button fits the map to the width; shift-click returns to 100%. Keys `+`, `-` and `0`, and ctrl/cmd + wheel (or a trackpad pinch) zoom around the pointer. A plain wheel still scrolls.
+
+## Where maps live
+The maps folder (`outDir`) may be flat or grouped in sub-folders; the tool reads every `*.flow.json` below it, and writes each page beside its map. Keep the generated whole-application page (`overviewPage`) at the top. Flow ids must stay unique across all the folders.
 
 ## The whole-application page
 Set `overviewPage` in the config (for example `"docs/flowdelta/flowdelta-app-flow.html"`, a path from the repo root) and `sync` also writes one page that holds **every committed flow**, grouped as application > actor > feature > flow > steps. It opens with the actors and features open and each flow closed; click a flow to open all its steps, and follow a "goes to flow" step to the flow it leads to (the side panel has the link). Right-click any node and choose **Show flow from here** (or use the link in the side panel) to make that node the start of the view: the header shows the way down (`My app › Owner › Gym setup`), each part a link back to that level, and **Show entire view** returns to everything. `check` fails when that page is missing or out of date, like the per-map pages. Flow ids must be unique across all the maps in the folder (a second file reusing an id is reported).
