@@ -19,7 +19,8 @@
     "flowmap:hooks": "git config core.hooksPath .githooks && echo 'flowmap pre-commit check enabled for this clone'",
     "flowmap:extract": "node packages/flowmap/scripts/extract.mjs --config flowmap.config.json --root .",
     "flowmap:diff": "node packages/flowmap/scripts/diff.mjs --config flowmap.config.json --root .",
-    "flowmap:skills": "node packages/flowmap/scripts/install-skills.mjs --to .claude/skills"
+    "flowmap:skills": "node packages/flowmap/scripts/install-skills.mjs --to .claude/skills",
+    "flowmap:coverage": "npm --prefix native test -- --silent --coverage --coverageReporters=json --coverageDirectory=../.flowmap/coverage --collectCoverageFrom='src/**/*.{ts,tsx}' --collectCoverageFrom='!src/**/*.test.*'"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.11",

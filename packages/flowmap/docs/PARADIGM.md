@@ -111,7 +111,7 @@ Tags go in an ordinary doc comment directly above the code. A tag's value runs u
 
 Steps inherit the flow's feature and actor. Tag the entry once; do not repeat it.
 
-**Inside a function body**, for what the call order cannot show. One `//` line, after the code or on the line above it:
+**Inside a function body**, for what the call order cannot show. One `//` line, after the code or on its own line. On its own line it applies to the next line of code, or to the line above it when the next line only closes a block (`}`, `} catch`):
 
 ```
 if (!cart.items.length) return show('Your cart is empty'); // @outcome error Say the cart is empty  @when cart is empty

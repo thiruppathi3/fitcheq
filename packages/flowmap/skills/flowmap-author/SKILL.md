@@ -22,7 +22,7 @@ The rules and tags are in the paradigm guide (`docs/PARADIGM.md` in the flowmap 
    - Use only actors, layers, features and entities from `flowmap.config.json`. If one is genuinely new, add it to the config and say so in your summary.
 5. **Run the extractor again** and fix every problem it reports for your flow (missing trigger, name outside the config, step no flow reaches, flow with no outcome).
 6. **Keep committed maps fresh.** If a hand-mapped flow covers code you changed, follow the `flowmap-sync` skill. Never accept new hashes without reading the stale steps.
-7. **Read your own diff.** Run `npm run flowmap:diff -- --base <base ref>` and open the diff. The deviations must be exactly what you meant to change. Anything surprising is a bug or a missing tag.
+7. **Read your own diff.** Run `npm run flowmap:coverage`, then `npm run flowmap:diff -- --base <base ref> --coverage <the coverage-final.json it wrote>`, and open the diff. Check the test flags on every step and exit you added or changed: an untested exit means a test is missing. The deviations must be exactly what you meant to change. Anything surprising is a bug or a missing tag.
 8. **Run the project's tests and checks**, then summarise: the flows you touched, and each deviation in one line.
 
 ## Rules

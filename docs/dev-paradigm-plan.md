@@ -283,7 +283,7 @@ Per node: id (qualified name), label, description, file:line, order, tags, **bod
 | **4. TS extractor + map** (extractor done and run on Record payment; the hand-mapped maps are still the committed ones) | TypeScript adapter (ts-morph) → `flow.json`; renderer → `flow-map.html` (`npx flowmap render`), actor/feature/flow hierarchy, lenses A + D | Pilot flows open as an expandable curved mind map |
 | **5. Before/after diff** (command done: `npm run flowmap:diff -- --base <ref>`; PR comment and CI are Phase 6) | `npx flowmap diff --base main`, stacked panes, deviation path, re-root | Fixture pairs give correct markers and deviation points |
 | **6. CI + PR comment** | `flowmap` job (then the reusable GitHub Action), artifact, PR comment, PR template | A real PR shows the visual diff link |
-| **7. Skills** (written and installed; not yet tried on a real review by an agent) | `flowmap-author` and `flowmap-review` skills, tried on real Fitcheq changes | An agent writes a new flow and reviews a PR using the map |
+| **7. Skills** (written, installed and tried once on a small Record payment change; test reach now comes from coverage) | `flowmap-author` and `flowmap-review` skills, tried on real Fitcheq changes | An agent writes a new flow and reviews a PR using the map |
 | **8. Pilot validation** | Use on real Fitcheq PRs for a few weeks; collect what hurt; follow the README on a clean sample repo to prove portability | Your go/no-go to extract |
 | **9. Extract and publish** | Copy to its own repo, pick name and licence, publish npm package + Action + skills | Out of this repo |
 | **Ongoing: expand** | Migrate other Fitcheq features in the PR that next changes each; add lenses C and E | Gradual; no big-bang refactor |

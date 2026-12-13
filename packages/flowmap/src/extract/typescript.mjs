@@ -4,13 +4,16 @@
 //   - A node's children are the tagged steps it calls, in the order they appear in its body (calls inside nested functions count).
 //   - Comments inside a body can add what a call can't show. Put them on one `//` line, after the code or on the line above it:
 //       // @outcome error Show what is wrong  @when something is wrong      an exit of the flow
+//       (a comment on its own line applies to the next line of code, or to the line above when the next line only closes a block)
 //       // @calls refreshLists                                              a step reached by wiring the code can't show
 //       // @links Open home screen                                          continue in another flow (a portal)
-// Not read in v1: calls written as `obj.method()`, and test reach (testReach is always null).
+// Not read in v1: calls written as `obj.method()`.
+// testReach is null unless a coverage report is passed (see coverage.mjs).
 import { readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { Node, Project, SyntaxKind } from 'ts-morph';
 import { hashLines } from '../hash.mjs';
+import { reachOf } from './coverage.mjs';
 import { parseComment, parseOutcome, parseTrigger, slug, splitList } from './tags.mjs';
 
 const VERBS = { tap: 'Tap', route: 'Open', action: 'Run', schedule: 'At', link: 'Open link', command: 'Run', db: 'Database' };
@@ -56,7 +59,7 @@ function findDeclarations(project, root) {
   return found;
 }
 
-export function extractTypeScript({ root = '.', config }) {
+export function extractTypeScript({ root = '.', config, coverage = null }) {
   const problems = [];
   const warn = (severity, file, line, message) => problems.push({ severity, file, line, message });
   const project = openProject(root, config);
@@ -89,9 +92,16 @@ export function extractTypeScript({ root = '.', config }) {
       if (at < 0 || !/\/\/\s*@(?:outcome|calls|links|when)\b/.test(raw.slice(at))) continue;
       const { tags } = parseComment(raw.slice(at));
       const alone = raw.slice(0, at).trim() === '';
-      let target = i;
-      if (alone) { target = i + 1; while (target <= d.endLine && (lines[target - 1] ?? '').trim() === '') target++; }
-      out.push({ line: target, col: alone ? 0 : at, tags });
+      let target = i, col = alone ? 0 : at;
+      if (alone) {
+        target = i + 1; while (target <= d.endLine && (lines[target - 1] ?? '').trim() === '') target++;
+        // a comment just before a line that only closes a block ("} catch", "}") belongs to the last line of that block, not to the closer
+        if (/^\s*[}\])]/.test(lines[target - 1] ?? '')) {
+          let prev = i - 1; while (prev > d.line && /^\s*(\/\/.*)?$/.test(lines[prev - 1] ?? '')) prev--;
+          if (prev >= d.line) { target = prev; col = (lines[prev - 1] ?? '').length; }   // after anything else on that line
+        }
+      }
+      out.push({ line: target, col, tags });
     }
     return out;
   }
@@ -101,7 +111,7 @@ export function extractTypeScript({ root = '.', config }) {
 
   function build(d, flowId, path, ids) {
     const uniqueId = (base) => { let id = base, n = 1; while (ids.has(id)) id = base + '#' + ++n; ids.add(id); return id; };
-    const node = (extra) => ({ source: { file: d.file, line: d.line, endLine: d.endLine }, hash: hashLines(d.text, d.line, d.endLine), testReach: null, children: [], ...extra });
+    const node = (extra) => ({ source: { file: d.file, line: d.line, endLine: d.endLine }, hash: hashLines(d.text, d.line, d.endLine), testReach: reachOf(coverage, d.file, d.line, d.endLine), children: [], ...extra });
     const events = [];
     for (const call of d.body.getDescendantsOfKind(SyntaxKind.CallExpression)) {
       const target = resolveCall(call);
@@ -130,12 +140,12 @@ export function extractTypeScript({ root = '.', config }) {
         children.push(child);
       } else if (e.kind === 'outcome') {
         const n = node({ id: uniqueId(d.name + '/exit-' + ++outcomes), kind: 'outcome', label: e.label, outcome: e.outcome });
-        n.source = { file: d.file, line: e.line, endLine: e.line }; n.hash = hashLines(d.text, e.line, e.line);
+        n.source = { file: d.file, line: e.line, endLine: e.line }; n.hash = hashLines(d.text, e.line, e.line); n.testReach = reachOf(coverage, d.file, e.line);
         if (e.when) n.edgeLabel = e.when;
         children.push(n);
       } else {
         const n = node({ id: uniqueId(d.name + '/link-' + slug(e.to)), kind: 'portal', label: 'Continue: ' + e.to, linksTo: '@' + e.to });
-        n.source = { file: d.file, line: e.line, endLine: e.line }; n.hash = hashLines(d.text, e.line, e.line);
+        n.source = { file: d.file, line: e.line, endLine: e.line }; n.hash = hashLines(d.text, e.line, e.line); n.testReach = reachOf(coverage, d.file, e.line);
         if (e.when) n.edgeLabel = e.when;
         children.push(n);
       }

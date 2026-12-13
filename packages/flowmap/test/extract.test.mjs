@@ -106,3 +106,10 @@ test('the extracted flow renders, and diffing it with itself shows no change', (
   const total = walk(f.root).length;
   assert.deepEqual(diff.summary, { added: 0, removed: 0, changed: 0, moved: 0, unchanged: total });
 });
+
+test('a comment on its own line before a closing brace applies to the line above it', () => {
+  const f = flow(run().doc, 'checkout/saveDraft');
+  const ok = f.root.children.find((c) => c.label === 'The draft is saved');
+  assert.equal(readFileSync(root + ok.source.file, 'utf8').split('\n')[ok.source.line - 1].trim(), "show('Saved');");
+  assert.deepEqual(names(f.root), ['The draft is saved', 'Say it was not saved']);
+});

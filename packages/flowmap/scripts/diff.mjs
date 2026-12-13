@@ -1,13 +1,15 @@
 #!/usr/bin/env node
-// Usage: node diff.mjs --base <git ref> [--head <git ref>] [--config flowmap.config.json] [--root .] [--out-dir .flowmap/diff] [--fail-on-change]
+// Usage: node diff.mjs --base <git ref> [--head <git ref>] [--config flowmap.config.json] [--root .] [--out-dir .flowmap/diff] [--coverage coverage-final.json] [--fail-on-change]
 // Extracts the flows at the base ref and at the head (the working tree, or --head <ref>), compares them, and writes
 //   <out-dir>/base.flow.json, head.flow.json, diff.json and diff.html (before on top, after below, the changed area shaded).
+// With --coverage (made from the working tree) the head's steps carry test reach; the base's stay unknown.
 // Informational: exits 0 unless a flow could not be extracted, or --fail-on-change is given and something changed.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
 import { diffFlows } from '../src/diff.mjs';
 import { extractFromRef, globFolder } from '../src/extract/fromRef.mjs';
+import { loadCoverage } from '../src/extract/coverage.mjs';
 import { extractTypeScript } from '../src/extract/typescript.mjs';
 import { renderHtml } from '../src/render.mjs';
 import { collectSnippets, fromDisk, fromGit } from '../src/snippets.mjs';
@@ -22,7 +24,10 @@ if (!baseRef) { console.error('Usage: diff.mjs --base <git ref> [--head <git ref
 const outDir = resolve(opt('--out-dir', join(root, config.scratchDir ?? '.flowmap', 'diff')));
 
 const base = extractFromRef({ root, ref: baseRef, config });
-const head = headRef ? extractFromRef({ root, ref: headRef, config }) : extractTypeScript({ root, config });
+// a coverage report describes the working tree it was made from, so it applies to the head only when the head is the working tree
+if (opt('--coverage') && headRef) console.error('note: --coverage is ignored because --head is a git ref; run the tests on that ref and extract it for test reach');
+const coverage = opt('--coverage') && !headRef ? loadCoverage(opt('--coverage'), root) : null;
+const head = headRef ? extractFromRef({ root, ref: headRef, config }) : extractTypeScript({ root, config, coverage });
 for (const [name, r] of [['base', base], ['head', head]]) {
   const v = validate('flow', r.doc);
   if (!v.valid) { console.error(`the ${name} flow.json is not valid (a bug in the extractor):\n  ` + v.errors.join('\n  ')); process.exit(2); }
