@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Overview page: right-click a node (or use the side panel) for **Show flow from here**, which starts the view at that node with a clickable breadcrumb trail and a **Show entire view** button; a "goes to flow" link to a flow outside the current view returns to the whole view first.
 - Whole-application page: the config key `overviewPage` makes `sync` write one page with every committed flow grouped as application > actor > feature > flow > steps (flows closed until clicked, portals jump to their target flow); `check` reports it when missing or out of date, and reports a flow id used in two map files. Viewer: an overview mode, flow labels without the redundant `(actor)` suffix there, a larger label room on flow nodes.
 - **Renamed from `flowmap` to `flowdelta`** (the change in the flow). Folder, config file (`flowdelta.config.json`), npm scripts (`flowdelta:*`), the generator name in extracted maps (`flowdelta-typescript`), the skills (`flowdelta-author`, `flowdelta-review`), the ESLint rule prefix (`flowdelta/…`), the maps folder (`docs/flowdelta/`) and the scratch folder (`.flowdelta/`) all follow. The tags (`@flow`, `@step`, …) and the schemas' contents are unchanged. Earlier entries below were written before the rename.
 - Phase 1: module skeleton, `flow.json` / `diff.json` / config v1 schemas, validator, portability check.

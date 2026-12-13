@@ -48,6 +48,11 @@ ul.next i{color:var(--mut);font-style:normal}
 .legend .ring.no{border:2px dashed #d93025}
 .legend .mut{color:var(--mut)}
 .legend .area{display:inline-block;width:22px;height:13px;border-radius:5px;background:#fff4cc;border:1.5px dashed #f2b600}
+
+.crumb a{color:#1a73e8;text-decoration:none}.crumb a:hover{text-decoration:underline}
+#ctx{position:fixed;z-index:30;min-width:200px;background:#fff;border:1px solid var(--bd);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:4px}
+#ctx button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 12px;font:inherit;border-radius:6px;cursor:pointer;color:var(--ink)}
+#ctx button:hover:not(:disabled){background:#eef3fd}#ctx button:disabled{color:var(--mut);cursor:default}
 </style></head>
 <body><div id="app"></div>
 <script id="flowdelta-data" type="application/json">{"head":{"schemaVersion":1,"generator":{"name":"flowdelta-typescript","version":"0.0.0"},"project":"Fitcheq","flows":[{"id":"people/MemberSheet","label":"Add member","feature":"People","actor":"Owner","trigger":{"type":"tap","text":"Create login"},"root":{"source":{"file":"native/src/sheets/MemberSheet.tsx","line":49,"endLine":108},"hash":"9244d33f2c6feef8","testReach":true,"children":[{"source":{"file":"native/src/sheets/MemberSheet.tsx","line":28,"endLine":35},"hash":"169949b9d50f7b6c","testReach":true,"children":[],"id":"checkMemberForm","symbol":"checkMemberForm","layer":"client","kind":"step","label":"Check the member form on the device"},{"source":{"file":"native/src/sheets/MemberSheet.tsx","line":64,"endLine":64},"hash":"5b184dd3fa1cfbd1","testReach":true,"children":[],"id":"MemberSheet/exit-1","kind":"outcome","label":"Show what is wrong","outcome":"error","edgeLabel":"something is wrong"},{"source":{"file":"native/src/sheets/MemberSheet.tsx","line":38,"endLine":43},"hash":"cc4b66c8704d0c5b","testReach":true,"children":[],"id":"buildMemberDetails","symbol":"buildMemberDetails","layer":"business","kind":"step","label":"Gather the member's details"},{"source":{"file":"native/src/data/memberDetail.ts","line":46,"endLine":49},"hash":"f2e3bcb8fc765fc6","testReach":true,"children":[{"source":{"file":"native/src/data/memberDetail.ts","line":47,"endLine":47},"hash":"112fd786b1a92749","testReach":true,"children":[],"id":"createMember/link-create-a-login-server","kind":"portal","label":"Continue: Create a login (server)","linksTo":"people/createLoginOnServer"}],"id":"createMember","symbol":"createMember","layer":"api","kind":"step","label":"Create the login for the new member"},{"source":{"file":"native/src/sheets/MemberSheet.tsx","line":75,"endLine":75},"hash":"e03a39ecab21c1c0","testReach":true,"children":[],"id":"MemberSheet/exit-2","kind":"outcome","label":"Show the login to give the member","outcome":"ok","edgeLabel":"created"},{"source":{"file":"native/src/sheets/MemberSheet.tsx","line":77,"endLine":77},"hash":"019d1ac816563399","testReach":true,"children":[],"id":"MemberSheet/exit-3","kind":"outcome","label":"New member's page opens","outcome":"ok"},{"source":{"file":"native/src/sheets/MemberSheet.tsx","line":79,"endLine":79},"hash":"7975a3493b6123be","testReach":true,"children":[],"id":"MemberSheet/exit-4","kind":"outcome","label":"Show the error message","outcome":"error","edgeLabel":"refused or failed"}],"id":"MemberSheet","symbol":"MemberSheet","description":"The form for a member's login. This is the Add member flow; the same sheet also edits a member.","kind":"entry","label":"Tap “Create login”"},"description":"The form for a member's login. This is the Add member flow; the same sheet also edits a member.","touches":["Member","FeePlan","Trainer","Weight"]}]},"base":null,"diff":null,"statuses":null,"focus":[],"snippets":{"head":{"people/MemberSheet":{"MemberSheet":{"from":49,"text":"export function MemberSheet({ member, people: P, onClose, onRemove, onCreated }: { member?: Person; people: People; onClose: () => void; onRemove?: () => void; onCreated?: (id: string) => void }) {\n  const { showCredentials } = useStaff(), { toast, fail } = useToast(), refresh = useRefresh();\n  const edit = !!member, m = member;\n  const trainers: readonly (readonly [string, string])[] = [['', 'No trainer'], ...P.trainers.filter((x) => x.p.role === 'trainer' && x.p.active).map((x) => [x.p.id, x.p.full_name] as const)];\n  const plans = P.plans.filter((f) => f.active || f.id === m?.fee_plan_id);\n  const [name, setName] = useState(m ? m.p.full_name : ''), [phone, setPhone] = useState(m ? m.p.phone : ''), [password, setPassword] = useState(() => genPass());\n  const [trainer, setTrainer] = useState(m?.trainer_id ?? ''), [diet, setDiet] = useState\u003cstring>(m?.diet_type ?? 'veg'), [goal, setGoal] = useState\u003cstring>(m?.goal ?? 'lose');\n  const [height, setHeight] = useState(String(m?.height_cm ?? '')), [start, setStart] = useState(String(m?.start_weight ?? '')), [target, setTarget] = useState(String(m?.target_weight ?? ''));\n  const [feePlan, setFeePlan] = useState(m?.fee_plan_id ?? ''), [fee, setFee] = useState(m?.fee_paise != null ? String(m.fee_paise / 100) : ''), [paid, setPaid] = useState(m?.paid_until ?? '');\n  const [busy, setBusy] = useState(false);\n\n  const choosePlan = (id: string) => { setFeePlan(id); const f = P.plans.find((x) => x.id === id); if (f) setFee(String(f.fee_paise / 100)); };\n\n  async function save() {\n    const problem = checkMemberForm({ edit, name, phone, password, height, start, target, fee });\n    if (problem) return toast(problem, true);   // @outcome error Show what is wrong  @when something is wrong\n    const details = buildMemberDetails({ trainer, diet, goal, height, start, target, fee, paid, plan: P.plans.find((x) => x.id === feePlan), keepPlanName: edit ? m!.plan_name : 'Custom' });\n    setBusy(true);\n    try {\n      if (edit) {\n        const renamed = name !== m!.p.full_name || phone10(phone) !== m!.p.phone;\n        await saveMemberEdits(m!.profile_id, details, renamed ? { full_name: name, phone } : undefined);\n        onClose(); toast('Saved'); await refresh();\n      } else {\n        const id = await createMember({ full_name: name, phone, password, details, fee });\n        onClose();\n        showCredentials({ name, phone, pass: password });   // @outcome ok Show the login to give the member  @when created\n        await refresh();\n        onCreated?.(id);   // @outcome ok New member's page opens\n      }\n    } catch (e) { fail(e); setBusy(false); }   // @outcome error Show the error message  @when refused or failed\n  }\n\n  return (\n    \u003cSheet title={edit ? 'Edit ' + m!.p.full_name : 'Add member'} onClose={onClose}>\n      \u003cView style={{ gap: 14, marginTop: 6 }}>\n        \u003cTwo>\u003cField label=\"Full name\" value={name} onChangeText={setName} required />\u003cField label=\"Mobile number (login)\" value={phone} onChangeText={setPhone} keyboardType=\"number-pad\" placeholder=\"10 digits\" required />\u003c/Two>\n        {edit ? null : (\n          \u003cView style={{ gap: 4 }}>\n            \u003cField label=\"Temporary password\" value={password} onChangeText={setPassword} required />\n            \u003cT muted small>Give this to the member. They can change it in the app.\u003c/T>\n            \u003cView style={{ flexDirection: 'row' }}>\u003cButton small label=\"Generate another\" onPress={() => setPassword(genPass())} />\u003c/View>\n          \u003c/View>\n        )}\n        \u003cTwo>\u003cSelectField label=\"Trainer\" value={trainer} options={trainers} onChange={setTrainer} />\u003cSelectField label=\"Diet\" value={diet} options={DIETS} onChange={setDiet} />\u003c/Two>\n        \u003cTwo>\u003cSelectField label=\"Goal\" value={goal} options={GOALS} onChange={setGoal} />\u003cField numeric label=\"Height (cm)\" value={height} onChangeText={setHeight} keyboardType=\"number-pad\" />\u003c/Two>\n        \u003cTwo>\u003cField numeric label=\"Starting weight (kg)\" value={start} onChangeText={setStart} keyboardType=\"decimal-pad\" />\u003cField numeric label=\"Target weight (kg)\" value={target} onChangeText={setTarget} keyboardType=\"decimal-pad\" />\u003c/Two>\n        \u003cTwo>\n          \u003cSelectField label=\"Fee plan\" value={feePlan} options={[['', 'Custom'], ...plans.map((f) => [f.id, f.name + ' · ' + inr(f.fee_paise)] as const)]} onChange={choosePlan} />\n          \u003cField numeric label=\"Fee (₹)\" value={fee} onChangeText={setFee} keyboardType=\"numeric\" />\n        \u003c/Two>\n        \u003cDateField label=\"Paid until\" value={paid} onChange={setPaid} clearable />\n        \u003cView style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>\n          \u003cButton kind=\"dark\" label={edit ? 'Save changes' : 'Create login'} busy={busy} onPress={save} />\n          {edit && onRemove ? \u003cButton kind=\"danger\" label=\"Remove member\" onPress={onRemove} /> : null}\n        \u003c/View>\n      \u003c/View>\n    \u003c/Sheet>\n  );\n}"},"checkMemberForm":{"from":28,"text":"export function checkMemberForm(f: { edit: boolean; name: string; phone: string; password: string; height: string; start: string; target: string; fee: string }): string | null {\n  if (!f.name.trim()) return 'Enter the name';\n  if (phone10(f.phone).length !== 10) return 'Enter a 10-digit mobile number';\n  if (!f.edit && f.password.length \u003c 8) return 'Use at least 8 characters';\n  const bad = outOfRange({ height: f.height, start: f.start, target: f.target }); if (bad) return bad;\n  const feeProblem = numberProblem(f.fee, 0);\n  return feeProblem ? (feeProblem === 'range' ? 'Fee looks wrong' : 'Enter the fee in whole rupees') : null;\n}"},"MemberSheet/exit-1":{"from":64,"text":"if (problem) return toast(problem, true);   // @outcome error Show what is wrong  @when something is wrong"},"buildMemberDetails":{"from":38,"text":"export function buildMemberDetails(f: { trainer: string; diet: string; goal: string; height: string; start: string; target: string; fee: string; paid: string; plan: { id: string; name: string } | undefined; keepPlanName: string | null }): MemberDetailsInput {\n  return {\n    trainer_id: f.trainer || null, diet_type: f.diet as 'veg' | 'nonveg', goal: f.goal as 'lose' | 'gain' | 'fit', height_cm: num(f.height), start_weight: num(f.start), target_weight: num(f.target),\n    fee_plan_id: f.plan ? f.plan.id : null, plan_name: f.plan ? f.plan.name : f.keepPlanName, fee_paise: f.fee ? Math.round(+f.fee * 100) : null, paid_until: f.paid || null,\n  };\n}"},"createMember":{"from":46,"text":"export async function createMember(input: { full_name: string; phone: string; password: string; details: MemberDetailsInput; fee: string }): Promise\u003cstring> {\n  const r = await adminCall\u003c{ id: string }>({ action: 'create_user', role: 'member', full_name: input.full_name, phone: input.phone, password: input.password, member: { ...input.details, fee_rupees: input.fee } });   // @links Create a login (server)\n  return r.id;\n}"},"createMember/link-create-a-login-server":{"from":47,"text":"const r = await adminCall\u003c{ id: string }>({ action: 'create_user', role: 'member', full_name: input.full_name, phone: input.phone, password: input.password, member: { ...input.details, fee_rupees: input.fee } });   // @links Create a login (server)"},"MemberSheet/exit-2":{"from":75,"text":"showCredentials({ name, phone, pass: password });   // @outcome ok Show the login to give the member  @when created"},"MemberSheet/exit-3":{"from":77,"text":"onCreated?.(id);   // @outcome ok New member's page opens"},"MemberSheet/exit-4":{"from":79,"text":"} catch (e) { fail(e); setBusy(false); }   // @outcome error Show the error message  @when refused or failed"}}},"base":{}},"title":"Fitcheq"}</script>
@@ -59,7 +64,7 @@ ul.next i{color:var(--mut);font-style:normal}
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const clip = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
   const hasDiff = !!D.diff;
-  const st = { flow: 0, view: hasDiff ? 'diff' : 'map', expanded: new Set(), selected: null, dev: -1 };
+  const st = { flow: 0, view: hasDiff ? 'diff' : 'map', expanded: new Set(), selected: null, dev: -1, rootId: null };   // rootId: overview mode, the node the view starts from (null = the whole application)
 
   const OV = D.overview || null;   // overview mode: every flow in one tree, application > actor > feature > flow > steps
   let flows = D.head.flows;
@@ -71,7 +76,8 @@ ul.next i{color:var(--mut);font-style:normal}
   const count = (n) => 1 + n.children.reduce((a, c) => a + count(c), 0);
   const parentsOf = (root) => { const m = new Map(); walk(root, (n, p) => m.set(n.id, p || null)); return m; };
   const find = (id) => { let hit = null; for (const r of [curFlow().root, baseFlow()?.root].filter(Boolean)) walk(r, (n) => { if (n.id === id && !hit) hit = n; }); return hit; };
-  const allIds = () => { const s = new Set(); for (const r of [curFlow().root, baseFlow()?.root].filter(Boolean)) walk(r, (n) => s.add(n.id)); return s; };
+  const viewRoot = () => (st.rootId && find(st.rootId)) || curFlow().root;
+  const allIds = () => { const s = new Set(); for (const r of [viewRoot(), baseFlow()?.root].filter(Boolean)) walk(r, (n) => s.add(n.id)); return s; };
 
   function display(root, own) {
     const out = {};
@@ -82,7 +88,10 @@ ul.next i{color:var(--mut);font-style:normal}
 
   // map view: everything open. diff view: only the changed area open, unchanged siblings closed.
   function defaultExpanded() {
-    if (OV) { const set = new Set(); walk(curFlow().root, (n) => { if (n.kind === 'group') set.add(n.id); }); return set; }   // actors and features open, flows closed
+    if (OV) {   // under a group: groups open, flows closed. From a flow or a step: everything below it open
+      if (viewRoot().kind !== 'group') return allIds();
+      const set = new Set(); walk(viewRoot(), (n) => { if (n.kind === 'group') set.add(n.id); }); return set;
+    }
     if (!diffView()) return allIds();
     const set = new Set(), f = curFlow(), b = baseFlow(), maps = statusMaps();
     const trees = [[f.root, display(f.root, maps.head)]];
@@ -237,6 +246,32 @@ ul.next i{color:var(--mut);font-style:normal}
     return `<div class="legend"><b>Layer</b> ${layers}<b>Shape</b> ${shapes}<b>Tests</b> ${tests}${stat ? '<b>Change</b> ' + stat : ''}</div>`;
   };
 
+  // the way down from the application to the node the view starts from, each part a link back to that level
+  function crumbs() {
+    const parents = parentsOf(curFlow().root), trail = [];
+    for (let n = viewRoot(); n; n = parents.get(n.id)) trail.unshift(n);
+    const below = []; walk(viewRoot(), (n) => { if (n.flowNode) below.push(n); });
+    const links = trail.map((n, i) => (i === trail.length - 1 ? `<b>${esc(n.label)}</b>` : `<a href="#" data-root="${esc(n.id)}">${esc(n.label)}</a>`)).join(' › ');
+    return `${links} · ${below.length} flow${below.length === 1 ? '' : 's'}${st.rootId ? '' : ' · right-click anything and choose “Show flow from here”'}`;
+  }
+  function setRoot(id) {
+    st.rootId = id && id !== curFlow().root.id ? id : null; st.selected = null; st.expanded = defaultExpanded(); render();
+    document.querySelectorAll('.pane').forEach((p) => p.scrollTo(0, 0));
+  }
+  const inView = (id) => { let hit = false; walk(viewRoot(), (n) => { if (n.id === id) hit = true; }); return hit; };
+  function hideMenu() { const m = document.getElementById('ctx'); if (m) m.remove(); }
+  function showMenu(x, y, id) {
+    hideMenu();
+    const n = find(id), m = document.createElement('div'); m.id = 'ctx'; m.setAttribute('role', 'menu');
+    const here = id === viewRoot().id;
+    m.innerHTML = (n.children.length && !here ? `<button role="menuitem" data-act="root">Show flow from here</button>` : '')
+      + (st.rootId ? `<button role="menuitem" data-act="whole">Show entire view</button>` : '')
+      + (!(n.children.length && !here) && !st.rootId ? `<button role="menuitem" disabled>Nothing below this step</button>` : '');
+    m.style.left = Math.min(x, innerWidth - 220) + 'px'; m.style.top = Math.min(y, innerHeight - 90) + 'px';
+    m.onclick = (ev) => { const a = ev.target.dataset && ev.target.dataset.act; hideMenu(); if (a === 'root') setRoot(id); if (a === 'whole') setRoot(null); };
+    document.body.appendChild(m);
+  }
+
   function render() {
     const keep = {}; document.querySelectorAll('.pane').forEach((p) => { keep[p.id] = [p.scrollLeft, p.scrollTop]; });
     const f = curFlow(), b = baseFlow(), maps = statusMaps(), dv = diffView();
@@ -247,18 +282,18 @@ ul.next i{color:var(--mut);font-style:normal}
       <header>
         <h1>${esc(D.title)}</h1>
         ${flows.length > 1 ? `<select id="flowSel" aria-label="Flow">${flows.map((x, i) => `<option value="${i}"${i === st.flow ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select>` : ''}
-        ${OV ? `<span class="crumb"><b>Whole application</b> · ${f.total} flows for ${f.actors} actors · click a flow to open its steps</span>`
+        ${OV ? `<span class="crumb">${crumbs()}</span>`
           : `<span class="crumb">${esc(f.actor)} › ${esc(f.feature)} › <b>${esc(f.label)}</b> · trigger: ${esc(f.trigger.type)} “${esc(f.trigger.text)}”${f.touches ? ' · touches ' + esc(f.touches.join(', ')) : ''}</span>`}
         <span class="spacer"></span>
         ${hasDiff ? `<span class="seg"><button id="vMap" class="${dv ? '' : 'on'}">Map</button><button id="vDiff" class="${dv ? 'on' : ''}">Diff</button></span>` : ''}
         ${dv ? '<button id="bFocus" title="Open only the changed area">Focus changes</button>' : ''}
-        ${OV ? '<button id="bReset" title="Actors and features open, flows closed">Show flows</button>' : ''}<button id="bAll">Expand all</button><button id="bNone">Collapse all</button>
+        ${OV && st.rootId ? '<button id="bWhole" title="Back to every flow in the application">Show entire view</button>' : ''}${OV ? '<button id="bReset" title="Open down to the flows, flows closed">Show flows</button>' : ''}<button id="bAll">Expand all</button><button id="bNone">Collapse all</button>
       </header>
       <div class="main">
         <div class="panes">
           ${dv ? `<div class="pane" id="paneBase"><span class="tag">BEFORE · ${esc(D.diff.base.ref)}</span>${b ? paneSvg(b.root, dispBase, 'before') : '<p class="hint" style="padding:30px">This flow does not exist before.</p>'}</div>
           <div class="pane" id="paneHead"><span class="tag">AFTER · ${esc(D.diff.head.ref)}</span>${paneSvg(f.root, dispHead, 'after')}</div>`
-          : `<div class="pane" id="paneHead"><span class="tag">${hasDiff ? 'AFTER · ' + esc(D.diff.head.ref) : 'FLOW MAP'}</span>${paneSvg(f.root, dispHead, 'flow')}</div>`}
+          : `<div class="pane" id="paneHead"><span class="tag">${hasDiff ? 'AFTER · ' + esc(D.diff.head.ref) : 'FLOW MAP'}</span>${paneSvg(viewRoot(), dispHead, 'flow')}</div>`}
         </div>
         <aside>${sidePanel(sel, dispHead, dispBase)}</aside>
       </div>
@@ -281,13 +316,14 @@ ul.next i{color:var(--mut);font-style:normal}
     const d = deviations().find((x) => x.path.at(-1) === n.id);
     const status = dispHead[n.id] || dispBase[n.id] || 'same';
     const after = snip('head', n), before = hasDiff ? snip('base', n) : null, same = after && before && after.text === before.text;
-    const parent = [...parentsOf(curFlow().root).get(n.id) ? [parentsOf(curFlow().root).get(n.id)] : []][0];
+    const parent = n.id === viewRoot().id ? null : parentsOf(curFlow().root).get(n.id);
     const next = n.children.map((c) => `<li><a href="#" data-go="${esc(c.id)}">${c.edgeLabel ? `<i>${esc(c.edgeLabel)}</i> → ` : '→ '}<code>${esc(nameOf(c))}</code></a></li>`).join('');
     return `<h2 class="${n.symbol ? 'mono' : ''}">${esc(nameOf(n))}</h2>
       ${n.symbol ? `<div><b>${esc(n.label)}</b></div>` : ''}
       <div class="hint">${esc(n.kind === 'group' ? n.level + ' · ' + (count(n) - 1) + ' nodes below' : n.flowNode ? 'flow' : n.kind)}${n.layer ? ' · layer: ' + esc(n.layer) : ''}${diffView() ? ' · ' + status : ''}</div>
       ${n.description ? `<div class="k">What it does</div>${esc(n.description)}` : ''}
       <div class="k">Flow</div>
+      ${OV && n.children.length && n.id !== viewRoot().id ? `<div><a href="#" data-root="${esc(n.id)}">Show flow from here</a></div>` : ''}
       ${parent ? `<div>from <a href="#" data-go="${esc(parent.id)}"><code>${esc(nameOf(parent))}</code></a></div>` : '<div class="hint">this is where the flow starts</div>'}
       ${n.children.length ? `<ul class="next">${next}</ul>` : '<div class="hint">the flow ends here</div>'}
       ${n.trigger ? `<div class="k">Starts when</div>${esc(n.trigger.type)} “${esc(n.trigger.text)}”${n.touches && n.touches.length ? '<br><span class="hint">touches ' + esc(n.touches.join(', ')) + '</span>' : ''}` : ''}
@@ -342,11 +378,14 @@ ul.next i{color:var(--mut);font-style:normal}
     if ($('#bFocus')) $('#bFocus').onclick = () => { st.expanded = defaultExpanded(); st.selected = null; render(); const d = deviations()[0]; if (d) reveal(d.path.at(-1), false); };
     if ($('#bReset')) $('#bReset').onclick = () => { st.expanded = defaultExpanded(); st.selected = null; render(); };
     $('#bAll').onclick = () => { st.expanded = allIds(); render(); };
-    $('#bNone').onclick = () => { st.expanded = new Set([curFlow().root.id]); render(); };
+    $('#bNone').onclick = () => { st.expanded = new Set([viewRoot().id]); render(); };
     if ($('#dPrev')) { $('#dPrev').onclick = () => focusDeviation(st.dev - 1); $('#dNext').onclick = () => focusDeviation(st.dev + 1); }
     document.querySelectorAll('[data-dev]').forEach((e) => { e.onclick = () => focusDeviation(+e.dataset.dev); });
     document.querySelectorAll('[data-go]').forEach((e) => { e.onclick = (ev) => { ev.preventDefault(); go(e.dataset.go); }; });
-    document.querySelectorAll('[data-jump]').forEach((e) => { e.onclick = (ev) => { ev.preventDefault(); st.expanded.add(e.dataset.jump); go(e.dataset.jump); }; });
+    document.querySelectorAll('[data-jump]').forEach((e) => { e.onclick = (ev) => { ev.preventDefault(); if (!inView(e.dataset.jump)) { st.rootId = null; st.expanded = defaultExpanded(); } st.expanded.add(e.dataset.jump); go(e.dataset.jump); }; });
+    document.querySelectorAll('[data-root]').forEach((e) => { e.onclick = (ev) => { ev.preventDefault(); setRoot(e.dataset.root); }; });
+    if ($('#bWhole')) $('#bWhole').onclick = () => setRoot(null);
+    if (OV) document.querySelectorAll('.node').forEach((e) => { e.oncontextmenu = (ev) => { ev.preventDefault(); showMenu(ev.clientX, ev.clientY, e.dataset.id); }; });
     document.querySelectorAll('.tog').forEach((e) => {
       e.onclick = (ev) => { ev.stopPropagation(); toggle(e.dataset.toggle); };
       e.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); toggle(e.dataset.toggle); } };
@@ -357,7 +396,10 @@ ul.next i{color:var(--mut);font-style:normal}
     });
   }
 
+  document.addEventListener('click', hideMenu);
+  document.addEventListener('scroll', hideMenu, true);
   document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') hideMenu();
     if (ev.target.closest && ev.target.closest('select,input')) return;
     if (ev.key === 'j') return focusDeviation(st.dev + 1);
     if (ev.key === 'k') return focusDeviation(st.dev - 1);
@@ -365,7 +407,7 @@ ul.next i{color:var(--mut);font-style:normal}
     ev.preventDefault();
     const n = find(st.selected), parents = parentsOf(curFlow().root), parent = parents.get(st.selected);
     if (ev.key === 'ArrowRight') { if (n.children.length) { st.expanded.add(n.id); go(n.children[0].id); } }
-    else if (ev.key === 'ArrowLeft') { if (parent) go(parent.id); }
+    else if (ev.key === 'ArrowLeft') { if (parent && n.id !== viewRoot().id) go(parent.id); }
     else if (parent) { const i = parent.children.findIndex((c) => c.id === n.id), t = parent.children[i + (ev.key === 'ArrowDown' ? 1 : -1)]; if (t) go(t.id); }
   });
 

@@ -6,7 +6,7 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const clip = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
   const hasDiff = !!D.diff;
-  const st = { flow: 0, view: hasDiff ? 'diff' : 'map', expanded: new Set(), selected: null, dev: -1 };
+  const st = { flow: 0, view: hasDiff ? 'diff' : 'map', expanded: new Set(), selected: null, dev: -1, rootId: null };   // rootId: overview mode, the node the view starts from (null = the whole application)
 
   const OV = D.overview || null;   // overview mode: every flow in one tree, application > actor > feature > flow > steps
   let flows = D.head.flows;
@@ -18,7 +18,8 @@
   const count = (n) => 1 + n.children.reduce((a, c) => a + count(c), 0);
   const parentsOf = (root) => { const m = new Map(); walk(root, (n, p) => m.set(n.id, p || null)); return m; };
   const find = (id) => { let hit = null; for (const r of [curFlow().root, baseFlow()?.root].filter(Boolean)) walk(r, (n) => { if (n.id === id && !hit) hit = n; }); return hit; };
-  const allIds = () => { const s = new Set(); for (const r of [curFlow().root, baseFlow()?.root].filter(Boolean)) walk(r, (n) => s.add(n.id)); return s; };
+  const viewRoot = () => (st.rootId && find(st.rootId)) || curFlow().root;
+  const allIds = () => { const s = new Set(); for (const r of [viewRoot(), baseFlow()?.root].filter(Boolean)) walk(r, (n) => s.add(n.id)); return s; };
 
   function display(root, own) {
     const out = {};
@@ -29,7 +30,10 @@
 
   // map view: everything open. diff view: only the changed area open, unchanged siblings closed.
   function defaultExpanded() {
-    if (OV) { const set = new Set(); walk(curFlow().root, (n) => { if (n.kind === 'group') set.add(n.id); }); return set; }   // actors and features open, flows closed
+    if (OV) {   // under a group: groups open, flows closed. From a flow or a step: everything below it open
+      if (viewRoot().kind !== 'group') return allIds();
+      const set = new Set(); walk(viewRoot(), (n) => { if (n.kind === 'group') set.add(n.id); }); return set;
+    }
     if (!diffView()) return allIds();
     const set = new Set(), f = curFlow(), b = baseFlow(), maps = statusMaps();
     const trees = [[f.root, display(f.root, maps.head)]];
@@ -184,6 +188,32 @@
     return `<div class="legend"><b>Layer</b> ${layers}<b>Shape</b> ${shapes}<b>Tests</b> ${tests}${stat ? '<b>Change</b> ' + stat : ''}</div>`;
   };
 
+  // the way down from the application to the node the view starts from, each part a link back to that level
+  function crumbs() {
+    const parents = parentsOf(curFlow().root), trail = [];
+    for (let n = viewRoot(); n; n = parents.get(n.id)) trail.unshift(n);
+    const below = []; walk(viewRoot(), (n) => { if (n.flowNode) below.push(n); });
+    const links = trail.map((n, i) => (i === trail.length - 1 ? `<b>${esc(n.label)}</b>` : `<a href="#" data-root="${esc(n.id)}">${esc(n.label)}</a>`)).join(' › ');
+    return `${links} · ${below.length} flow${below.length === 1 ? '' : 's'}${st.rootId ? '' : ' · right-click anything and choose “Show flow from here”'}`;
+  }
+  function setRoot(id) {
+    st.rootId = id && id !== curFlow().root.id ? id : null; st.selected = null; st.expanded = defaultExpanded(); render();
+    document.querySelectorAll('.pane').forEach((p) => p.scrollTo(0, 0));
+  }
+  const inView = (id) => { let hit = false; walk(viewRoot(), (n) => { if (n.id === id) hit = true; }); return hit; };
+  function hideMenu() { const m = document.getElementById('ctx'); if (m) m.remove(); }
+  function showMenu(x, y, id) {
+    hideMenu();
+    const n = find(id), m = document.createElement('div'); m.id = 'ctx'; m.setAttribute('role', 'menu');
+    const here = id === viewRoot().id;
+    m.innerHTML = (n.children.length && !here ? `<button role="menuitem" data-act="root">Show flow from here</button>` : '')
+      + (st.rootId ? `<button role="menuitem" data-act="whole">Show entire view</button>` : '')
+      + (!(n.children.length && !here) && !st.rootId ? `<button role="menuitem" disabled>Nothing below this step</button>` : '');
+    m.style.left = Math.min(x, innerWidth - 220) + 'px'; m.style.top = Math.min(y, innerHeight - 90) + 'px';
+    m.onclick = (ev) => { const a = ev.target.dataset && ev.target.dataset.act; hideMenu(); if (a === 'root') setRoot(id); if (a === 'whole') setRoot(null); };
+    document.body.appendChild(m);
+  }
+
   function render() {
     const keep = {}; document.querySelectorAll('.pane').forEach((p) => { keep[p.id] = [p.scrollLeft, p.scrollTop]; });
     const f = curFlow(), b = baseFlow(), maps = statusMaps(), dv = diffView();
@@ -194,18 +224,18 @@
       <header>
         <h1>${esc(D.title)}</h1>
         ${flows.length > 1 ? `<select id="flowSel" aria-label="Flow">${flows.map((x, i) => `<option value="${i}"${i === st.flow ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select>` : ''}
-        ${OV ? `<span class="crumb"><b>Whole application</b> · ${f.total} flows for ${f.actors} actors · click a flow to open its steps</span>`
+        ${OV ? `<span class="crumb">${crumbs()}</span>`
           : `<span class="crumb">${esc(f.actor)} › ${esc(f.feature)} › <b>${esc(f.label)}</b> · trigger: ${esc(f.trigger.type)} “${esc(f.trigger.text)}”${f.touches ? ' · touches ' + esc(f.touches.join(', ')) : ''}</span>`}
         <span class="spacer"></span>
         ${hasDiff ? `<span class="seg"><button id="vMap" class="${dv ? '' : 'on'}">Map</button><button id="vDiff" class="${dv ? 'on' : ''}">Diff</button></span>` : ''}
         ${dv ? '<button id="bFocus" title="Open only the changed area">Focus changes</button>' : ''}
-        ${OV ? '<button id="bReset" title="Actors and features open, flows closed">Show flows</button>' : ''}<button id="bAll">Expand all</button><button id="bNone">Collapse all</button>
+        ${OV && st.rootId ? '<button id="bWhole" title="Back to every flow in the application">Show entire view</button>' : ''}${OV ? '<button id="bReset" title="Open down to the flows, flows closed">Show flows</button>' : ''}<button id="bAll">Expand all</button><button id="bNone">Collapse all</button>
       </header>
       <div class="main">
         <div class="panes">
           ${dv ? `<div class="pane" id="paneBase"><span class="tag">BEFORE · ${esc(D.diff.base.ref)}</span>${b ? paneSvg(b.root, dispBase, 'before') : '<p class="hint" style="padding:30px">This flow does not exist before.</p>'}</div>
           <div class="pane" id="paneHead"><span class="tag">AFTER · ${esc(D.diff.head.ref)}</span>${paneSvg(f.root, dispHead, 'after')}</div>`
-          : `<div class="pane" id="paneHead"><span class="tag">${hasDiff ? 'AFTER · ' + esc(D.diff.head.ref) : 'FLOW MAP'}</span>${paneSvg(f.root, dispHead, 'flow')}</div>`}
+          : `<div class="pane" id="paneHead"><span class="tag">${hasDiff ? 'AFTER · ' + esc(D.diff.head.ref) : 'FLOW MAP'}</span>${paneSvg(viewRoot(), dispHead, 'flow')}</div>`}
         </div>
         <aside>${sidePanel(sel, dispHead, dispBase)}</aside>
       </div>
@@ -228,13 +258,14 @@
     const d = deviations().find((x) => x.path.at(-1) === n.id);
     const status = dispHead[n.id] || dispBase[n.id] || 'same';
     const after = snip('head', n), before = hasDiff ? snip('base', n) : null, same = after && before && after.text === before.text;
-    const parent = [...parentsOf(curFlow().root).get(n.id) ? [parentsOf(curFlow().root).get(n.id)] : []][0];
+    const parent = n.id === viewRoot().id ? null : parentsOf(curFlow().root).get(n.id);
     const next = n.children.map((c) => `<li><a href="#" data-go="${esc(c.id)}">${c.edgeLabel ? `<i>${esc(c.edgeLabel)}</i> → ` : '→ '}<code>${esc(nameOf(c))}</code></a></li>`).join('');
     return `<h2 class="${n.symbol ? 'mono' : ''}">${esc(nameOf(n))}</h2>
       ${n.symbol ? `<div><b>${esc(n.label)}</b></div>` : ''}
       <div class="hint">${esc(n.kind === 'group' ? n.level + ' · ' + (count(n) - 1) + ' nodes below' : n.flowNode ? 'flow' : n.kind)}${n.layer ? ' · layer: ' + esc(n.layer) : ''}${diffView() ? ' · ' + status : ''}</div>
       ${n.description ? `<div class="k">What it does</div>${esc(n.description)}` : ''}
       <div class="k">Flow</div>
+      ${OV && n.children.length && n.id !== viewRoot().id ? `<div><a href="#" data-root="${esc(n.id)}">Show flow from here</a></div>` : ''}
       ${parent ? `<div>from <a href="#" data-go="${esc(parent.id)}"><code>${esc(nameOf(parent))}</code></a></div>` : '<div class="hint">this is where the flow starts</div>'}
       ${n.children.length ? `<ul class="next">${next}</ul>` : '<div class="hint">the flow ends here</div>'}
       ${n.trigger ? `<div class="k">Starts when</div>${esc(n.trigger.type)} “${esc(n.trigger.text)}”${n.touches && n.touches.length ? '<br><span class="hint">touches ' + esc(n.touches.join(', ')) + '</span>' : ''}` : ''}
@@ -289,11 +320,14 @@
     if ($('#bFocus')) $('#bFocus').onclick = () => { st.expanded = defaultExpanded(); st.selected = null; render(); const d = deviations()[0]; if (d) reveal(d.path.at(-1), false); };
     if ($('#bReset')) $('#bReset').onclick = () => { st.expanded = defaultExpanded(); st.selected = null; render(); };
     $('#bAll').onclick = () => { st.expanded = allIds(); render(); };
-    $('#bNone').onclick = () => { st.expanded = new Set([curFlow().root.id]); render(); };
+    $('#bNone').onclick = () => { st.expanded = new Set([viewRoot().id]); render(); };
     if ($('#dPrev')) { $('#dPrev').onclick = () => focusDeviation(st.dev - 1); $('#dNext').onclick = () => focusDeviation(st.dev + 1); }
     document.querySelectorAll('[data-dev]').forEach((e) => { e.onclick = () => focusDeviation(+e.dataset.dev); });
     document.querySelectorAll('[data-go]').forEach((e) => { e.onclick = (ev) => { ev.preventDefault(); go(e.dataset.go); }; });
-    document.querySelectorAll('[data-jump]').forEach((e) => { e.onclick = (ev) => { ev.preventDefault(); st.expanded.add(e.dataset.jump); go(e.dataset.jump); }; });
+    document.querySelectorAll('[data-jump]').forEach((e) => { e.onclick = (ev) => { ev.preventDefault(); if (!inView(e.dataset.jump)) { st.rootId = null; st.expanded = defaultExpanded(); } st.expanded.add(e.dataset.jump); go(e.dataset.jump); }; });
+    document.querySelectorAll('[data-root]').forEach((e) => { e.onclick = (ev) => { ev.preventDefault(); setRoot(e.dataset.root); }; });
+    if ($('#bWhole')) $('#bWhole').onclick = () => setRoot(null);
+    if (OV) document.querySelectorAll('.node').forEach((e) => { e.oncontextmenu = (ev) => { ev.preventDefault(); showMenu(ev.clientX, ev.clientY, e.dataset.id); }; });
     document.querySelectorAll('.tog').forEach((e) => {
       e.onclick = (ev) => { ev.stopPropagation(); toggle(e.dataset.toggle); };
       e.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); toggle(e.dataset.toggle); } };
@@ -304,7 +338,10 @@
     });
   }
 
+  document.addEventListener('click', hideMenu);
+  document.addEventListener('scroll', hideMenu, true);
   document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') hideMenu();
     if (ev.target.closest && ev.target.closest('select,input')) return;
     if (ev.key === 'j') return focusDeviation(st.dev + 1);
     if (ev.key === 'k') return focusDeviation(st.dev - 1);
@@ -312,7 +349,7 @@
     ev.preventDefault();
     const n = find(st.selected), parents = parentsOf(curFlow().root), parent = parents.get(st.selected);
     if (ev.key === 'ArrowRight') { if (n.children.length) { st.expanded.add(n.id); go(n.children[0].id); } }
-    else if (ev.key === 'ArrowLeft') { if (parent) go(parent.id); }
+    else if (ev.key === 'ArrowLeft') { if (parent && n.id !== viewRoot().id) go(parent.id); }
     else if (parent) { const i = parent.children.findIndex((c) => c.id === n.id), t = parent.children[i + (ev.key === 'ArrowDown' ? 1 : -1)]; if (t) go(t.id); }
   });
 

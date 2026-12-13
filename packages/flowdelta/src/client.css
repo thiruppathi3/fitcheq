@@ -45,3 +45,8 @@ ul.next i{color:var(--mut);font-style:normal}
 .legend .ring.no{border:2px dashed #d93025}
 .legend .mut{color:var(--mut)}
 .legend .area{display:inline-block;width:22px;height:13px;border-radius:5px;background:#fff4cc;border:1.5px dashed #f2b600}
+
+.crumb a{color:#1a73e8;text-decoration:none}.crumb a:hover{text-decoration:underline}
+#ctx{position:fixed;z-index:30;min-width:200px;background:#fff;border:1px solid var(--bd);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:4px}
+#ctx button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 12px;font:inherit;border-radius:6px;cursor:pointer;color:var(--ink)}
+#ctx button:hover:not(:disabled){background:#eef3fd}#ctx button:disabled{color:var(--mut);cursor:default}
