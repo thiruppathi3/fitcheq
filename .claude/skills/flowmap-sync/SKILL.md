@@ -9,7 +9,9 @@ Flow maps live in `docs/flowmap/` and are committed on purpose, so nobody has to
 - `<name>.flow.json` is the map (steps, code names, descriptions, `file:line–endLine`, a hash of those lines, test reach).
 - `<name>.map.html` is its page. It is generated from the JSON and the code; never edit it by hand.
 
-The committed maps are hand-mapped, so keeping one right is a judgement, not a regenerate. (Code that carries `@flow` / `@step` tags can also be extracted with `npm run flowmap:extract`; see the `flowmap-author` skill.)
+Two kinds of map live there. Check which one is stale by looking at `generator.name` in the JSON:
+- **`flowmap-typescript`** (for example `sign-in.flow.json`) was extracted from tagged code. Never edit it. Fix the tags or the code, then regenerate it with the `fix:` command that `npm run flowmap:check` prints (add `--coverage .flowmap/coverage/coverage-final.json` after `npm run flowmap:coverage` to keep the test flags), then `npm run flowmap:sync`.
+- **`hand-mapped`** (`add-member`, `record-payment`) is written by hand, so keeping it right is a judgement: follow the steps below.
 
 ## Steps
 1. Run `npm run flowmap:check`. If it says "up to date", stop.

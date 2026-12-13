@@ -10,12 +10,16 @@ export const emailFor = (phone: unknown): string => phone10(phone) + '@' + CONFI
 // shown on the sign-in screen when the owner has switched a login off or removed it
 export const LOGIN_OFF = 'Your login has been switched off. Please contact your gym.';
 
+/** @step Check the number and password with the server  @layer auth   The mobile number is turned into a login email and checked with the sign-in service. */
 export async function signIn(phone: string, password: string): Promise<void> {
   const { error } = await getClient().auth.signInWithPassword({ email: emailFor(phone), password });
   if (error) {
     const reason = /banned/i.test(error.message) ? 'switched_off' : /invalid/i.test(error.message) ? 'wrong_credentials' : 'other';
     log.warn('auth.signin.failed', { reason, status: error.status });      // never the number or password
-    throw new Error(reason === 'switched_off' ? LOGIN_OFF : reason === 'wrong_credentials' ? 'Mobile number or password is wrong.' : error.message);
+    throw new Error(
+      reason === 'switched_off' ? LOGIN_OFF   // @outcome error Say the login has been switched off  @when login switched off
+      : reason === 'wrong_credentials' ? 'Mobile number or password is wrong.'   // @outcome error Say the number or password is wrong  @when wrong number or password
+      : error.message);   // @outcome error Show the server's message  @when any other error
   }
   log.event('auth.signin.ok');
 }
@@ -36,6 +40,7 @@ const switchedOff = (e: { message?: string; status?: number }): boolean => e.sta
 // The signed-in person's profile and gym, checked when the app starts. It asks the server (getUser) instead of trusting the saved copy, then reads
 // the person's own profile row. null: nobody is signed in. Throws LOGIN_OFF (after signing out on this device) when the owner has switched the login
 // off or removed it, and throws the original error when the server can't be reached, so a bad connection never signs anyone out.
+/** @step Load who signed in and their gym  @layer api   (see the comment above: it refuses a switched-off or removed login and never signs anyone out because of a bad connection) */
 export async function loadMe(): Promise<Me | null> {
   const sb = getClient();
   const { data: { session } } = await sb.auth.getSession();
@@ -44,12 +49,12 @@ export async function loadMe(): Promise<Me | null> {
   if (error) {
     if (cannotReach(error)) { log.warn('session.unreachable', { status: error.status }); throw error; }
     await sb.auth.signOut({ scope: 'local' });
-    if (switchedOff(error)) { log.warn('session.switched_off', { status: error.status }); throw new Error(LOGIN_OFF); }
+    if (switchedOff(error)) { log.warn('session.switched_off', { status: error.status }); throw new Error(LOGIN_OFF); }   // @outcome error Sign out here and say the login is switched off  @when the server says it is switched off
     log.event('session.expired');
     return null; // an ordinary expired or invalid session: just ask them to sign in again
   }
   const prof = await q<Profile | null>(sb.from('fq_profiles').select('*').eq('id', session.user.id).maybeSingle());
-  if (!prof || !prof.active) { await sb.auth.signOut({ scope: 'local' }); log.warn('session.switched_off', { reason: prof ? 'inactive' : 'no_profile' }); throw new Error(LOGIN_OFF); }
+  if (!prof || !prof.active) { await sb.auth.signOut({ scope: 'local' }); log.warn('session.switched_off', { reason: prof ? 'inactive' : 'no_profile' }); throw new Error(LOGIN_OFF); }   // @outcome error Sign out here and say the login is switched off  @when profile switched off or removed
   const gym = await q<Gym>(sb.from('fq_gyms').select('*').eq('id', prof.gym_id).single());
   log.setUser(prof.id, prof.role, prof.gym_id);
   log.event('session.started', { role: prof.role });

@@ -26,6 +26,14 @@ node scripts/extract.mjs --config flowmap.config.json --root . --out .flowmap/ex
 
 Reads the `@flow` / `@step` tags (see the paradigm guide) with the TypeScript adapter, prints problems (flows missing a trigger, names outside the config, steps no flow reaches, flows with no outcome), and writes a valid `flow.json`. Exit 1 on errors, or on any warning with `--strict`. Set `tsconfig` in the config so path aliases resolve.
 
+## Commit an extracted map
+
+```
+node scripts/extract.mjs ... --coverage .flowmap/coverage/coverage-final.json --write-map docs/flowmap/sign-in.flow.json --only sign-in-account/LoginScreen
+```
+
+Writes the flows whose id starts with `--only` into one map file (it will not overwrite a hand-written map without `--force`), then `sync` renders its page. `check` re-extracts and reports **drift** if a committed extracted map no longer matches the code (a tag edited, a step added or removed), which line hashes alone cannot see. Test reach and the generator version are ignored by that comparison. To fix drift, run the same `--write-map` command again.
+
 ## Test reach
 
 Add `--coverage <coverage-final.json>` to `extract.mjs` or `diff.mjs` (an Istanbul report from running the tests on the same code: jest, vitest, nyc and c8 all write one). Each node then gets `testReach`: `true` if a test ran at least one statement in its lines, `false` if it has statements and none ran, `null` if the report does not mention the file or the lines hold no statement. An exit is judged on its own line, so an untested error branch shows up even when its flow is tested. It means the code ran, not that a test would fail if it broke. A report describes one checkout, so with `diff.mjs --head <ref>` it is ignored and the flags stay unknown.

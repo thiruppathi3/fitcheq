@@ -93,7 +93,7 @@ Tags go in an ordinary doc comment directly above the code. A tag's value runs u
 | `@flow` | The flow's name | yes |
 | `@trigger` | The event that starts it: `tap`, `route`, `action`, `schedule`, `link`, `command`, `db`, and the text the person sees | yes |
 | `@feature` | The feature it belongs to | yes |
-| `@actor` | Who starts it | yes |
+| `@actor` | Who starts it. Several actors (`@actor Owner, Trainer`) give one flow for each, with the same steps except those marked `@for` | yes |
 | `@touches` | The data it reads or changes | no |
 
 **On a step:**
@@ -123,10 +123,13 @@ if (!cart.items.length) return show('Your cart is empty'); // @outcome error Say
 | --- | --- |
 | `@outcome ok|error <label>` | An exit of the flow, at that line |
 | `@when <text>` | The text on the curve leading to it |
-| `@calls a, b` | Steps (by function name) reached here by wiring the code cannot show |
+| `@calls a, b` | Steps (by function name) reached here by wiring the code cannot show. If two functions share a name, write `folder/file.ts#name` |
 | `@links <flow>` | A portal to another flow |
+| `@for <actor, actor>` | Keep this exit or call to the named actors' flows only (for a flow shared by several actors) |
 
-**What the extractor builds.** A flow's steps are the tagged functions its body calls, in the order they appear (calls inside nested functions count), and the same again inside each step. Outcomes and portals sit among them in line order. Not read in v1: calls written `obj.method()`, and test reach (always unknown).
+**What the extractor builds.** A flow's steps are the tagged functions its body calls, in the order they appear (calls inside nested functions count), and the same again inside each step. Outcomes and portals sit among them in line order. A step may also be a `const f = useCallback(fn, deps)`, and a call through an import alias is followed. Not read in v1: calls written `obj.method()`.
+
+**Test reach** comes from a coverage report (see the module README); an exit is judged on the last statement on its line.
 
 ## Review checklist (for a person or an agent)
 
@@ -141,7 +144,7 @@ if (!cart.items.length) return show('Your cart is empty'); // @outcome error Say
 
 1. Write the code as an orchestrator and steps (rules 1 to 4). Run the tests.
 2. Add the tags.
-3. Update the flow's file in the maps folder, so that each step's `source` points at the right lines, then run `flowmap sync`. Review each step that `flowmap check` reports as stale before accepting its new hash. Never accept hashes without looking: that would hide a real change.
+3. Update the flow's map. **A map written by the extractor is regenerated, never edited**: run `extract.mjs --write-map <file> --only <flow id prefix>` (add `--coverage` to keep the test flags); `flowmap check` reports it as drift if you forget. A hand-written map is edited: fix each step's `source`, then run `flowmap sync`, and review each step that `check` reports as stale before accepting its new hash. Never accept hashes without looking: that would hide a real change.
 4. Commit the code and the map together.
 
 ## What this does not cover

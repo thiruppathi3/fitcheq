@@ -45,6 +45,8 @@ function MemberFrame() {
   );
 }
 
+/** @step Open the member app on Today  @layer client   The tab bar always opens on Today (unstable_settings.initialRouteName). */
 export default function MemberLayout() {
+  // @outcome ok The member's Today opens  @for Member
   return <MemberProvider><MemberFrame /></MemberProvider>;
 }

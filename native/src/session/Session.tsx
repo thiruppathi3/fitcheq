@@ -27,11 +27,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [preview, setPreview] = useState<PreviewRole | null>(null);
   const [bootError, setBootError] = useState<string | null>(null);
 
+  /**
+   * @step Load who signed in  @layer client
+   * Asks the server who this is and which gym they belong to. If that fails the app stays signed out and shows why.
+   */
   const boot = useCallback(async () => {
     try {
       const m = await loadMe();
-      setMe(m); setStatus(m ? 'in' : 'out'); setBootError(null);
-    } catch (e) { setMe(null); setStatus('out'); setBootError(errorText(e)); qc.clear(); log.clearUser(); }
+      setMe(m); setStatus(m ? 'in' : 'out'); setBootError(null);   // @calls Gate
+    } catch (e) { setMe(null); setStatus('out'); setBootError(errorText(e)); qc.clear(); log.clearUser(); }   // @outcome error Stay signed out and show the problem  @when the server could not be reached or refused
   }, [qc]);
 
   const startPreview = useCallback(async (role: PreviewRole) => {
@@ -52,6 +56,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return () => { off = true; subscription.unsubscribe(); };
   }, [boot, startPreview, qc]);
 
+  /** @step Start the sign-in  @layer client   The button shows “Signing in…” and cannot be pressed twice. */
   const signIn = useCallback(async (phone: string, password: string) => { await doSignIn(phone, password); await boot(); }, [boot]);
 
   const signOut = useCallback(async () => {

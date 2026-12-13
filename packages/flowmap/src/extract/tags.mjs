@@ -5,7 +5,7 @@
 // Anything on a line that is not a tag is the description (here: "A tiered percentage of the subtotal, capped.").
 // Only the tags flowmap knows are read; other doc tags (@param, @returns, ...) are left alone and do not end a description.
 
-export const KNOWN_TAGS = ['flow', 'step', 'feature', 'actor', 'trigger', 'touches', 'layer', 'outcome', 'when', 'links', 'calls'];
+export const KNOWN_TAGS = ['flow', 'step', 'feature', 'actor', 'trigger', 'touches', 'layer', 'outcome', 'when', 'links', 'calls', 'for'];
 
 // Strips the comment markers: `/** ... */`, `/* ... */`, `// ...` and the leading `*` on each line. Returns one string per line.
 export function commentLines(raw) {

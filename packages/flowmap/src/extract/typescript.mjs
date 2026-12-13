@@ -34,8 +34,14 @@ function openProject(root, config) {
 function declarationOf(node) {
   if (Node.isFunctionDeclaration(node)) return { name: node.getName(), body: node, outer: node };
   if (Node.isVariableStatement(node)) {
-    const d = node.getDeclarations().find((x) => { const i = x.getInitializer(); return i && (Node.isArrowFunction(i) || Node.isFunctionExpression(i)); });
-    if (d) return { name: d.getName(), body: d.getInitializer(), outer: node, variable: d };
+    const fnOf = (i) => {
+      if (i && (Node.isArrowFunction(i) || Node.isFunctionExpression(i))) return i;
+      // React's useCallback(fn, deps): the function is the first argument
+      if (i && Node.isCallExpression(i) && i.getExpression().getText() === 'useCallback') { const first = i.getArguments()[0]; if (first && (Node.isArrowFunction(first) || Node.isFunctionExpression(first))) return first; }
+      return null;
+    };
+    const d = node.getDeclarations().find((x) => fnOf(x.getInitializer()));
+    if (d) return { name: d.getName(), body: fnOf(d.getInitializer()), outer: node, variable: d };
   }
   return null;
 }
@@ -70,16 +76,26 @@ export function extractTypeScript({ root = '.', config, coverage = null }) {
   const lint = config.lint ?? {};
   const vocab = (kind, value, list, d) => { if (value && list && !list.includes(value)) warn('warn', d.file, d.line, `${kind} "${value}" is not in flowmap.config.json (${list.join(', ')})`); };
 
-  // which declaration does this call mean? Same-named tagged functions are told apart by the language service.
+  // which tagged declaration does this call mean? The language service says where the callee is defined, so an import alias
+  // (`signIn as doSignIn`) and same-named functions in different files are both handled. If it cannot tell, a unique name decides.
+  const declOfNode = new Map();
+  for (const d of decls) for (const n of [d.outer, d.variable, d.body]) if (n) declOfNode.set(n, d);
   function resolveCall(call) {
     const callee = call.getExpression();
     if (!Node.isIdentifier(callee)) return null;
-    const candidates = byName.get(callee.getText());
-    if (!candidates) return null;
     let defs = [];
     try { defs = callee.getDefinitionNodes(); } catch { /* unresolved: fall back to the name */ }
-    const hit = candidates.find((c) => defs.some((n) => n === c.outer || n === c.variable || n === c.body || n.getParent()?.getParent() === c.outer));
-    return hit ?? (defs.length ? null : candidates.length === 1 ? candidates[0] : null);
+    for (const n of defs) { const hit = declOfNode.get(n) ?? declOfNode.get(n.getParent()?.getParent()); if (hit) return hit; }
+    const candidates = byName.get(callee.getText());
+    return !defs.length && candidates?.length === 1 ? candidates[0] : null;
+  }
+  // "@calls name" or "@calls folder/file.ts#name" (the path part tells same-named functions apart)
+  function resolveNamed(ref, d, line) {
+    const [path, name] = ref.includes('#') ? ref.split('#') : [null, ref];
+    const found = (byName.get(name) ?? []).filter((c) => !path || c.file.endsWith(path));
+    if (found.length === 1) return found[0];
+    warn('warn', d.file, line, found.length ? `@calls ${ref} matches ${found.length} functions; write it as path#name` : `@calls ${ref}: no @step or @flow function has that name`);
+    return null;
   }
 
   // every comment tag in a body: [{line, col, tags}]
@@ -89,12 +105,12 @@ export function extractTypeScript({ root = '.', config, coverage = null }) {
     for (let i = d.line; i <= d.endLine; i++) {
       const raw = lines[i - 1] ?? '';
       const at = raw.indexOf('// @');
-      if (at < 0 || !/\/\/\s*@(?:outcome|calls|links|when)\b/.test(raw.slice(at))) continue;
+      if (at < 0 || !/\/\/\s*@(?:outcome|calls|links|when|for)\b/.test(raw.slice(at))) continue;
       const { tags } = parseComment(raw.slice(at));
       const alone = raw.slice(0, at).trim() === '';
       let target = i, col = alone ? 0 : at;
       if (alone) {
-        target = i + 1; while (target <= d.endLine && (lines[target - 1] ?? '').trim() === '') target++;
+        target = i + 1; while (target <= d.endLine && /^\s*(\/\/.*)?$/.test(lines[target - 1] ?? '')) target++;   // the next line of code: not blank, not another comment
         // a comment just before a line that only closes a block ("} catch", "}") belongs to the last line of that block, not to the closer
         if (/^\s*[}\])]/.test(lines[target - 1] ?? '')) {
           let prev = i - 1; while (prev > d.line && /^\s*(\/\/.*)?$/.test(lines[prev - 1] ?? '')) prev--;
@@ -109,7 +125,7 @@ export function extractTypeScript({ root = '.', config, coverage = null }) {
   const used = new Set();
   const flowsByLabel = new Map();   // for portals
 
-  function build(d, flowId, path, ids) {
+  function build(d, flowId, path, ids, actor) {
     const uniqueId = (base) => { let id = base, n = 1; while (ids.has(id)) id = base + '#' + ++n; ids.add(id); return id; };
     const node = (extra) => ({ source: { file: d.file, line: d.line, endLine: d.endLine }, hash: hashLines(d.text, d.line, d.endLine), testReach: reachOf(coverage, d.file, d.line, d.endLine), children: [], ...extra });
     const events = [];
@@ -122,12 +138,13 @@ export function extractTypeScript({ root = '.', config, coverage = null }) {
       events.push({ line, col: column, kind: 'step', target });
     }
     for (const c of commentEvents(d)) {
-      const base = { line: c.line, col: c.col, when: c.tags.when };
+      const base = { line: c.line, col: c.col, when: c.tags.when, only: splitList(c.tags.for) };
       if ('outcome' in c.tags) { const o = parseOutcome(c.tags.outcome); if (o?.label) events.push({ ...base, kind: 'outcome', ...o }); else warn('warn', d.file, c.line, '@outcome needs ok or error, then a label'); }
-      for (const name of splitList(c.tags.calls)) { const t = byName.get(name)?.[0]; if (t) events.push({ ...base, kind: 'step', target: t }); else warn('warn', d.file, c.line, `@calls ${name}: no @step or @flow function has that name`); }
+      for (const ref of splitList(c.tags.calls)) { const t = resolveNamed(ref, d, c.line); if (t) events.push({ ...base, kind: 'step', target: t }); }
       if ('links' in c.tags) events.push({ ...base, kind: 'portal', to: c.tags.links });
     }
     events.sort((a, b) => a.line - b.line || a.col - b.col);
+    for (let k = events.length - 1; k >= 0; k--) if (events[k].only?.length && !events[k].only.includes(actor)) events.splice(k, 1);   // "@for Owner": only in that actor's flow
 
     const children = [];
     let outcomes = 0;
@@ -135,17 +152,17 @@ export function extractTypeScript({ root = '.', config, coverage = null }) {
       if (e.kind === 'step') {
         if (path.includes(e.target.key)) { warn('warn', d.file, e.line, `cycle: "${e.target.name}" is already on the way here`); continue; }
         used.add(e.target.key);
-        const child = build(e.target, flowId, [...path, e.target.key], ids);
+        const child = build(e.target, flowId, [...path, e.target.key], ids, actor);
         if (e.when) child.edgeLabel = e.when;
         children.push(child);
       } else if (e.kind === 'outcome') {
         const n = node({ id: uniqueId(d.name + '/exit-' + ++outcomes), kind: 'outcome', label: e.label, outcome: e.outcome });
-        n.source = { file: d.file, line: e.line, endLine: e.line }; n.hash = hashLines(d.text, e.line, e.line); n.testReach = reachOf(coverage, d.file, e.line);
+        n.source = { file: d.file, line: e.line, endLine: e.line }; n.hash = hashLines(d.text, e.line, e.line); n.testReach = reachOf(coverage, d.file, e.line, e.line, { exit: true });
         if (e.when) n.edgeLabel = e.when;
         children.push(n);
       } else {
         const n = node({ id: uniqueId(d.name + '/link-' + slug(e.to)), kind: 'portal', label: 'Continue: ' + e.to, linksTo: '@' + e.to });
-        n.source = { file: d.file, line: e.line, endLine: e.line }; n.hash = hashLines(d.text, e.line, e.line); n.testReach = reachOf(coverage, d.file, e.line);
+        n.source = { file: d.file, line: e.line, endLine: e.line }; n.hash = hashLines(d.text, e.line, e.line); n.testReach = reachOf(coverage, d.file, e.line, e.line, { exit: true });
         if (e.when) n.edgeLabel = e.when;
         children.push(n);
       }
@@ -171,17 +188,24 @@ export function extractTypeScript({ root = '.', config, coverage = null }) {
     const missing = ['feature', 'actor', 'trigger'].filter((k) => !t[k]);
     if (!t.flow) missing.unshift('flow label');
     if (missing.length || !trig?.type) { used.add(d.key); warn('error', d.file, d.line, `flow "${d.name}" is missing ${missing.length ? missing.map((m) => '@' + m).join(', ') : 'a trigger type'}`); continue; }
-    vocab('feature', t.feature, config.features, d); vocab('actor', t.actor, config.actors, d); vocab('trigger', trig.type, config.triggers ?? ['tap', 'route', 'action', 'schedule', 'link', 'command', 'db'], d);
+    const actors = splitList(t.actor);
+    vocab('feature', t.feature, config.features, d); for (const a of actors) vocab('actor', a, config.actors, d);
+    vocab('trigger', trig.type, config.triggers ?? ['tap', 'route', 'action', 'schedule', 'link', 'command', 'db'], d);
     const touches = splitList(t.touches);
     for (const e of touches) vocab('entity', e, config.entities, d);
-    const id = slug(t.feature) + '/' + d.name;
-    if (flows.some((f) => f.id === id)) { warn('error', d.file, d.line, `two flows have the id "${id}"`); continue; }
     used.add(d.key);
-    const flow = { id, label: t.flow, feature: t.feature, actor: t.actor, trigger: trig, root: build(d, id, [d.key], new Set()) };
-    if (d.description) flow.description = d.description;
-    if (touches.length) flow.touches = touches;
-    flows.push(flow);
-    flowsByLabel.set(t.flow, flow); flowsByLabel.set(id, flow);
+    // @actor Owner, Trainer: one flow for each, with the same steps except those marked "@for <actor>"
+    for (const actor of actors) {
+      const several = actors.length > 1;
+      const id = slug(t.feature) + '/' + d.name + (several ? '.' + slug(actor) : '');
+      if (flows.some((f) => f.id === id)) { warn('error', d.file, d.line, `two flows have the id "${id}"`); continue; }
+      const label = several ? `${t.flow} (${actor.toLowerCase()})` : t.flow;
+      const flow = { id, label, feature: t.feature, actor, trigger: trig, root: build(d, id, [d.key], new Set(), actor) };
+      if (d.description) flow.description = d.description;
+      if (touches.length) flow.touches = touches;
+      flows.push(flow);
+      flowsByLabel.set(label, flow); flowsByLabel.set(id, flow);
+    }
   }
 
   // portals name a flow by its label or id

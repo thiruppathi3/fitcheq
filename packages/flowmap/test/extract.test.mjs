@@ -113,3 +113,33 @@ test('a comment on its own line before a closing brace applies to the line above
   assert.equal(readFileSync(root + ok.source.file, 'utf8').split('\n')[ok.source.line - 1].trim(), "show('Saved');");
   assert.deepEqual(names(f.root), ['The draft is saved', 'Say it was not saved']);
 });
+
+test('@actor with several actors gives one flow each; "@for" keeps a step to its own actor', () => {
+  const doc = run().doc;
+  const shopper = flow(doc, 'checkout/openApp.shopper'), admin = flow(doc, 'checkout/openApp.admin');
+  assert.deepEqual([shopper.label, shopper.actor, admin.label, admin.actor], ['Open the app (shopper)', 'Shopper', 'Open the app (admin)', 'Admin']);
+  const labels = (f) => f.root.children.map((c) => c.label);
+  assert.deepEqual(labels(shopper), ['Check the shelves', 'Refresh the prices', 'Load the front page', 'The shop front opens']);
+  assert.deepEqual(labels(admin), ['Check the shelves', 'Refresh the prices', 'Load the admin page', 'The admin desk opens']);
+  assert.deepEqual([shopper.root.children[2].source.file, admin.root.children[2].source.file], ['src/lib/a.ts', 'src/lib/b.ts']);
+  assert.equal(doc.flows.some((f) => f.id === 'checkout/openApp'), false);
+});
+
+test('a call through an import alias, and a useCallback step, are found', () => {
+  const entry = flow(run().doc, 'checkout/openApp.shopper').root;
+  assert.equal(entry.children[0].label, 'Check the shelves');                      // inStock() is checkStock
+  const prices = entry.children[1];
+  assert.deepEqual([prices.symbol, prices.layer, prices.kind], ['refreshPrices', 'business', 'step']);
+});
+
+test('@calls with folder/file#name picks between functions with the same name; a bare name that matches two is reported', () => {
+  const { problems } = run();
+  assert.ok(problems.some((p) => p.message.includes('@calls load matches 2 functions')));
+  assert.equal(problems.filter((p) => p.message.includes('not reached')).length, 1);   // both load steps are reached through their paths
+});
+
+test('stacked own-line comments both apply to the next line of code', () => {
+  const entry = flow(run().doc, 'checkout/openApp.admin').root;
+  const exit = entry.children.at(-1);
+  assert.equal(readFileSync(root + exit.source.file, 'utf8').split('\n')[exit.source.line - 1].trim(), "go('home');");
+});

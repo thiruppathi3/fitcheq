@@ -15,6 +15,7 @@ import { initLogging, log } from '@/lib/log';
 initLogging();          // before anything draws, so start-up problems are caught too
 
 // Shows the right part of the app for whoever is signed in. Anything else redirects to the first allowed screen.
+/** @step Pick the app for this role  @layer client   Members get the member app; owners and trainers get the staff app. */
 function Gate() {
   const { status, me, preview } = useSession();
   const role = me?.profile.role;
@@ -22,6 +23,8 @@ function Gate() {
   const route = '/' + useSegments().join('/');
   useEffect(() => { log.screen(route); }, [route]);
   if (status === 'loading') return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg }}><ActivityIndicator color={colors.muted} /></View>;
+  // @calls StaffHome  @for Owner, Trainer
+  // @calls MemberLayout  @for Member
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       {preview ? <PreviewBar /> : null}

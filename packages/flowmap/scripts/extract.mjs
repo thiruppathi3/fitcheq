@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-// Usage: node extract.mjs [--config flowmap.config.json] [--root .] [--out .flowmap/extracted.flow.json] [--page map.html] [--coverage coverage-final.json] [--strict]
+// Usage: node extract.mjs [--config flowmap.config.json] [--root .] [--out .flowmap/extracted.flow.json] [--page map.html] [--coverage coverage-final.json] [--write-map file.flow.json --only <flow id prefix> [--force]] [--strict]
 // Reads the @flow and @step tags in the code (the TypeScript adapter) and writes a flow.json.
 // With --coverage (an Istanbul coverage-final.json from running the tests on this same code) each node also gets its test reach.
+// With --write-map the flows whose id starts with --only are written to that file, to be committed as a map (it will not overwrite a hand-written map without --force).
 // Exit 1 if a flow is unusable (an error), or on any warning with --strict.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { loadCoverage } from '../src/extract/coverage.mjs';
 import { extractTypeScript } from '../src/extract/typescript.mjs';
@@ -24,6 +25,18 @@ if (!check.valid) { console.error('the extracted flow.json is not valid (a bug i
 for (const p of problems) console.error(`  ${p.severity === 'error' ? 'error' : 'warn '}  ${p.file}:${p.line}  ${p.message}`);
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, JSON.stringify(doc, null, 2) + '\n');
+const mapFile = opt('--write-map');
+if (mapFile) {
+  const only = opt('--only');
+  const picked = only ? doc.flows.filter((f) => f.id === only || f.id.startsWith(only + '.') || f.id.startsWith(only + '/')) : [];
+  if (!picked.length) { console.error(`--write-map needs --only <flow id prefix> that matches a flow (flows: ${doc.flows.map((f) => f.id).join(', ') || 'none'})`); process.exit(2); }
+  if (existsSync(mapFile) && !args.includes('--force') && JSON.parse(readFileSync(mapFile, 'utf8')).generator?.name !== doc.generator.name) {
+    console.error(`${mapFile} was written by hand; the extractor will not replace it without --force`); process.exit(2);
+  }
+  mkdirSync(dirname(mapFile), { recursive: true });
+  writeFileSync(mapFile, JSON.stringify({ ...doc, flows: picked }, null, 2) + '\n');
+  console.log(`flowmap: wrote ${picked.length} flow(s) to ${mapFile}`);
+}
 if (page) { mkdirSync(dirname(page), { recursive: true }); writeFileSync(page, renderMap(doc, root)); }
 const steps = doc.flows.reduce((n, f) => { let c = 0; (function w(x) { c++; x.children.forEach(w); })(f.root); return n + c; }, 0);
 console.log(`flowmap: ${doc.flows.length} flow(s), ${steps} node(s) -> ${out}${page ? ' and ' + page : ''}`);

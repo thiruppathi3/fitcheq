@@ -31,7 +31,8 @@ const report = (statements) => {
 const write = (r) => { const dir = mkdtempSync(join(tmpdir(), 'flowmap-cov-')); const f = join(dir, 'coverage-final.json'); writeFileSync(f, JSON.stringify(r)); return { f, dir }; };
 
 test('reachOf: some statement ran, none ran, unknown file, no statements in the lines', () => {
-  const cov = new Map([['a.ts', [{ line: 3, count: 2 }, { line: 4, count: 0 }, { line: 10, count: 0 }]]]);
+  const st = (line, count, col = 0) => ({ line, col, count });
+  const cov = new Map([['a.ts', { statements: [st(3, 2), st(4, 0), st(10, 0)], branches: [] }]]);
   assert.equal(reachOf(cov, 'a.ts', 3, 5), true);
   assert.equal(reachOf(cov, 'a.ts', 4, 5), false);
   assert.equal(reachOf(cov, 'a.ts', 6, 8), null);
@@ -44,7 +45,7 @@ test('loadCoverage makes paths relative to the root, also through a symlinked fo
   try {
     const cov = loadCoverage(f, root);
     assert.deepEqual([...cov.keys()], ['src/lib/price.ts']);
-    assert.deepEqual(cov.get('src/lib/price.ts'), [{ line: 2, count: 1 }]);
+    assert.deepEqual(cov.get('src/lib/price.ts').statements, [{ line: 2, col: 0, count: 1 }]);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -94,5 +95,27 @@ test('the extract command takes --coverage', () => {
     assert.match(r.stderr, /brokenFlow/);
     const doc = JSON.parse(readFileSync(out, 'utf8'));   // the document is still written
     assert.equal(by(doc, (n) => n.symbol === 'calculatePlatformFee').testReach, true);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('an exit is judged on the last statement on its line, or on the branch arms when the line has none', () => {
+  const st = (line, col, count) => ({ line, col, count });
+  const cov = new Map([['a.ts', {
+    statements: [st(5, 4, 9), st(5, 17, 0), st(8, 4, 3), st(8, 20, 3)],          // line 5: `if (bad) return refuse();` the if ran, the return did not
+    branches: [{ line: 12, col: 6, count: 0 }, { line: 13, col: 6, count: 2 }],     // two arms of a ternary on their own lines
+  }]]);
+  assert.equal(reachOf(cov, 'a.ts', 5, 5), true);                                 // as a step: some statement on the line ran
+  assert.equal(reachOf(cov, 'a.ts', 5, 5, { exit: true }), false);                // as an exit: the return never ran
+  assert.equal(reachOf(cov, 'a.ts', 8, 8, { exit: true }), true);
+  assert.equal(reachOf(cov, 'a.ts', 12, 12, { exit: true }), false);
+  assert.equal(reachOf(cov, 'a.ts', 13, 13, { exit: true }), true);
+  assert.equal(reachOf(cov, 'a.ts', 20, 20, { exit: true }), null);
+});
+
+test('loadCoverage reads branch arms too', () => {
+  const abs = join(root, 'src/lib/price.ts');
+  const { f, dir } = write({ [abs]: { path: abs, statementMap: {}, s: {}, branchMap: { 0: { locations: [{ start: { line: 7, column: 2 } }, { start: { line: 8, column: 2 } }] } }, b: { 0: [4, 0] } } });
+  try {
+    assert.deepEqual(loadCoverage(f, root).get('src/lib/price.ts').branches, [{ line: 7, col: 2, count: 4 }, { line: 8, col: 2, count: 0 }]);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

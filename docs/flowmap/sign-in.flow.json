@@ -1,762 +1,806 @@
 {
   "schemaVersion": 1,
   "generator": {
-    "name": "hand-mapped",
+    "name": "flowmap-typescript",
     "version": "0.0.0"
   },
   "project": "Fitcheq",
   "flows": [
     {
-      "id": "auth/signInOwner",
+      "id": "sign-in-account/LoginScreen.owner",
       "label": "Sign in (owner)",
       "feature": "Sign in & account",
       "actor": "Owner",
-      "description": "Sign in with mobile number and password, then land on the owner’s first page. Same code for all three roles up to the role check.",
       "trigger": {
         "type": "tap",
         "text": "Sign in"
       },
-      "touches": [
-        "Gym"
-      ],
       "root": {
-        "id": "auth/tapSignIn",
-        "kind": "entry",
-        "symbol": "submit",
-        "label": "Tap “Sign in”",
-        "testReach": true,
-        "description": "The Sign in button on the sign-in screen. The trial buttons only fill in the number and password first.",
         "source": {
           "file": "native/src/screens/LoginScreen.tsx",
-          "line": 41,
-          "endLine": 41
+          "line": 18,
+          "endLine": 67
         },
-        "hash": "eb2ebb3ecd32e0c0",
+        "hash": "af92f54a4494c8b3",
+        "testReach": true,
         "children": [
           {
-            "id": "auth/checkForm",
-            "kind": "step",
-            "symbol": "submit (form checks)",
-            "label": "Check the number and password on the device",
-            "layer": "client",
-            "testReach": true,
-            "description": "A 10-digit mobile number and a password must be filled in",
             "source": {
               "file": "native/src/screens/LoginScreen.tsx",
-              "line": 23,
-              "endLine": 25
+              "line": 28,
+              "endLine": 28
             },
-            "hash": "f9bc84ce8dc757cf",
+            "hash": "03cf73dedec6d504",
+            "testReach": true,
+            "children": [],
+            "id": "LoginScreen/exit-1",
+            "kind": "outcome",
+            "label": "Say the number is missing",
+            "outcome": "error",
+            "edgeLabel": "number missing"
+          },
+          {
+            "source": {
+              "file": "native/src/screens/LoginScreen.tsx",
+              "line": 29,
+              "endLine": 29
+            },
+            "hash": "557f03b43e05d660",
+            "testReach": true,
+            "children": [],
+            "id": "LoginScreen/exit-2",
+            "kind": "outcome",
+            "label": "Say the password is missing",
+            "outcome": "error",
+            "edgeLabel": "password missing"
+          },
+          {
+            "source": {
+              "file": "native/src/session/Session.tsx",
+              "line": 60,
+              "endLine": 60
+            },
+            "hash": "8c9ed06caa0a625f",
+            "testReach": true,
             "children": [
               {
-                "id": "auth/showMissing",
-                "kind": "outcome",
-                "symbol": "setErr(message)",
-                "label": "Show what is missing",
-                "outcome": "error",
-                "edgeLabel": "number or password missing",
-                "testReach": true,
-                "description": "A message under the form; nothing is sent",
                 "source": {
-                  "file": "native/src/screens/LoginScreen.tsx",
-                  "line": 24,
+                  "file": "native/src/auth/auth.ts",
+                  "line": 14,
                   "endLine": 25
                 },
-                "hash": "701ac5db90f0beac",
-                "children": []
-              },
-              {
-                "id": "auth/startSignIn",
-                "kind": "step",
-                "symbol": "signIn",
-                "label": "Start the sign-in",
-                "layer": "client",
-                "edgeLabel": "ok",
+                "hash": "37ff3af349f7e9b1",
                 "testReach": true,
-                "description": "The button shows “Signing in…” and cannot be pressed twice",
-                "source": {
-                  "file": "native/src/session/Session.tsx",
-                  "line": 55,
-                  "endLine": 55
-                },
-                "hash": "8c9ed06caa0a625f",
                 "children": [
                   {
-                    "id": "auth/checkWithServer",
-                    "kind": "step",
-                    "symbol": "signInWithPassword",
-                    "label": "Check the number and password with the server",
-                    "layer": "auth",
-                    "testReach": true,
-                    "description": "The mobile number is turned into a login email and checked with Supabase Auth",
                     "source": {
                       "file": "native/src/auth/auth.ts",
-                      "line": 13,
+                      "line": 20,
+                      "endLine": 20
+                    },
+                    "hash": "894034d8d92de7df",
+                    "testReach": true,
+                    "children": [],
+                    "id": "signIn/exit-1",
+                    "kind": "outcome",
+                    "label": "Say the login has been switched off",
+                    "outcome": "error",
+                    "edgeLabel": "login switched off"
+                  },
+                  {
+                    "source": {
+                      "file": "native/src/auth/auth.ts",
+                      "line": 21,
                       "endLine": 21
                     },
-                    "hash": "5dd0801630d22233",
+                    "hash": "4da2b8e54b3a1942",
+                    "testReach": true,
+                    "children": [],
+                    "id": "signIn/exit-2",
+                    "kind": "outcome",
+                    "label": "Say the number or password is wrong",
+                    "outcome": "error",
+                    "edgeLabel": "wrong number or password"
+                  },
+                  {
+                    "source": {
+                      "file": "native/src/auth/auth.ts",
+                      "line": 22,
+                      "endLine": 22
+                    },
+                    "hash": "36f1a0a3d894ecd0",
+                    "testReach": true,
+                    "children": [],
+                    "id": "signIn/exit-3",
+                    "kind": "outcome",
+                    "label": "Show the server's message",
+                    "outcome": "error",
+                    "edgeLabel": "any other error"
+                  }
+                ],
+                "id": "signIn",
+                "symbol": "signIn",
+                "description": "The mobile number is turned into a login email and checked with the sign-in service.",
+                "layer": "auth",
+                "kind": "step",
+                "label": "Check the number and password with the server"
+              },
+              {
+                "source": {
+                  "file": "native/src/session/Session.tsx",
+                  "line": 34,
+                  "endLine": 39
+                },
+                "hash": "5080b93f98f917c0",
+                "testReach": true,
+                "children": [
+                  {
+                    "source": {
+                      "file": "native/src/auth/auth.ts",
+                      "line": 44,
+                      "endLine": 62
+                    },
+                    "hash": "8b66b67427529006",
+                    "testReach": true,
                     "children": [
                       {
-                        "id": "auth/showWrongPassword",
-                        "kind": "outcome",
-                        "symbol": "throw Error(“…is wrong”)",
-                        "label": "Say the number or password is wrong",
-                        "outcome": "error",
-                        "edgeLabel": "wrong number or password",
-                        "testReach": true,
                         "source": {
                           "file": "native/src/auth/auth.ts",
-                          "line": 18,
-                          "endLine": 18
+                          "line": 52,
+                          "endLine": 52
                         },
-                        "hash": "21c416eb8a6456f0",
-                        "children": []
+                        "hash": "5d46e7b216283a37",
+                        "testReach": true,
+                        "children": [],
+                        "id": "loadMe/exit-1",
+                        "kind": "outcome",
+                        "label": "Sign out here and say the login is switched off",
+                        "outcome": "error",
+                        "edgeLabel": "the server says it is switched off"
                       },
                       {
-                        "id": "auth/showSwitchedOff",
-                        "kind": "outcome",
-                        "symbol": "LOGIN_OFF",
-                        "label": "Say the login has been switched off",
-                        "outcome": "error",
-                        "edgeLabel": "login switched off",
-                        "testReach": true,
-                        "description": "Your login has been switched off. Please contact your gym.",
                         "source": {
                           "file": "native/src/auth/auth.ts",
-                          "line": 11,
-                          "endLine": 11
-                        },
-                        "hash": "ade1c0c5e18e0104",
-                        "children": []
-                      },
-                      {
-                        "id": "auth/showOtherError",
-                        "kind": "outcome",
-                        "symbol": "throw Error(error.message)",
-                        "label": "Show the server’s message",
-                        "outcome": "error",
-                        "edgeLabel": "any other error",
-                        "testReach": true,
-                        "description": "Anything else (for example a bad connection) shows its message, or a plain “Something went wrong”",
-                        "source": {
-                          "file": "native/src/auth/auth.ts",
-                          "line": 18,
-                          "endLine": 18
-                        },
-                        "hash": "21c416eb8a6456f0",
-                        "children": []
-                      },
-                      {
-                        "id": "auth/loadProfile",
-                        "kind": "step",
-                        "symbol": "loadMe",
-                        "label": "Load who signed in and their gym",
-                        "layer": "api",
-                        "edgeLabel": "signed in",
-                        "testReach": true,
-                        "description": "Asks the server who this is, then reads their profile and gym. Refuses a profile that is switched off or missing",
-                        "source": {
-                          "file": "native/src/auth/auth.ts",
-                          "line": 39,
+                          "line": 57,
                           "endLine": 57
                         },
-                        "hash": "980fa7630b58a48f",
+                        "hash": "8ab186da3ee0a6a4",
+                        "testReach": true,
+                        "children": [],
+                        "id": "loadMe/exit-2",
+                        "kind": "outcome",
+                        "label": "Sign out here and say the login is switched off",
+                        "outcome": "error",
+                        "edgeLabel": "profile switched off or removed"
+                      }
+                    ],
+                    "id": "loadMe",
+                    "symbol": "loadMe",
+                    "description": "(see the comment above: it refuses a switched-off or removed login and never signs anyone out because of a bad connection)",
+                    "layer": "api",
+                    "kind": "step",
+                    "label": "Load who signed in and their gym"
+                  },
+                  {
+                    "source": {
+                      "file": "native/src/app/_layout.tsx",
+                      "line": 19,
+                      "endLine": 38
+                    },
+                    "hash": "c3ee20a1e9fb1551",
+                    "testReach": false,
+                    "children": [
+                      {
+                        "source": {
+                          "file": "native/src/app/(staff)/index.tsx",
+                          "line": 7,
+                          "endLine": 12
+                        },
+                        "hash": "4fe54b3daa2e69e2",
+                        "testReach": false,
                         "children": [
                           {
-                            "id": "auth/showLoginOff",
+                            "source": {
+                              "file": "native/src/app/(staff)/index.tsx",
+                              "line": 11,
+                              "endLine": 11
+                            },
+                            "hash": "54dd6f417544477c",
+                            "testReach": false,
+                            "children": [],
+                            "id": "StaffHome/exit-1",
                             "kind": "outcome",
-                            "symbol": "LOGIN_OFF",
-                            "label": "Sign out here and say the login is off",
-                            "outcome": "error",
-                            "edgeLabel": "profile switched off or removed",
-                            "testReach": true,
-                            "source": {
-                              "file": "native/src/auth/auth.ts",
-                              "line": 52,
-                              "endLine": 52
-                            },
-                            "hash": "22959f28614f1192",
-                            "children": []
-                          },
-                          {
-                            "id": "auth/showCannotLoad",
-                            "kind": "outcome",
-                            "symbol": "setBootError(errorText(e))",
-                            "label": "Stay signed out and show the problem",
-                            "outcome": "error",
-                            "edgeLabel": "server unreachable or failed",
-                            "testReach": true,
-                            "description": "A bad connection never signs anyone out of a saved session",
-                            "source": {
-                              "file": "native/src/session/Session.tsx",
-                              "line": 34,
-                              "endLine": 34
-                            },
-                            "hash": "1de772894ba0f3a3",
-                            "children": []
-                          },
-                          {
-                            "id": "auth/chooseApp",
-                            "kind": "step",
-                            "symbol": "Gate",
-                            "label": "Pick the app for this role",
-                            "layer": "client",
-                            "edgeLabel": "profile loaded",
-                            "testReach": true,
-                            "description": "Members get the member app; owners and trainers get the staff app",
-                            "source": {
-                              "file": "native/src/app/_layout.tsx",
-                              "line": 18,
-                              "endLine": 35
-                            },
-                            "hash": "23555e1eda37e3ce",
-                            "children": [
-                              {
-                                "id": "auth/staffHome",
-                                "kind": "step",
-                                "symbol": "StaffHome → homeFor(true)",
-                                "label": "Send the owner to Business",
-                                "layer": "client",
-                                "testReach": true,
-                                "description": "The owner’s first page is Business; the staff app has one entry that redirects by role",
-                                "source": {
-                                  "file": "native/src/app/(staff)/index.tsx",
-                                  "line": 6,
-                                  "endLine": 9
-                                },
-                                "hash": "efefb04fe67b442a",
-                                "children": [
-                                  {
-                                    "id": "auth/ownerLanded",
-                                    "kind": "outcome",
-                                    "symbol": "OverviewScreen",
-                                    "label": "Business overview opens",
-                                    "outcome": "ok",
-                                    "testReach": true,
-                                    "description": "Fees collected, overdue, renewals, members at risk, trainer scores",
-                                    "source": {
-                                      "file": "native/src/screens/staff/OverviewScreen.tsx",
-                                      "line": 22,
-                                      "endLine": 22
-                                    },
-                                    "hash": "9a6143fbeabd02ad",
-                                    "children": []
-                                  }
-                                ]
-                              }
-                            ]
+                            "label": "The Business overview opens",
+                            "outcome": "ok"
                           }
-                        ]
+                        ],
+                        "id": "StaffHome",
+                        "symbol": "StaffHome",
+                        "layer": "client",
+                        "kind": "step",
+                        "label": "Send the owner or trainer to their first page"
                       }
-                    ]
+                    ],
+                    "id": "Gate",
+                    "symbol": "Gate",
+                    "description": "Members get the member app; owners and trainers get the staff app.",
+                    "layer": "client",
+                    "kind": "step",
+                    "label": "Pick the app for this role"
+                  },
+                  {
+                    "source": {
+                      "file": "native/src/session/Session.tsx",
+                      "line": 38,
+                      "endLine": 38
+                    },
+                    "hash": "73362a1831c7cdd4",
+                    "testReach": true,
+                    "children": [],
+                    "id": "boot/exit-1",
+                    "kind": "outcome",
+                    "label": "Stay signed out and show the problem",
+                    "outcome": "error",
+                    "edgeLabel": "the server could not be reached or refused"
                   }
-                ]
+                ],
+                "id": "boot",
+                "symbol": "boot",
+                "description": "Asks the server who this is and which gym they belong to. If that fails the app stays signed out and shows why.",
+                "layer": "client",
+                "kind": "step",
+                "label": "Load who signed in"
               }
-            ]
+            ],
+            "id": "signIn#2",
+            "symbol": "signIn",
+            "description": "The button shows “Signing in…” and cannot be pressed twice.",
+            "layer": "client",
+            "kind": "step",
+            "label": "Start the sign-in"
           }
-        ]
-      }
+        ],
+        "id": "LoginScreen",
+        "symbol": "LoginScreen",
+        "description": "Sign in with a mobile number and password, then land on the first page for the person's role. The steps are the same for all three roles up to the role check.",
+        "kind": "entry",
+        "label": "Tap “Sign in”"
+      },
+      "description": "Sign in with a mobile number and password, then land on the first page for the person's role. The steps are the same for all three roles up to the role check.",
+      "touches": [
+        "Gym"
+      ]
     },
     {
-      "id": "auth/signInTrainer",
+      "id": "sign-in-account/LoginScreen.trainer",
       "label": "Sign in (trainer)",
       "feature": "Sign in & account",
       "actor": "Trainer",
-      "description": "Sign in with mobile number and password, then land on the trainer’s first page. Same code for all three roles up to the role check.",
       "trigger": {
         "type": "tap",
         "text": "Sign in"
       },
-      "touches": [
-        "Gym"
-      ],
       "root": {
-        "id": "auth/tapSignIn",
-        "kind": "entry",
-        "symbol": "submit",
-        "label": "Tap “Sign in”",
-        "testReach": true,
-        "description": "The Sign in button on the sign-in screen. The trial buttons only fill in the number and password first.",
         "source": {
           "file": "native/src/screens/LoginScreen.tsx",
-          "line": 41,
-          "endLine": 41
+          "line": 18,
+          "endLine": 67
         },
-        "hash": "eb2ebb3ecd32e0c0",
+        "hash": "af92f54a4494c8b3",
+        "testReach": true,
         "children": [
           {
-            "id": "auth/checkForm",
-            "kind": "step",
-            "symbol": "submit (form checks)",
-            "label": "Check the number and password on the device",
-            "layer": "client",
-            "testReach": true,
-            "description": "A 10-digit mobile number and a password must be filled in",
             "source": {
               "file": "native/src/screens/LoginScreen.tsx",
-              "line": 23,
-              "endLine": 25
+              "line": 28,
+              "endLine": 28
             },
-            "hash": "f9bc84ce8dc757cf",
+            "hash": "03cf73dedec6d504",
+            "testReach": true,
+            "children": [],
+            "id": "LoginScreen/exit-1",
+            "kind": "outcome",
+            "label": "Say the number is missing",
+            "outcome": "error",
+            "edgeLabel": "number missing"
+          },
+          {
+            "source": {
+              "file": "native/src/screens/LoginScreen.tsx",
+              "line": 29,
+              "endLine": 29
+            },
+            "hash": "557f03b43e05d660",
+            "testReach": true,
+            "children": [],
+            "id": "LoginScreen/exit-2",
+            "kind": "outcome",
+            "label": "Say the password is missing",
+            "outcome": "error",
+            "edgeLabel": "password missing"
+          },
+          {
+            "source": {
+              "file": "native/src/session/Session.tsx",
+              "line": 60,
+              "endLine": 60
+            },
+            "hash": "8c9ed06caa0a625f",
+            "testReach": true,
             "children": [
               {
-                "id": "auth/showMissing",
-                "kind": "outcome",
-                "symbol": "setErr(message)",
-                "label": "Show what is missing",
-                "outcome": "error",
-                "edgeLabel": "number or password missing",
-                "testReach": true,
-                "description": "A message under the form; nothing is sent",
                 "source": {
-                  "file": "native/src/screens/LoginScreen.tsx",
-                  "line": 24,
+                  "file": "native/src/auth/auth.ts",
+                  "line": 14,
                   "endLine": 25
                 },
-                "hash": "701ac5db90f0beac",
-                "children": []
-              },
-              {
-                "id": "auth/startSignIn",
-                "kind": "step",
-                "symbol": "signIn",
-                "label": "Start the sign-in",
-                "layer": "client",
-                "edgeLabel": "ok",
+                "hash": "37ff3af349f7e9b1",
                 "testReach": true,
-                "description": "The button shows “Signing in…” and cannot be pressed twice",
-                "source": {
-                  "file": "native/src/session/Session.tsx",
-                  "line": 55,
-                  "endLine": 55
-                },
-                "hash": "8c9ed06caa0a625f",
                 "children": [
                   {
-                    "id": "auth/checkWithServer",
-                    "kind": "step",
-                    "symbol": "signInWithPassword",
-                    "label": "Check the number and password with the server",
-                    "layer": "auth",
-                    "testReach": true,
-                    "description": "The mobile number is turned into a login email and checked with Supabase Auth",
                     "source": {
                       "file": "native/src/auth/auth.ts",
-                      "line": 13,
+                      "line": 20,
+                      "endLine": 20
+                    },
+                    "hash": "894034d8d92de7df",
+                    "testReach": true,
+                    "children": [],
+                    "id": "signIn/exit-1",
+                    "kind": "outcome",
+                    "label": "Say the login has been switched off",
+                    "outcome": "error",
+                    "edgeLabel": "login switched off"
+                  },
+                  {
+                    "source": {
+                      "file": "native/src/auth/auth.ts",
+                      "line": 21,
                       "endLine": 21
                     },
-                    "hash": "5dd0801630d22233",
+                    "hash": "4da2b8e54b3a1942",
+                    "testReach": true,
+                    "children": [],
+                    "id": "signIn/exit-2",
+                    "kind": "outcome",
+                    "label": "Say the number or password is wrong",
+                    "outcome": "error",
+                    "edgeLabel": "wrong number or password"
+                  },
+                  {
+                    "source": {
+                      "file": "native/src/auth/auth.ts",
+                      "line": 22,
+                      "endLine": 22
+                    },
+                    "hash": "36f1a0a3d894ecd0",
+                    "testReach": true,
+                    "children": [],
+                    "id": "signIn/exit-3",
+                    "kind": "outcome",
+                    "label": "Show the server's message",
+                    "outcome": "error",
+                    "edgeLabel": "any other error"
+                  }
+                ],
+                "id": "signIn",
+                "symbol": "signIn",
+                "description": "The mobile number is turned into a login email and checked with the sign-in service.",
+                "layer": "auth",
+                "kind": "step",
+                "label": "Check the number and password with the server"
+              },
+              {
+                "source": {
+                  "file": "native/src/session/Session.tsx",
+                  "line": 34,
+                  "endLine": 39
+                },
+                "hash": "5080b93f98f917c0",
+                "testReach": true,
+                "children": [
+                  {
+                    "source": {
+                      "file": "native/src/auth/auth.ts",
+                      "line": 44,
+                      "endLine": 62
+                    },
+                    "hash": "8b66b67427529006",
+                    "testReach": true,
                     "children": [
                       {
-                        "id": "auth/showWrongPassword",
-                        "kind": "outcome",
-                        "symbol": "throw Error(“…is wrong”)",
-                        "label": "Say the number or password is wrong",
-                        "outcome": "error",
-                        "edgeLabel": "wrong number or password",
-                        "testReach": true,
                         "source": {
                           "file": "native/src/auth/auth.ts",
-                          "line": 18,
-                          "endLine": 18
+                          "line": 52,
+                          "endLine": 52
                         },
-                        "hash": "21c416eb8a6456f0",
-                        "children": []
+                        "hash": "5d46e7b216283a37",
+                        "testReach": true,
+                        "children": [],
+                        "id": "loadMe/exit-1",
+                        "kind": "outcome",
+                        "label": "Sign out here and say the login is switched off",
+                        "outcome": "error",
+                        "edgeLabel": "the server says it is switched off"
                       },
                       {
-                        "id": "auth/showSwitchedOff",
-                        "kind": "outcome",
-                        "symbol": "LOGIN_OFF",
-                        "label": "Say the login has been switched off",
-                        "outcome": "error",
-                        "edgeLabel": "login switched off",
-                        "testReach": true,
-                        "description": "Your login has been switched off. Please contact your gym.",
                         "source": {
                           "file": "native/src/auth/auth.ts",
-                          "line": 11,
-                          "endLine": 11
-                        },
-                        "hash": "ade1c0c5e18e0104",
-                        "children": []
-                      },
-                      {
-                        "id": "auth/showOtherError",
-                        "kind": "outcome",
-                        "symbol": "throw Error(error.message)",
-                        "label": "Show the server’s message",
-                        "outcome": "error",
-                        "edgeLabel": "any other error",
-                        "testReach": true,
-                        "description": "Anything else (for example a bad connection) shows its message, or a plain “Something went wrong”",
-                        "source": {
-                          "file": "native/src/auth/auth.ts",
-                          "line": 18,
-                          "endLine": 18
-                        },
-                        "hash": "21c416eb8a6456f0",
-                        "children": []
-                      },
-                      {
-                        "id": "auth/loadProfile",
-                        "kind": "step",
-                        "symbol": "loadMe",
-                        "label": "Load who signed in and their gym",
-                        "layer": "api",
-                        "edgeLabel": "signed in",
-                        "testReach": true,
-                        "description": "Asks the server who this is, then reads their profile and gym. Refuses a profile that is switched off or missing",
-                        "source": {
-                          "file": "native/src/auth/auth.ts",
-                          "line": 39,
+                          "line": 57,
                           "endLine": 57
                         },
-                        "hash": "980fa7630b58a48f",
+                        "hash": "8ab186da3ee0a6a4",
+                        "testReach": true,
+                        "children": [],
+                        "id": "loadMe/exit-2",
+                        "kind": "outcome",
+                        "label": "Sign out here and say the login is switched off",
+                        "outcome": "error",
+                        "edgeLabel": "profile switched off or removed"
+                      }
+                    ],
+                    "id": "loadMe",
+                    "symbol": "loadMe",
+                    "description": "(see the comment above: it refuses a switched-off or removed login and never signs anyone out because of a bad connection)",
+                    "layer": "api",
+                    "kind": "step",
+                    "label": "Load who signed in and their gym"
+                  },
+                  {
+                    "source": {
+                      "file": "native/src/app/_layout.tsx",
+                      "line": 19,
+                      "endLine": 38
+                    },
+                    "hash": "c3ee20a1e9fb1551",
+                    "testReach": false,
+                    "children": [
+                      {
+                        "source": {
+                          "file": "native/src/app/(staff)/index.tsx",
+                          "line": 7,
+                          "endLine": 12
+                        },
+                        "hash": "4fe54b3daa2e69e2",
+                        "testReach": false,
                         "children": [
                           {
-                            "id": "auth/showLoginOff",
+                            "source": {
+                              "file": "native/src/app/(staff)/index.tsx",
+                              "line": 11,
+                              "endLine": 11
+                            },
+                            "hash": "54dd6f417544477c",
+                            "testReach": false,
+                            "children": [],
+                            "id": "StaffHome/exit-1",
                             "kind": "outcome",
-                            "symbol": "LOGIN_OFF",
-                            "label": "Sign out here and say the login is off",
-                            "outcome": "error",
-                            "edgeLabel": "profile switched off or removed",
-                            "testReach": true,
-                            "source": {
-                              "file": "native/src/auth/auth.ts",
-                              "line": 52,
-                              "endLine": 52
-                            },
-                            "hash": "22959f28614f1192",
-                            "children": []
-                          },
-                          {
-                            "id": "auth/showCannotLoad",
-                            "kind": "outcome",
-                            "symbol": "setBootError(errorText(e))",
-                            "label": "Stay signed out and show the problem",
-                            "outcome": "error",
-                            "edgeLabel": "server unreachable or failed",
-                            "testReach": true,
-                            "description": "A bad connection never signs anyone out of a saved session",
-                            "source": {
-                              "file": "native/src/session/Session.tsx",
-                              "line": 34,
-                              "endLine": 34
-                            },
-                            "hash": "1de772894ba0f3a3",
-                            "children": []
-                          },
-                          {
-                            "id": "auth/chooseApp",
-                            "kind": "step",
-                            "symbol": "Gate",
-                            "label": "Pick the app for this role",
-                            "layer": "client",
-                            "edgeLabel": "profile loaded",
-                            "testReach": true,
-                            "description": "Members get the member app; owners and trainers get the staff app",
-                            "source": {
-                              "file": "native/src/app/_layout.tsx",
-                              "line": 18,
-                              "endLine": 35
-                            },
-                            "hash": "23555e1eda37e3ce",
-                            "children": [
-                              {
-                                "id": "auth/staffHome",
-                                "kind": "step",
-                                "symbol": "StaffHome → homeFor(false)",
-                                "label": "Send the trainer to Today",
-                                "layer": "client",
-                                "testReach": true,
-                                "description": "A trainer’s first page is Today (follow-up score and clients to look after)",
-                                "source": {
-                                  "file": "native/src/app/(staff)/index.tsx",
-                                  "line": 6,
-                                  "endLine": 9
-                                },
-                                "hash": "efefb04fe67b442a",
-                                "children": [
-                                  {
-                                    "id": "auth/trainerLanded",
-                                    "kind": "outcome",
-                                    "symbol": "TodayScreen (staff)",
-                                    "label": "Trainer’s Today opens",
-                                    "outcome": "ok",
-                                    "testReach": true,
-                                    "source": {
-                                      "file": "native/src/screens/staff/TodayScreen.tsx",
-                                      "line": 38,
-                                      "endLine": 38
-                                    },
-                                    "hash": "444341a08eec3be5",
-                                    "children": []
-                                  }
-                                ]
-                              }
-                            ]
+                            "label": "The trainer's Today opens",
+                            "outcome": "ok"
                           }
-                        ]
+                        ],
+                        "id": "StaffHome",
+                        "symbol": "StaffHome",
+                        "layer": "client",
+                        "kind": "step",
+                        "label": "Send the owner or trainer to their first page"
                       }
-                    ]
+                    ],
+                    "id": "Gate",
+                    "symbol": "Gate",
+                    "description": "Members get the member app; owners and trainers get the staff app.",
+                    "layer": "client",
+                    "kind": "step",
+                    "label": "Pick the app for this role"
+                  },
+                  {
+                    "source": {
+                      "file": "native/src/session/Session.tsx",
+                      "line": 38,
+                      "endLine": 38
+                    },
+                    "hash": "73362a1831c7cdd4",
+                    "testReach": true,
+                    "children": [],
+                    "id": "boot/exit-1",
+                    "kind": "outcome",
+                    "label": "Stay signed out and show the problem",
+                    "outcome": "error",
+                    "edgeLabel": "the server could not be reached or refused"
                   }
-                ]
+                ],
+                "id": "boot",
+                "symbol": "boot",
+                "description": "Asks the server who this is and which gym they belong to. If that fails the app stays signed out and shows why.",
+                "layer": "client",
+                "kind": "step",
+                "label": "Load who signed in"
               }
-            ]
+            ],
+            "id": "signIn#2",
+            "symbol": "signIn",
+            "description": "The button shows “Signing in…” and cannot be pressed twice.",
+            "layer": "client",
+            "kind": "step",
+            "label": "Start the sign-in"
           }
-        ]
-      }
+        ],
+        "id": "LoginScreen",
+        "symbol": "LoginScreen",
+        "description": "Sign in with a mobile number and password, then land on the first page for the person's role. The steps are the same for all three roles up to the role check.",
+        "kind": "entry",
+        "label": "Tap “Sign in”"
+      },
+      "description": "Sign in with a mobile number and password, then land on the first page for the person's role. The steps are the same for all three roles up to the role check.",
+      "touches": [
+        "Gym"
+      ]
     },
     {
-      "id": "auth/signInMember",
+      "id": "sign-in-account/LoginScreen.member",
       "label": "Sign in (member)",
       "feature": "Sign in & account",
       "actor": "Member",
-      "description": "Sign in with mobile number and password, then land on the member’s first page. Same code for all three roles up to the role check.",
       "trigger": {
         "type": "tap",
         "text": "Sign in"
       },
-      "touches": [
-        "Gym"
-      ],
       "root": {
-        "id": "auth/tapSignIn",
-        "kind": "entry",
-        "symbol": "submit",
-        "label": "Tap “Sign in”",
-        "testReach": true,
-        "description": "The Sign in button on the sign-in screen. The trial buttons only fill in the number and password first.",
         "source": {
           "file": "native/src/screens/LoginScreen.tsx",
-          "line": 41,
-          "endLine": 41
+          "line": 18,
+          "endLine": 67
         },
-        "hash": "eb2ebb3ecd32e0c0",
+        "hash": "af92f54a4494c8b3",
+        "testReach": true,
         "children": [
           {
-            "id": "auth/checkForm",
-            "kind": "step",
-            "symbol": "submit (form checks)",
-            "label": "Check the number and password on the device",
-            "layer": "client",
-            "testReach": true,
-            "description": "A 10-digit mobile number and a password must be filled in",
             "source": {
               "file": "native/src/screens/LoginScreen.tsx",
-              "line": 23,
-              "endLine": 25
+              "line": 28,
+              "endLine": 28
             },
-            "hash": "f9bc84ce8dc757cf",
+            "hash": "03cf73dedec6d504",
+            "testReach": true,
+            "children": [],
+            "id": "LoginScreen/exit-1",
+            "kind": "outcome",
+            "label": "Say the number is missing",
+            "outcome": "error",
+            "edgeLabel": "number missing"
+          },
+          {
+            "source": {
+              "file": "native/src/screens/LoginScreen.tsx",
+              "line": 29,
+              "endLine": 29
+            },
+            "hash": "557f03b43e05d660",
+            "testReach": true,
+            "children": [],
+            "id": "LoginScreen/exit-2",
+            "kind": "outcome",
+            "label": "Say the password is missing",
+            "outcome": "error",
+            "edgeLabel": "password missing"
+          },
+          {
+            "source": {
+              "file": "native/src/session/Session.tsx",
+              "line": 60,
+              "endLine": 60
+            },
+            "hash": "8c9ed06caa0a625f",
+            "testReach": true,
             "children": [
               {
-                "id": "auth/showMissing",
-                "kind": "outcome",
-                "symbol": "setErr(message)",
-                "label": "Show what is missing",
-                "outcome": "error",
-                "edgeLabel": "number or password missing",
-                "testReach": true,
-                "description": "A message under the form; nothing is sent",
                 "source": {
-                  "file": "native/src/screens/LoginScreen.tsx",
-                  "line": 24,
+                  "file": "native/src/auth/auth.ts",
+                  "line": 14,
                   "endLine": 25
                 },
-                "hash": "701ac5db90f0beac",
-                "children": []
-              },
-              {
-                "id": "auth/startSignIn",
-                "kind": "step",
-                "symbol": "signIn",
-                "label": "Start the sign-in",
-                "layer": "client",
-                "edgeLabel": "ok",
+                "hash": "37ff3af349f7e9b1",
                 "testReach": true,
-                "description": "The button shows “Signing in…” and cannot be pressed twice",
-                "source": {
-                  "file": "native/src/session/Session.tsx",
-                  "line": 55,
-                  "endLine": 55
-                },
-                "hash": "8c9ed06caa0a625f",
                 "children": [
                   {
-                    "id": "auth/checkWithServer",
-                    "kind": "step",
-                    "symbol": "signInWithPassword",
-                    "label": "Check the number and password with the server",
-                    "layer": "auth",
-                    "testReach": true,
-                    "description": "The mobile number is turned into a login email and checked with Supabase Auth",
                     "source": {
                       "file": "native/src/auth/auth.ts",
-                      "line": 13,
+                      "line": 20,
+                      "endLine": 20
+                    },
+                    "hash": "894034d8d92de7df",
+                    "testReach": true,
+                    "children": [],
+                    "id": "signIn/exit-1",
+                    "kind": "outcome",
+                    "label": "Say the login has been switched off",
+                    "outcome": "error",
+                    "edgeLabel": "login switched off"
+                  },
+                  {
+                    "source": {
+                      "file": "native/src/auth/auth.ts",
+                      "line": 21,
                       "endLine": 21
                     },
-                    "hash": "5dd0801630d22233",
+                    "hash": "4da2b8e54b3a1942",
+                    "testReach": true,
+                    "children": [],
+                    "id": "signIn/exit-2",
+                    "kind": "outcome",
+                    "label": "Say the number or password is wrong",
+                    "outcome": "error",
+                    "edgeLabel": "wrong number or password"
+                  },
+                  {
+                    "source": {
+                      "file": "native/src/auth/auth.ts",
+                      "line": 22,
+                      "endLine": 22
+                    },
+                    "hash": "36f1a0a3d894ecd0",
+                    "testReach": true,
+                    "children": [],
+                    "id": "signIn/exit-3",
+                    "kind": "outcome",
+                    "label": "Show the server's message",
+                    "outcome": "error",
+                    "edgeLabel": "any other error"
+                  }
+                ],
+                "id": "signIn",
+                "symbol": "signIn",
+                "description": "The mobile number is turned into a login email and checked with the sign-in service.",
+                "layer": "auth",
+                "kind": "step",
+                "label": "Check the number and password with the server"
+              },
+              {
+                "source": {
+                  "file": "native/src/session/Session.tsx",
+                  "line": 34,
+                  "endLine": 39
+                },
+                "hash": "5080b93f98f917c0",
+                "testReach": true,
+                "children": [
+                  {
+                    "source": {
+                      "file": "native/src/auth/auth.ts",
+                      "line": 44,
+                      "endLine": 62
+                    },
+                    "hash": "8b66b67427529006",
+                    "testReach": true,
                     "children": [
                       {
-                        "id": "auth/showWrongPassword",
-                        "kind": "outcome",
-                        "symbol": "throw Error(“…is wrong”)",
-                        "label": "Say the number or password is wrong",
-                        "outcome": "error",
-                        "edgeLabel": "wrong number or password",
-                        "testReach": true,
                         "source": {
                           "file": "native/src/auth/auth.ts",
-                          "line": 18,
-                          "endLine": 18
+                          "line": 52,
+                          "endLine": 52
                         },
-                        "hash": "21c416eb8a6456f0",
-                        "children": []
+                        "hash": "5d46e7b216283a37",
+                        "testReach": true,
+                        "children": [],
+                        "id": "loadMe/exit-1",
+                        "kind": "outcome",
+                        "label": "Sign out here and say the login is switched off",
+                        "outcome": "error",
+                        "edgeLabel": "the server says it is switched off"
                       },
                       {
-                        "id": "auth/showSwitchedOff",
-                        "kind": "outcome",
-                        "symbol": "LOGIN_OFF",
-                        "label": "Say the login has been switched off",
-                        "outcome": "error",
-                        "edgeLabel": "login switched off",
-                        "testReach": true,
-                        "description": "Your login has been switched off. Please contact your gym.",
                         "source": {
                           "file": "native/src/auth/auth.ts",
-                          "line": 11,
-                          "endLine": 11
-                        },
-                        "hash": "ade1c0c5e18e0104",
-                        "children": []
-                      },
-                      {
-                        "id": "auth/showOtherError",
-                        "kind": "outcome",
-                        "symbol": "throw Error(error.message)",
-                        "label": "Show the server’s message",
-                        "outcome": "error",
-                        "edgeLabel": "any other error",
-                        "testReach": true,
-                        "description": "Anything else (for example a bad connection) shows its message, or a plain “Something went wrong”",
-                        "source": {
-                          "file": "native/src/auth/auth.ts",
-                          "line": 18,
-                          "endLine": 18
-                        },
-                        "hash": "21c416eb8a6456f0",
-                        "children": []
-                      },
-                      {
-                        "id": "auth/loadProfile",
-                        "kind": "step",
-                        "symbol": "loadMe",
-                        "label": "Load who signed in and their gym",
-                        "layer": "api",
-                        "edgeLabel": "signed in",
-                        "testReach": true,
-                        "description": "Asks the server who this is, then reads their profile and gym. Refuses a profile that is switched off or missing",
-                        "source": {
-                          "file": "native/src/auth/auth.ts",
-                          "line": 39,
+                          "line": 57,
                           "endLine": 57
                         },
-                        "hash": "980fa7630b58a48f",
+                        "hash": "8ab186da3ee0a6a4",
+                        "testReach": true,
+                        "children": [],
+                        "id": "loadMe/exit-2",
+                        "kind": "outcome",
+                        "label": "Sign out here and say the login is switched off",
+                        "outcome": "error",
+                        "edgeLabel": "profile switched off or removed"
+                      }
+                    ],
+                    "id": "loadMe",
+                    "symbol": "loadMe",
+                    "description": "(see the comment above: it refuses a switched-off or removed login and never signs anyone out because of a bad connection)",
+                    "layer": "api",
+                    "kind": "step",
+                    "label": "Load who signed in and their gym"
+                  },
+                  {
+                    "source": {
+                      "file": "native/src/app/_layout.tsx",
+                      "line": 19,
+                      "endLine": 38
+                    },
+                    "hash": "c3ee20a1e9fb1551",
+                    "testReach": false,
+                    "children": [
+                      {
+                        "source": {
+                          "file": "native/src/app/(member)/_layout.tsx",
+                          "line": 49,
+                          "endLine": 52
+                        },
+                        "hash": "0abbad04793cde1c",
+                        "testReach": false,
                         "children": [
                           {
-                            "id": "auth/showLoginOff",
+                            "source": {
+                              "file": "native/src/app/(member)/_layout.tsx",
+                              "line": 51,
+                              "endLine": 51
+                            },
+                            "hash": "09312f24ec4e824e",
+                            "testReach": false,
+                            "children": [],
+                            "id": "MemberLayout/exit-1",
                             "kind": "outcome",
-                            "symbol": "LOGIN_OFF",
-                            "label": "Sign out here and say the login is off",
-                            "outcome": "error",
-                            "edgeLabel": "profile switched off or removed",
-                            "testReach": true,
-                            "source": {
-                              "file": "native/src/auth/auth.ts",
-                              "line": 52,
-                              "endLine": 52
-                            },
-                            "hash": "22959f28614f1192",
-                            "children": []
-                          },
-                          {
-                            "id": "auth/showCannotLoad",
-                            "kind": "outcome",
-                            "symbol": "setBootError(errorText(e))",
-                            "label": "Stay signed out and show the problem",
-                            "outcome": "error",
-                            "edgeLabel": "server unreachable or failed",
-                            "testReach": true,
-                            "description": "A bad connection never signs anyone out of a saved session",
-                            "source": {
-                              "file": "native/src/session/Session.tsx",
-                              "line": 34,
-                              "endLine": 34
-                            },
-                            "hash": "1de772894ba0f3a3",
-                            "children": []
-                          },
-                          {
-                            "id": "auth/chooseApp",
-                            "kind": "step",
-                            "symbol": "Gate",
-                            "label": "Pick the app for this role",
-                            "layer": "client",
-                            "edgeLabel": "profile loaded",
-                            "testReach": true,
-                            "description": "Members get the member app; owners and trainers get the staff app",
-                            "source": {
-                              "file": "native/src/app/_layout.tsx",
-                              "line": 18,
-                              "endLine": 35
-                            },
-                            "hash": "23555e1eda37e3ce",
-                            "children": [
-                              {
-                                "id": "auth/memberHome",
-                                "kind": "step",
-                                "symbol": "unstable_settings.initialRouteName",
-                                "label": "Open the member app on Today",
-                                "layer": "client",
-                                "testReach": true,
-                                "description": "The member app always opens on the Today tab",
-                                "source": {
-                                  "file": "native/src/app/(member)/_layout.tsx",
-                                  "line": 15,
-                                  "endLine": 15
-                                },
-                                "hash": "aabb71aa3ca216b4",
-                                "children": [
-                                  {
-                                    "id": "auth/memberLanded",
-                                    "kind": "outcome",
-                                    "symbol": "TodayScreen (member)",
-                                    "label": "Member’s Today opens",
-                                    "outcome": "ok",
-                                    "testReach": true,
-                                    "description": "This week, today’s meals and workout, next event and latest message",
-                                    "source": {
-                                      "file": "native/src/screens/member/TodayScreen.tsx",
-                                      "line": 16,
-                                      "endLine": 16
-                                    },
-                                    "hash": "23163caa3a3bafdf",
-                                    "children": []
-                                  }
-                                ]
-                              }
-                            ]
+                            "label": "The member's Today opens",
+                            "outcome": "ok"
                           }
-                        ]
+                        ],
+                        "id": "MemberLayout",
+                        "symbol": "MemberLayout",
+                        "description": "The tab bar always opens on Today (unstable_settings.initialRouteName).",
+                        "layer": "client",
+                        "kind": "step",
+                        "label": "Open the member app on Today"
                       }
-                    ]
+                    ],
+                    "id": "Gate",
+                    "symbol": "Gate",
+                    "description": "Members get the member app; owners and trainers get the staff app.",
+                    "layer": "client",
+                    "kind": "step",
+                    "label": "Pick the app for this role"
+                  },
+                  {
+                    "source": {
+                      "file": "native/src/session/Session.tsx",
+                      "line": 38,
+                      "endLine": 38
+                    },
+                    "hash": "73362a1831c7cdd4",
+                    "testReach": true,
+                    "children": [],
+                    "id": "boot/exit-1",
+                    "kind": "outcome",
+                    "label": "Stay signed out and show the problem",
+                    "outcome": "error",
+                    "edgeLabel": "the server could not be reached or refused"
                   }
-                ]
+                ],
+                "id": "boot",
+                "symbol": "boot",
+                "description": "Asks the server who this is and which gym they belong to. If that fails the app stays signed out and shows why.",
+                "layer": "client",
+                "kind": "step",
+                "label": "Load who signed in"
               }
-            ]
+            ],
+            "id": "signIn#2",
+            "symbol": "signIn",
+            "description": "The button shows “Signing in…” and cannot be pressed twice.",
+            "layer": "client",
+            "kind": "step",
+            "label": "Start the sign-in"
           }
-        ]
-      }
+        ],
+        "id": "LoginScreen",
+        "symbol": "LoginScreen",
+        "description": "Sign in with a mobile number and password, then land on the first page for the person's role. The steps are the same for all three roles up to the role check.",
+        "kind": "entry",
+        "label": "Tap “Sign in”"
+      },
+      "description": "Sign in with a mobile number and password, then land on the first page for the person's role. The steps are the same for all three roles up to the role check.",
+      "touches": [
+        "Gym"
+      ]
     }
   ]
 }

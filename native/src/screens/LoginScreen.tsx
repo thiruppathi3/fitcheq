@@ -11,6 +11,10 @@ import { useSession } from '@/session/Session';
 
 const openLink = (url: string) => { Linking.openURL(url).catch(() => {}); };
 
+/**
+ * @flow Sign in  @feature Sign in & account  @actor Owner, Trainer, Member  @trigger tap "Sign in"  @touches Gym
+ * Sign in with a mobile number and password, then land on the first page for the person's role. The steps are the same for all three roles up to the role check.
+ */
 export function LoginScreen() {
   const { signIn, bootError } = useSession();
   const pre = CONFIG.trialAccounts.find((a) => a.as === asFromLocation());
@@ -21,10 +25,12 @@ export function LoginScreen() {
 
   async function submit() {
     setErr(null);
-    if (phone10(phone).length !== 10) return setErr('Enter your 10-digit mobile number.');
-    if (!password) return setErr('Enter your password.');
+    if (phone10(phone).length !== 10) return setErr('Enter your 10-digit mobile number.');   // @outcome error Say the number is missing  @when number missing
+    if (!password) return setErr('Enter your password.');   // @outcome error Say the password is missing  @when password missing
     setBusy(true);
-    try { await signIn(phone10(phone), password); } catch (e) { setErr(e instanceof Error ? e.message : 'Something went wrong. Please try again.'); setBusy(false); }
+    try {
+      await signIn(phone10(phone), password);   // @calls session/Session.tsx#signIn
+    } catch (e) { setErr(e instanceof Error ? e.message : 'Something went wrong. Please try again.'); setBusy(false); }
   }
 
   return (
