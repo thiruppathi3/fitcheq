@@ -20,6 +20,7 @@
         "exclude": { "type": "array", "items": { "type": "string" } }
       }
     },
+    "outDir": { "type": "string", "default": ".flowmap", "description": "Where generated flow.json, diff.json and HTML go. Always git-ignored: these are developer conveniences, never committed." },
     "adapter": { "type": "string", "default": "typescript", "description": "Extractor adapter name or module path." },
     "actors": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1, "uniqueItems": true },
     "triggers": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true, "default": ["tap", "route", "action", "schedule", "link", "command", "db"] },

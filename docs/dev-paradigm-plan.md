@@ -14,6 +14,8 @@ Status: v5, decisions agreed. Phase 0b (tool spike) done. Next step: Phase 1 (mo
 | 7 | Name and licence | Working name **`flowmap`**, **MIT** licence. Check npm/GitHub name clashes before Phase 9; rename then if needed |
 | 8 | Language scope | **TypeScript/JavaScript only** for v1. Document the adapter interface for other languages |
 
+**Generated files are never committed.** `flow.json`, `diff.json` and the HTML pages go to a git-ignored `.flowmap/` folder (config `outDir`). Nodes show the code's own method names, with the human label and description in the details pane, which also shows the code snippet (read at render time, not stored). Hand-mapped flows used before the extractor exists live in `.flowmap/` too.
+
 Phases and deliverables below are unchanged; these decisions fill in the open choices. Section 10 is kept as the record of the questions.
 
 Changes from v3 (your feedback): everything is built as a **separate, pluggable, project-agnostic module** (section 1.1) that Fitcheq merely consumes as the pilot, so it can later be published as an open-source package, a Claude skill and a review agent. Fitcheq-specific names move into a config file.

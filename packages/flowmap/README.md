@@ -45,3 +45,11 @@ The module must not know which project hosts it. `scripts/check-portable.mjs --r
 
 ## Licence
 MIT, see [LICENSE](LICENSE).
+
+## Generated files are never committed
+`flow.json`, `diff.json` and the HTML pages are developer conveniences, created on demand and kept out of git (`outDir` in the config, default `.flowmap/`; the host project git-ignores it). Code snippets shown in the viewer are read from the code at render time (`--root`, and `--git-base <ref>` for the "before" code) and are never stored in `flow.json`.
+
+```bash
+node scripts/render.mjs --flow .flowmap/x.flow.json --root . -o .flowmap/map.html
+node scripts/render.mjs --base .flowmap/base.json --head .flowmap/head.json --root . --git-base main -o .flowmap/diff.html
+```

@@ -24,7 +24,8 @@
       "additionalProperties": false,
       "properties": {
         "file": { "type": "string", "description": "Repo-relative path, forward slashes." },
-        "line": { "type": "integer", "minimum": 1 }
+        "line": { "type": "integer", "minimum": 1 },
+        "endLine": { "type": "integer", "minimum": 1, "description": "Last line of the code this node stands for. Lets the viewer show a code snippet; the snippet itself is never stored in flow.json." }
       }
     },
     "flow": {
@@ -57,7 +58,8 @@
       "properties": {
         "id": { "type": "string", "minLength": 1, "description": "Qualified name, unique within the flow." },
         "kind": { "enum": ["entry", "step", "branch", "outcome", "portal"] },
-        "label": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1, "description": "Human title of what this step does." },
+        "symbol": { "type": "string", "description": "The method, function or handler name as written in the code. The map shows this on the node; the label and description explain it in the details pane." },
         "description": { "type": "string" },
         "layer": { "type": "string", "description": "Allowed values come from the project config." },
         "outcome": { "enum": ["ok", "error"], "description": "Only for kind=outcome." },
