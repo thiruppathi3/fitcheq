@@ -54,6 +54,15 @@ ul.next i{color:var(--mut);font-style:normal}
 #ctx button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 12px;font:inherit;border-radius:6px;cursor:pointer;color:var(--ink)}
 #ctx button:hover:not(:disabled){background:#eef3fd}#ctx button:disabled{color:var(--mut);cursor:default}
 .zoom{display:inline-flex;gap:0}.zoom button{border-radius:0;min-width:34px}.zoom button:first-child{border-radius:6px 0 0 6px}.zoom button:last-child{border-radius:0 6px 6px 0}.zoom #zFit{min-width:56px;border-left:0;border-right:0}
+#covpanel{position:fixed;top:48px;right:0;bottom:0;width:470px;z-index:25;background:#fff;border-left:1px solid var(--bd);box-shadow:-6px 0 24px rgba(0,0,0,.12);overflow:auto;padding:12px 16px;font-size:13px}
+#covpanel h4{margin:10px 0 6px;font-size:15px}#covpanel h5{margin:14px 0 4px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+#covpanel h5.bad{color:#c5221f}#covpanel h5.good{color:#188038}
+.covhead{display:flex;justify-content:space-between;align-items:center}.covhead button{border:0;background:none;font-size:15px}
+.bar{height:8px;border-radius:4px;background:#e8eaed;overflow:hidden}.bar i{display:block;height:100%;background:#188038}
+.covl{margin:4px 0;padding-left:18px;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;line-height:1.5;word-break:break-all}.covl.bad{color:#c5221f}.covl.good{color:#188038}
+#covpanel details{margin:10px 0}#covpanel summary{cursor:pointer;font-weight:600}
+.cmp{display:flex;align-items:center;gap:14px;margin:10px 0;text-align:center}.cmp .big{font-size:26px;font-weight:700}.cmp .arrow{font-size:22px;color:var(--mut)}
+.delta{padding:4px 10px;border-radius:12px;background:#f1f3f4;font-weight:700}.delta.up{background:#e6f4ea;color:#188038}.delta.down{background:#fce8e6;color:#c5221f}
 </style></head>
 <body><div id="app"></div>
 <script id="flowdelta-data" type="application/json">{"head":{"schemaVersion":1,"generator":{"name":"hand-mapped","version":"0.0.0"},"project":"Fitcheq","flows":[{"id":"people/createLoginOnServer","label":"Create a login (server)","feature":"People","actor":"System","description":"The owner-only admin function creates the sign-in account, the profile and the member row, and undoes everything if a later step fails.","trigger":{"type":"action","text":"create_user"},"touches":["Member","Trainer","Weight"],"root":{"id":"server/createUser","kind":"entry","label":"create_user request","testReach":true,"description":"Request from the app: role, name, phone, password and member details","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":41,"endLine":41},"hash":"c2f322926f6928f9","children":[{"id":"server/checkCallerIsOwner","kind":"step","label":"Check the caller is the owner","layer":"auth","testReach":true,"description":"Must be signed in and an active admin of the gym","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":21,"endLine":25},"hash":"76073a39a83674ad","children":[{"id":"server/refuseNotOwner","kind":"outcome","label":"Refuse: sign in again / only the owner","outcome":"error","edgeLabel":"not signed in or not the owner","testReach":true,"source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":23,"endLine":23},"hash":"f359a742a01f1ecd","children":[],"symbol":"json(error, 401/403)"},{"id":"server/checkRequest","kind":"step","label":"Check the request on the server","layer":"business","edgeLabel":"owner","testReach":true,"description":"Role, 10-digit phone, name and an 8+ character password","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":42,"endLine":46},"hash":"647d40746137d806","children":[{"id":"server/refuseBadRequest","kind":"outcome","label":"Refuse: say what is wrong","outcome":"error","edgeLabel":"something is wrong","testReach":true,"source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":43,"endLine":43},"hash":"1c6c4b7377d38c08","children":[],"symbol":"json(error, 400)"},{"id":"server/createAccount","kind":"step","label":"Create the sign-in account","layer":"auth","edgeLabel":"ok","testReach":true,"description":"Phone number becomes the login; refuses a number that already has one","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":48,"endLine":52},"hash":"8a8a64ebe3797f6b","children":[{"id":"server/refuseNumberUsed","kind":"outcome","label":"Refuse: number already has a login","outcome":"error","edgeLabel":"number already used","testReach":true,"source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":51,"endLine":51},"hash":"2e0f594d6c521445","children":[],"symbol":"json(error, 400)"},{"id":"server/saveProfile","kind":"step","label":"Save the profile","layer":"db","edgeLabel":"created","testReach":true,"source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":55,"endLine":56},"hash":"77597ad742f6cb5a","children":[{"id":"server/undoProfileFailed","kind":"outcome","label":"Undo: delete the account","outcome":"error","edgeLabel":"could not save","testReach":true,"description":"Deletes the account just created so nothing is half-made","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":53,"endLine":53},"hash":"e7a2ffa1b9a54805","children":[],"symbol":"undo(msg)"},{"id":"server/saveMemberDetails","kind":"step","label":"Save the member’s details","layer":"db","edgeLabel":"saved","testReach":true,"description":"Trainer, goal, diet, weights, fee plan and fee; safe defaults for anything missing","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":62,"endLine":72},"hash":"80954782553c7781","children":[{"id":"server/undoMemberFailed","kind":"outcome","label":"Undo: delete the account","outcome":"error","edgeLabel":"could not save","testReach":true,"source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":72,"endLine":72},"hash":"1421657e78bf8c40","children":[],"symbol":"undo(msg)"},{"id":"server/recordStartWeight","kind":"step","label":"Record the starting weight","layer":"db","edgeLabel":"saved","testReach":true,"description":"Only when a starting weight was given","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":73,"endLine":73},"hash":"afb77f736b7effa8","children":[{"id":"server/returnNewId","kind":"outcome","label":"Return the new login’s id","outcome":"ok","testReach":true,"source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":75,"endLine":75},"hash":"caaec105923ec214","children":[],"symbol":"json({ id })"}],"symbol":"fq_weight_logs.insert"}],"symbol":"fq_members.insert"}],"symbol":"fq_profiles.insert"}],"symbol":"auth.admin.createUser"}],"symbol":"create_user (request checks)"}],"symbol":"Deno.serve (owner check)"}],"symbol":"create_user"}}]},"base":null,"diff":null,"statuses":null,"focus":[],"snippets":{"head":{"people/createLoginOnServer":{"server/createUser":{"from":41,"text":"if (body.action === \"create_user\") {"},"server/checkCallerIsOwner":{"from":21,"text":"const jwt = (req.headers.get(\"authorization\") ?? \"\").replace(/^Bearer\\s+/i, \"\");\nconst { data: who } = await service.auth.getUser(jwt);\nif (!who?.user) return json({ error: \"Please sign in again\" }, 401);\nconst { data: me } = await service.from(\"fq_profiles\").select(\"gym_id, role, active\").eq(\"id\", who.user.id).single();\nif (!me || me.role !== \"admin\" || !me.active) return json({ error: \"Only the gym owner can do this\" }, 403);"},"server/refuseNotOwner":{"from":23,"text":"if (!who?.user) return json({ error: \"Please sign in again\" }, 401);"},"server/checkRequest":{"from":42,"text":"const role = body.role, phone = phone10(body.phone), name = String(body.full_name ?? \"\").trim(), password = String(body.password ?? \"\");\nif (![\"trainer\", \"member\", \"admin\"].includes(role)) return json({ error: \"Choose trainer or member\" }, 400);\nif (phone.length !== 10) return json({ error: \"Enter a 10-digit mobile number\" }, 400);\nif (!name) return json({ error: \"Enter a name\" }, 400);\nif (password.length \u003c 8) return json({ error: \"Password needs at least 8 characters\" }, 400);"},"server/refuseBadRequest":{"from":43,"text":"if (![\"trainer\", \"member\", \"admin\"].includes(role)) return json({ error: \"Choose trainer or member\" }, 400);"},"server/createAccount":{"from":48,"text":"const { data: created, error } = await service.auth.admin.createUser({\n  email: `${phone}@${LOGIN_DOMAIN}`, password, email_confirm: true, user_metadata: { full_name: name, phone },\n});\nif (error || !created.user) return json({ error: /registered|exists/i.test(error?.message ?? \"\") ? \"This mobile number already has a login\" : \"Could not create the login\" }, 400);\nconst id = created.user.id;"},"server/refuseNumberUsed":{"from":51,"text":"if (error || !created.user) return json({ error: /registered|exists/i.test(error?.message ?? \"\") ? \"This mobile number already has a login\" : \"Could not create the login\" }, 400);"},"server/saveProfile":{"from":55,"text":"const p = await service.from(\"fq_profiles\").insert({ id, gym_id: me.gym_id, role, full_name: name, phone });\nif (p.error) return undo(\"Could not save the profile\");"},"server/undoProfileFailed":{"from":53,"text":"const undo = async (msg: string) => { await service.auth.admin.deleteUser(id); return json({ error: msg }, 400); };"},"server/saveMemberDetails":{"from":62,"text":"if (role === \"member\") {\n  const m = body.member ?? {};\n  const w = m.start_weight ? Number(m.start_weight) : null;\n  const r = await service.from(\"fq_members\").insert({\n    profile_id: id, gym_id: me.gym_id, trainer_id: m.trainer_id || null, diet_type: m.diet_type === \"nonveg\" ? \"nonveg\" : \"veg\",\n    goal: [\"lose\", \"gain\", \"fit\"].includes(m.goal) ? m.goal : \"lose\", start_weight: w, current_weight: w,\n    target_weight: m.target_weight ? Number(m.target_weight) : null, height_cm: m.height_cm ? Number(m.height_cm) : null,\n    plan_name: m.plan_name ?? null, fee_paise: m.fee_rupees ? Math.round(Number(m.fee_rupees) * 100) : null, paid_until: m.paid_until || null,\n    fee_plan_id: m.fee_plan_id || null, ideal_weight: m.ideal_weight ? Number(m.ideal_weight) : null,\n  });\n  if (r.error) return undo(\"Could not save member details\");"},"server/undoMemberFailed":{"from":72,"text":"if (r.error) return undo(\"Could not save member details\");"},"server/recordStartWeight":{"from":73,"text":"if (w) await service.from(\"fq_weight_logs\").insert({ gym_id: me.gym_id, member_id: id, weight: w, recorded_by: who.user.id });"},"server/returnNewId":{"from":75,"text":"return json({ id });"}}},"base":{}},"title":"Fitcheq"}</script>
@@ -65,8 +74,9 @@ ul.next i{color:var(--mut);font-style:normal}
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const clip = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
   const hasDiff = !!D.diff;
-  const st = { flow: 0, view: hasDiff ? 'diff' : 'map', expanded: new Set(), selected: null, dev: -1, rootId: null, zoom: 1 };   // rootId: overview mode, the node the view starts from (null = the whole application)
+  const st = { flow: 0, view: hasDiff ? 'diff' : 'map', expanded: new Set(), selected: null, dev: -1, rootId: null, zoom: 1, cov: false };   // rootId: overview mode, the node the view starts from (null = the whole application)
 
+  const COV = D.coverage || null;   // { head, base? }: which files the flows point at
   const OV = D.overview || null;   // overview mode: every flow in one tree, application > actor > feature > flow > steps
   let flows = D.head.flows;
   const curFlow = () => flows[st.flow];
@@ -291,6 +301,39 @@ ul.next i{color:var(--mut);font-style:normal}
     const w = svg.viewBox.baseVal.width; zoomTo(Math.min(1, Math.max(ZOOMS[0], (pane.clientWidth - 8) / w)));
   }
 
+  // ---- coverage panel: what the flows cover, and (in a diff) how that moved between before and after
+  const pct = (c) => (c.inScope ? Math.round((c.covered.length / c.inScope) * 100) : 100);
+  const fileList = (files, cls = '') => files.length ? `<ul class="covl ${cls}">${files.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` : '<p class="hint">none</p>';
+  const fnKey = (g) => g.file + '::' + g.name;
+  function covBlock(c, label) {
+    return `<h4>${label} · ${pct(c)}%</h4><div class="bar"><i style="width:${pct(c)}%"></i></div>
+      <p class="hint">${c.covered.length} of ${c.inScope} files in scope are in a flow · ${c.ignored.length} ignored on purpose</p>
+      <h5>In no flow (${c.uncovered.length})</h5>${fileList(c.uncovered)}
+      <details><summary>Functions in mapped files that no step covers (${c.gaps.length})</summary><ul class="covl">${c.gaps.map((g) => `<li>${esc(g.file)}${g.line ? ':' + g.line : ''} <b>${esc(g.name)}</b></li>`).join('')}</ul></details>
+      <details><summary>Ignored on purpose (${c.ignored.length})</summary><ul class="covl">${c.ignored.map((i) => `<li>${esc(i.file)}<br><span class="hint">${esc(i.reason || '')}</span></li>`).join('')}</ul></details>`;
+  }
+  function covPanel() {
+    const h = COV.head, b = COV.base;
+    let body;
+    if (b) {
+      const bu = new Set(b.uncovered), hu = new Set(h.uncovered), bc = new Set(b.covered), hc = new Set(h.covered);
+      const bg = new Set(b.gaps.map(fnKey)), hg = new Set(h.gaps.map(fnKey));
+      const newlyUncovered = h.uncovered.filter((f) => !bu.has(f)), nowCovered = h.covered.filter((f) => !bc.has(f)), stillUncovered = h.uncovered.filter((f) => bu.has(f));
+      const newFns = h.gaps.filter((g) => !bg.has(fnKey(g))), doneFns = b.gaps.filter((g) => !hg.has(fnKey(g)));
+      const d = pct(h) - pct(b);
+      body = `<div class="cmp"><div><b>Before</b><br><span class="big">${pct(b)}%</span><br><span class="hint">${b.covered.length}/${b.inScope} files</span></div><div class="arrow">→</div><div><b>After</b><br><span class="big">${pct(h)}%</span><br><span class="hint">${h.covered.length}/${h.inScope} files</span></div><div class="delta ${d < 0 ? 'down' : d > 0 ? 'up' : ''}">${d > 0 ? '+' : ''}${d} pt</div></div>
+        <h5 class="bad">New code in no flow (${newlyUncovered.length})</h5>${fileList(newlyUncovered, 'bad')}
+        <h5 class="good">Now in a flow (${nowCovered.length})</h5>${fileList(nowCovered, 'good')}
+        <h5 class="bad">New functions no step covers (${newFns.length})</h5>${newFns.length ? `<ul class="covl bad">${newFns.map((g) => `<li>${esc(g.file)}${g.line ? ':' + g.line : ''} <b>${esc(g.name)}</b></li>`).join('')}</ul>` : '<p class="hint">none</p>'}
+        <h5 class="good">Functions now covered or removed (${doneFns.length})</h5>${doneFns.length ? `<ul class="covl good">${doneFns.map((g) => `<li>${esc(g.file)} <b>${esc(g.name)}</b></li>`).join('')}</ul>` : '<p class="hint">none</p>'}
+        <details><summary>Still in no flow (${stillUncovered.length})</summary>${fileList(stillUncovered)}</details>
+        <details><summary>Full report: after</summary>${covBlock(h, 'After')}</details>
+        <details><summary>Full report: before</summary>${covBlock(b, 'Before')}</details>`;
+    } else body = covBlock(h, 'Coverage');
+    return `<div id="covpanel" role="dialog" aria-label="Coverage"><div class="covhead"><b>Coverage</b><button id="covClose" aria-label="Close">✕</button></div>
+      <p class="hint">Files in scope that a flow's step points at. Gaps are code a reviewer must read without a map${b ? '. Before and after use the maps and tags at each version' : ''}.</p>${body}</div>`;
+  }
+
   function render() {
     const keep = {}; document.querySelectorAll('.pane').forEach((p) => { keep[p.id] = [p.scrollLeft, p.scrollTop]; });
     const f = curFlow(), b = baseFlow(), maps = statusMaps(), dv = diffView();
@@ -306,7 +349,7 @@ ul.next i{color:var(--mut);font-style:normal}
         <span class="spacer"></span>
         ${hasDiff ? `<span class="seg"><button id="vMap" class="${dv ? '' : 'on'}">Map</button><button id="vDiff" class="${dv ? 'on' : ''}">Diff</button></span>` : ''}
         ${dv ? '<button id="bFocus" title="Open only the changed area">Focus changes</button>' : ''}
-        ${OV && st.rootId ? '<button id="bWhole" title="Back to every flow in the application">Show entire view</button>' : ''}${OV ? '<button id="bReset" title="Open down to the flows, flows closed">Show flows</button>' : ''}<span class="zoom" role="group" aria-label="Zoom"><button id="zOut" title="Zoom out (-)" aria-label="Zoom out">−</button><button id="zFit" title="Fit to width (0 resets to 100%)">${Math.round(st.zoom * 100)}%</button><button id="zIn" title="Zoom in (+)" aria-label="Zoom in">+</button></span><button id="bAll">Expand all</button><button id="bNone">Collapse all</button>
+        ${OV && st.rootId ? '<button id="bWhole" title="Back to every flow in the application">Show entire view</button>' : ''}${OV ? '<button id="bReset" title="Open down to the flows, flows closed">Show flows</button>' : ''}${COV ? `<button id="bCov" class="${st.cov ? 'on' : ''}" title="What the flows cover">Coverage ${COV.base ? pct(COV.base) + '% → ' : ''}${pct(COV.head)}%</button>` : ''}<span class="zoom" role="group" aria-label="Zoom"><button id="zOut" title="Zoom out (-)" aria-label="Zoom out">−</button><button id="zFit" title="Fit to width (0 resets to 100%)">${Math.round(st.zoom * 100)}%</button><button id="zIn" title="Zoom in (+)" aria-label="Zoom in">+</button></span><button id="bAll">Expand all</button><button id="bNone">Collapse all</button>
       </header>
       <div class="main">
         <div class="panes">
@@ -316,6 +359,7 @@ ul.next i{color:var(--mut);font-style:normal}
         </div>
         <aside>${sidePanel(sel, dispHead, dispBase)}</aside>
       </div>
+      ${COV && st.cov ? covPanel() : ''}
       <footer>
         ${hasDiff && dv ? `<b>${sum.added} added · ${sum.removed} removed · ${sum.changed} changed · ${sum.moved} moved · ${sum.unchanged} unchanged</b>
           &nbsp; <button id="dPrev" title="previous change (k)">◀</button><button id="dNext" title="next change (j)">▶</button><br>
@@ -403,6 +447,8 @@ ul.next i{color:var(--mut);font-style:normal}
     document.querySelectorAll('[data-go]').forEach((e) => { e.onclick = (ev) => { ev.preventDefault(); go(e.dataset.go); }; });
     document.querySelectorAll('[data-jump]').forEach((e) => { e.onclick = (ev) => { ev.preventDefault(); if (!inView(e.dataset.jump)) { st.rootId = null; st.expanded = defaultExpanded(); } st.expanded.add(e.dataset.jump); go(e.dataset.jump); }; });
     document.querySelectorAll('[data-root]').forEach((e) => { e.onclick = (ev) => { ev.preventDefault(); setRoot(e.dataset.root); }; });
+    if ($('#bCov')) $('#bCov').onclick = () => { st.cov = !st.cov; render(); };
+    if ($('#covClose')) $('#covClose').onclick = () => { st.cov = false; render(); };
     $('#zIn').onclick = () => zoomStep(1); $('#zOut').onclick = () => zoomStep(-1); $('#zFit').onclick = (ev) => (ev.shiftKey ? zoomTo(1) : fitWidth());
     document.querySelectorAll('.pane').forEach((p) => { p.onwheel = (ev) => {   // ctrl/cmd + wheel or pinch zooms; a plain wheel scrolls
       if (!(ev.ctrlKey || ev.metaKey)) return; ev.preventDefault();
@@ -423,7 +469,7 @@ ul.next i{color:var(--mut);font-style:normal}
   document.addEventListener('click', hideMenu);
   document.addEventListener('scroll', hideMenu, true);
   document.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Escape') hideMenu();
+    if (ev.key === 'Escape') { hideMenu(); if (st.cov) { st.cov = false; render(); } }
     if (!ev.ctrlKey && !ev.metaKey && !ev.altKey && !ev.target.closest('input,select,textarea')) { if (ev.key === '+' || ev.key === '=') zoomStep(1); else if (ev.key === '-') zoomStep(-1); else if (ev.key === '0') zoomTo(1); }
     if (ev.target.closest && ev.target.closest('select,input')) return;
     if (ev.key === 'j') return focusDeviation(st.dev + 1);

@@ -12,6 +12,7 @@ import { extractFromRef, globFolder } from '../src/extract/fromRef.mjs';
 import { loadCoverage } from '../src/extract/coverage.mjs';
 import { extractTypeScript } from '../src/extract/typescript.mjs';
 import { renderHtml } from '../src/render.mjs';
+import { coverageData, coverageGaps } from '../src/gaps.mjs';
 import { collectSnippets, fromDisk, fromGit } from '../src/snippets.mjs';
 import { validate } from './validate.mjs';
 
@@ -23,11 +24,14 @@ const baseRef = opt('--base'), headRef = opt('--head');
 if (!baseRef) { console.error('Usage: diff.mjs --base <git ref> [--head <git ref>] [--config file] [--root dir] [--out-dir dir]'); process.exit(2); }
 const outDir = resolve(opt('--out-dir', join(root, config.scratchDir ?? '.flowdelta', 'diff')));
 
-const base = extractFromRef({ root, ref: baseRef, config });
+// coverage at each side: the maps committed there plus the flows extracted from tags there, against the source there
+const gapsOf = (tree, extracted) => coverageData(coverageGaps({ root: tree, config, dir: join(tree, config.outDir ?? 'docs/flowdelta'), extra: [extracted.doc] }), { withLines: true });
+const base = extractFromRef({ root, ref: baseRef, config, inside: gapsOf });
 // a coverage report describes the working tree it was made from, so it applies to the head only when the head is the working tree
 if (opt('--coverage') && headRef) console.error('note: --coverage is ignored because --head is a git ref; run the tests on that ref and extract it for test reach');
 const coverage = opt('--coverage') && !headRef ? loadCoverage(opt('--coverage'), root) : null;
-const head = headRef ? extractFromRef({ root, ref: headRef, config }) : extractTypeScript({ root, config, coverage });
+const head = headRef ? extractFromRef({ root, ref: headRef, config, inside: gapsOf }) : extractTypeScript({ root, config, coverage });
+const coverageHead = headRef ? head.inside : gapsOf(root, head);
 for (const [name, r] of [['base', base], ['head', head]]) {
   const v = validate('flow', r.doc);
   if (!v.valid) { console.error(`the ${name} flow.json is not valid (a bug in the extractor):\n  ` + v.errors.join('\n  ')); process.exit(2); }
@@ -43,6 +47,7 @@ const html = renderHtml({
   base: base.doc, head: head.doc, diff, statuses,
   snippets: { head: collectSnippets(head.doc, readHead), base: collectSnippets(base.doc, fromGit(baseRef, root)) },
   title: `${config.project ?? 'flowdelta'}: ${baseRef} → ${headRef ?? 'working tree'}`,
+  coverage: { base: base.inside, head: coverageHead },
 });
 mkdirSync(outDir, { recursive: true });
 const write = (name, text) => writeFileSync(join(outDir, name), text);

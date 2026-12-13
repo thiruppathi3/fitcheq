@@ -96,6 +96,8 @@ MIT, see [LICENSE](LICENSE).
 ## Coverage gaps
 `node scripts/gaps.mjs` (`npm run flowdelta:gaps` here) lists the source files that no committed flow points at, read with ts-morph from every map (hand-mapped and extracted). `--functions` also lists functions inside mapped files that no step covers; `--json` prints it for tools; `--strict` exits 1 while a gap is left. Code you decided not to map goes in the config's `coverage.ignore` as `{ "glob", "reason" }`, so what remains in the list is a real gap, and each reason is reviewable. `coverage.scope` limits the files considered (default: `sources.include`). It does not judge whether a covered file has a flow for every handler in it.
 
+The **Coverage** button on the whole-application page opens the same report as a panel (percentage, files in no flow, functions no step covers, what was ignored and why). On a diff page the button shows `before% → after%` and the panel compares the two versions: new code in no flow, files now in a flow, new functions no step covers. Each side is measured with the maps committed at that ref plus the flows extracted from tags there, against the source at that ref; the current config's `coverage` rules apply to both.
+
 ## Zoom
 Every page has − / + buttons in the header (30% to 250%). The percentage button fits the map to the width; shift-click returns to 100%. Keys `+`, `-` and `0`, and ctrl/cmd + wheel (or a trackpad pinch) zoom around the pointer. A plain wheel still scrolls.
 

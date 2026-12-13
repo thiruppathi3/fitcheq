@@ -4,7 +4,8 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { coverageGaps, summary } from '../src/gaps.mjs';
+import { coverageGaps, coverageData, summary } from '../src/gaps.mjs';
+import { overviewDoc, renderOverview } from '../src/maps.mjs';
 import { validate } from '../scripts/validate.mjs';
 
 const A = 'export function mapped() {\n  return 1;\n}\nexport const loose = () => {\n  return 2;\n};\n';
@@ -45,4 +46,20 @@ test('config: an ignore rule needs a reason', () => {
   const base = JSON.parse(readFileSync(new URL('../fixtures/config.sample.json', import.meta.url), 'utf8'));
   assert.equal(validate('config', { ...base, coverage: { ignore: [{ glob: 'a', reason: 'r' }] } }).valid, true);
   assert.equal(validate('config', { ...base, coverage: { ignore: [{ glob: 'a' }] } }).valid, false);
+});
+
+test('coverageData carries line numbers only when asked, and a missing maps folder counts as no maps', () => {
+  const p = project(); const res = coverageGaps(p);
+  assert.equal(coverageData(res).gaps[0].line, undefined);
+  assert.equal(coverageData(res, { withLines: true }).gaps[0].line, 4);
+  const none = coverageData(coverageGaps({ ...p, dir: join(p.root, 'nowhere') }));
+  assert.deepEqual(none.covered, []); assert.equal(none.uncovered.length, 3);
+});
+
+test('the overview page carries the coverage of its own flows; without sources in the config it carries none', () => {
+  const p = project();
+  const data = (html) => JSON.parse(html.match(/<script id="flowdelta-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
+  const doc = overviewDoc(p.dir);
+  assert.deepEqual(data(renderOverview(doc, p.root, p.config)).coverage.head.covered, ['src/a.ts']);
+  assert.equal(data(renderOverview(doc, p.root, {})).coverage, undefined);
 });

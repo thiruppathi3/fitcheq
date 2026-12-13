@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Coverage panel: a Coverage button on the whole-application page (the report of `gaps.mjs`) and on diff pages (before and after at each ref: new code in no flow, files now in a flow, new functions no step covers). `extractFromRef` can run a function on the unpacked tree (`inside`) and also unpacks the maps folder for it.
 - Coverage gaps: `scripts/gaps.mjs` lists source files (and with `--functions`, functions) that no committed flow points at; config `coverage.scope` and `coverage.ignore` (a glob and a reason each); `--strict` and `--json`.
 - Viewer: zoom (30%–250%) on every page: − / + buttons, the percentage button fits the map to the width (shift-click for 100%), keys `+` `-` `0`, and ctrl/cmd + wheel or pinch around the pointer. The drawing is scaled through its viewBox, so text stays sharp.
 - Overview page: right-click a node (or use the side panel) for **Show flow from here**, which starts the view at that node with a clickable breadcrumb trail and a **Show entire view** button; a "goes to flow" link to a flow outside the current view returns to the whole view first.

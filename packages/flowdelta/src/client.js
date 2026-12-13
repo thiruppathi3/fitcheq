@@ -6,8 +6,9 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const clip = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
   const hasDiff = !!D.diff;
-  const st = { flow: 0, view: hasDiff ? 'diff' : 'map', expanded: new Set(), selected: null, dev: -1, rootId: null, zoom: 1 };   // rootId: overview mode, the node the view starts from (null = the whole application)
+  const st = { flow: 0, view: hasDiff ? 'diff' : 'map', expanded: new Set(), selected: null, dev: -1, rootId: null, zoom: 1, cov: false };   // rootId: overview mode, the node the view starts from (null = the whole application)
 
+  const COV = D.coverage || null;   // { head, base? }: which files the flows point at
   const OV = D.overview || null;   // overview mode: every flow in one tree, application > actor > feature > flow > steps
   let flows = D.head.flows;
   const curFlow = () => flows[st.flow];
@@ -232,6 +233,39 @@
     const w = svg.viewBox.baseVal.width; zoomTo(Math.min(1, Math.max(ZOOMS[0], (pane.clientWidth - 8) / w)));
   }
 
+  // ---- coverage panel: what the flows cover, and (in a diff) how that moved between before and after
+  const pct = (c) => (c.inScope ? Math.round((c.covered.length / c.inScope) * 100) : 100);
+  const fileList = (files, cls = '') => files.length ? `<ul class="covl ${cls}">${files.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` : '<p class="hint">none</p>';
+  const fnKey = (g) => g.file + '::' + g.name;
+  function covBlock(c, label) {
+    return `<h4>${label} · ${pct(c)}%</h4><div class="bar"><i style="width:${pct(c)}%"></i></div>
+      <p class="hint">${c.covered.length} of ${c.inScope} files in scope are in a flow · ${c.ignored.length} ignored on purpose</p>
+      <h5>In no flow (${c.uncovered.length})</h5>${fileList(c.uncovered)}
+      <details><summary>Functions in mapped files that no step covers (${c.gaps.length})</summary><ul class="covl">${c.gaps.map((g) => `<li>${esc(g.file)}${g.line ? ':' + g.line : ''} <b>${esc(g.name)}</b></li>`).join('')}</ul></details>
+      <details><summary>Ignored on purpose (${c.ignored.length})</summary><ul class="covl">${c.ignored.map((i) => `<li>${esc(i.file)}<br><span class="hint">${esc(i.reason || '')}</span></li>`).join('')}</ul></details>`;
+  }
+  function covPanel() {
+    const h = COV.head, b = COV.base;
+    let body;
+    if (b) {
+      const bu = new Set(b.uncovered), hu = new Set(h.uncovered), bc = new Set(b.covered), hc = new Set(h.covered);
+      const bg = new Set(b.gaps.map(fnKey)), hg = new Set(h.gaps.map(fnKey));
+      const newlyUncovered = h.uncovered.filter((f) => !bu.has(f)), nowCovered = h.covered.filter((f) => !bc.has(f)), stillUncovered = h.uncovered.filter((f) => bu.has(f));
+      const newFns = h.gaps.filter((g) => !bg.has(fnKey(g))), doneFns = b.gaps.filter((g) => !hg.has(fnKey(g)));
+      const d = pct(h) - pct(b);
+      body = `<div class="cmp"><div><b>Before</b><br><span class="big">${pct(b)}%</span><br><span class="hint">${b.covered.length}/${b.inScope} files</span></div><div class="arrow">→</div><div><b>After</b><br><span class="big">${pct(h)}%</span><br><span class="hint">${h.covered.length}/${h.inScope} files</span></div><div class="delta ${d < 0 ? 'down' : d > 0 ? 'up' : ''}">${d > 0 ? '+' : ''}${d} pt</div></div>
+        <h5 class="bad">New code in no flow (${newlyUncovered.length})</h5>${fileList(newlyUncovered, 'bad')}
+        <h5 class="good">Now in a flow (${nowCovered.length})</h5>${fileList(nowCovered, 'good')}
+        <h5 class="bad">New functions no step covers (${newFns.length})</h5>${newFns.length ? `<ul class="covl bad">${newFns.map((g) => `<li>${esc(g.file)}${g.line ? ':' + g.line : ''} <b>${esc(g.name)}</b></li>`).join('')}</ul>` : '<p class="hint">none</p>'}
+        <h5 class="good">Functions now covered or removed (${doneFns.length})</h5>${doneFns.length ? `<ul class="covl good">${doneFns.map((g) => `<li>${esc(g.file)} <b>${esc(g.name)}</b></li>`).join('')}</ul>` : '<p class="hint">none</p>'}
+        <details><summary>Still in no flow (${stillUncovered.length})</summary>${fileList(stillUncovered)}</details>
+        <details><summary>Full report: after</summary>${covBlock(h, 'After')}</details>
+        <details><summary>Full report: before</summary>${covBlock(b, 'Before')}</details>`;
+    } else body = covBlock(h, 'Coverage');
+    return `<div id="covpanel" role="dialog" aria-label="Coverage"><div class="covhead"><b>Coverage</b><button id="covClose" aria-label="Close">✕</button></div>
+      <p class="hint">Files in scope that a flow's step points at. Gaps are code a reviewer must read without a map${b ? '. Before and after use the maps and tags at each version' : ''}.</p>${body}</div>`;
+  }
+
   function render() {
     const keep = {}; document.querySelectorAll('.pane').forEach((p) => { keep[p.id] = [p.scrollLeft, p.scrollTop]; });
     const f = curFlow(), b = baseFlow(), maps = statusMaps(), dv = diffView();
@@ -247,7 +281,7 @@
         <span class="spacer"></span>
         ${hasDiff ? `<span class="seg"><button id="vMap" class="${dv ? '' : 'on'}">Map</button><button id="vDiff" class="${dv ? 'on' : ''}">Diff</button></span>` : ''}
         ${dv ? '<button id="bFocus" title="Open only the changed area">Focus changes</button>' : ''}
-        ${OV && st.rootId ? '<button id="bWhole" title="Back to every flow in the application">Show entire view</button>' : ''}${OV ? '<button id="bReset" title="Open down to the flows, flows closed">Show flows</button>' : ''}<span class="zoom" role="group" aria-label="Zoom"><button id="zOut" title="Zoom out (-)" aria-label="Zoom out">−</button><button id="zFit" title="Fit to width (0 resets to 100%)">${Math.round(st.zoom * 100)}%</button><button id="zIn" title="Zoom in (+)" aria-label="Zoom in">+</button></span><button id="bAll">Expand all</button><button id="bNone">Collapse all</button>
+        ${OV && st.rootId ? '<button id="bWhole" title="Back to every flow in the application">Show entire view</button>' : ''}${OV ? '<button id="bReset" title="Open down to the flows, flows closed">Show flows</button>' : ''}${COV ? `<button id="bCov" class="${st.cov ? 'on' : ''}" title="What the flows cover">Coverage ${COV.base ? pct(COV.base) + '% → ' : ''}${pct(COV.head)}%</button>` : ''}<span class="zoom" role="group" aria-label="Zoom"><button id="zOut" title="Zoom out (-)" aria-label="Zoom out">−</button><button id="zFit" title="Fit to width (0 resets to 100%)">${Math.round(st.zoom * 100)}%</button><button id="zIn" title="Zoom in (+)" aria-label="Zoom in">+</button></span><button id="bAll">Expand all</button><button id="bNone">Collapse all</button>
       </header>
       <div class="main">
         <div class="panes">
@@ -257,6 +291,7 @@
         </div>
         <aside>${sidePanel(sel, dispHead, dispBase)}</aside>
       </div>
+      ${COV && st.cov ? covPanel() : ''}
       <footer>
         ${hasDiff && dv ? `<b>${sum.added} added · ${sum.removed} removed · ${sum.changed} changed · ${sum.moved} moved · ${sum.unchanged} unchanged</b>
           &nbsp; <button id="dPrev" title="previous change (k)">◀</button><button id="dNext" title="next change (j)">▶</button><br>
@@ -344,6 +379,8 @@
     document.querySelectorAll('[data-go]').forEach((e) => { e.onclick = (ev) => { ev.preventDefault(); go(e.dataset.go); }; });
     document.querySelectorAll('[data-jump]').forEach((e) => { e.onclick = (ev) => { ev.preventDefault(); if (!inView(e.dataset.jump)) { st.rootId = null; st.expanded = defaultExpanded(); } st.expanded.add(e.dataset.jump); go(e.dataset.jump); }; });
     document.querySelectorAll('[data-root]').forEach((e) => { e.onclick = (ev) => { ev.preventDefault(); setRoot(e.dataset.root); }; });
+    if ($('#bCov')) $('#bCov').onclick = () => { st.cov = !st.cov; render(); };
+    if ($('#covClose')) $('#covClose').onclick = () => { st.cov = false; render(); };
     $('#zIn').onclick = () => zoomStep(1); $('#zOut').onclick = () => zoomStep(-1); $('#zFit').onclick = (ev) => (ev.shiftKey ? zoomTo(1) : fitWidth());
     document.querySelectorAll('.pane').forEach((p) => { p.onwheel = (ev) => {   // ctrl/cmd + wheel or pinch zooms; a plain wheel scrolls
       if (!(ev.ctrlKey || ev.metaKey)) return; ev.preventDefault();
@@ -364,7 +401,7 @@
   document.addEventListener('click', hideMenu);
   document.addEventListener('scroll', hideMenu, true);
   document.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Escape') hideMenu();
+    if (ev.key === 'Escape') { hideMenu(); if (st.cov) { st.cov = false; render(); } }
     if (!ev.ctrlKey && !ev.metaKey && !ev.altKey && !ev.target.closest('input,select,textarea')) { if (ev.key === '+' || ev.key === '=') zoomStep(1); else if (ev.key === '-') zoomStep(-1); else if (ev.key === '0') zoomTo(1); }
     if (ev.target.closest && ev.target.closest('select,input')) return;
     if (ev.key === 'j') return focusDeviation(st.dev + 1);

@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { hashLines } from './hash.mjs';
 import { renderHtml } from './render.mjs';
 import { collectSnippets, fromDisk } from './snippets.mjs';
+import { coverageData, coverageGaps } from './gaps.mjs';
 
 export const mapPageName = (flowFile) => flowFile.replace(/\.flow\.json$/, '.map.html');
 
@@ -31,7 +32,9 @@ export function overviewDoc(dir) {
 }
 
 export function renderOverview(doc, root, config = {}) {
-  return renderHtml({ head: doc, overview: { actors: config.actors ?? [], features: config.features ?? [] }, snippets: { head: collectSnippets(doc, fromDisk(root)), base: {} }, title: doc.project });
+  // the page's coverage panel: which files in scope the flows in this very document point at (only when the config names sources)
+  const coverage = config.sources ? { head: coverageData(coverageGaps({ root, config, dir: null, extra: [doc] })) } : null;
+  return renderHtml({ head: doc, coverage, overview: { actors: config.actors ?? [], features: config.features ?? [] }, snippets: { head: collectSnippets(doc, fromDisk(root)), base: {} }, title: doc.project });
 }
 
 // is the committed overview page there and current? Only asked for when the config names a page (`overviewPage`).
