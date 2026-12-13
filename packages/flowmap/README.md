@@ -26,6 +26,14 @@ node scripts/extract.mjs --config flowmap.config.json --root . --out .flowmap/ex
 
 Reads the `@flow` / `@step` tags (see the paradigm guide) with the TypeScript adapter, prints problems (flows missing a trigger, names outside the config, steps no flow reaches, flows with no outcome), and writes a valid `flow.json`. Exit 1 on errors, or on any warning with `--strict`. Set `tsconfig` in the config so path aliases resolve.
 
+## Review a change as a before/after diff
+
+```
+node scripts/diff.mjs --base main [--head <ref>] --config flowmap.config.json --root . [--out-dir .flowmap/diff] [--fail-on-change]
+```
+
+Extracts the flows at the base ref (unpacked with `git archive` into a temporary folder; your working tree is not touched) and at the head (the working tree, or `--head <ref>`), compares them, and writes `diff.html` (before on top, after below, the changed area shaded, a bar to step through each deviation), plus `diff.json` for agents and the two `flow.json` files. It prints the deviations and exits 0, so it is informational; `--fail-on-change` makes any change exit 1. A base ref with no tags yet shows every flow as added.
+
 ## The contracts (v1)
 | File | Schema | Meaning |
 | --- | --- | --- |

@@ -17,7 +17,8 @@
     "flowmap:check": "node packages/flowmap/scripts/check.mjs --dir docs/flowmap --root .",
     "flowmap:sync": "node packages/flowmap/scripts/sync.mjs --dir docs/flowmap --root .",
     "flowmap:hooks": "git config core.hooksPath .githooks && echo 'flowmap pre-commit check enabled for this clone'",
-    "flowmap:extract": "node packages/flowmap/scripts/extract.mjs --config flowmap.config.json --root ."
+    "flowmap:extract": "node packages/flowmap/scripts/extract.mjs --config flowmap.config.json --root .",
+    "flowmap:diff": "node packages/flowmap/scripts/diff.mjs --config flowmap.config.json --root ."
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.11",

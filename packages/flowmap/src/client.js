@@ -113,7 +113,10 @@
       else if (isErr) { fill = '#fce8e6'; stroke = '#d93025'; icon = ICON.cross(x + 20, y + NH / 2 - 5, '#d93025'); }
       else if (isPortal) { fill = '#e0f7fa'; stroke = '#00838f'; icon = ICON.out(x + 24, y + NH / 2 - 5.5, '#00838f'); }
       else { fill = layerCol + '14'; stroke = layerCol; }
-      if (dv && status !== 'same' && status !== 'ancestor') { fill = STATUS[status][0]; stroke = STATUS[status][1]; }
+      if (dv && status !== 'same' && status !== 'ancestor') {
+        fill = STATUS[status][0]; stroke = STATUS[status][1];
+        if (isEntry) { ink = '#202124'; icon = ICON.play(x + 20, y + NH / 2 - 5.5, '#202124'); }   // the dark start pill turns light, so its text and icon go dark
+      }
       const sw = sel ? 3.5 : dv && status !== 'same' && status !== 'ancestor' ? 3 : 2;
       s += `<g class="node${sel ? ' sel' : ''}"${dv && (status === 'same') ? ' opacity=".72"' : ''} data-id="${esc(n.id)}" tabindex="0" role="button" aria-label="${esc(n.symbol || n.label)}${p.hidden ? ', ' + p.hidden + ' hidden steps' : ''}">`;
       s += `<title>${esc(n.symbol ? n.symbol + ': ' : '')}${esc(n.label)}${n.description ? ' — ' + esc(n.description) : ''}</title>`;
