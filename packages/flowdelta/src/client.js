@@ -6,7 +6,7 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const clip = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
   const hasDiff = !!D.diff;
-  const st = { flow: 0, view: hasDiff ? 'diff' : 'map', expanded: new Set(), selected: null, dev: -1, rootId: null };   // rootId: overview mode, the node the view starts from (null = the whole application)
+  const st = { flow: 0, view: hasDiff ? 'diff' : 'map', expanded: new Set(), selected: null, dev: -1, rootId: null, zoom: 1 };   // rootId: overview mode, the node the view starts from (null = the whole application)
 
   const OV = D.overview || null;   // overview mode: every flow in one tree, application > actor > feature > flow > steps
   let flows = D.head.flows;
@@ -107,7 +107,7 @@
     const nextIds = new Set((st.selected && byId.get(st.selected)?.open ? byId.get(st.selected).n.children.map((c) => c.id) : []));
     const W = (Math.max(...nodes.map((p) => p.d)) + 1) * (NW + GX) + PAD * 2, H = Math.max(...nodes.map((p) => p.y)) + NH + PAD + TOP;
     const X = (d) => PAD + d * (NW + GX), Y = (v) => v + TOP;
-    let s = `<svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="${side} flow map">`;
+    let s = `<svg width="${Math.round(W * st.zoom)}" height="${Math.round(H * st.zoom)}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="${side} flow map">`;
     // changed area: a soft shaded region behind each cluster of connected changed steps
     if (dv) {
       const changed = (id) => { const k = disp[id] || 'same'; return k !== 'same' && k !== 'ancestor'; };
@@ -214,6 +214,24 @@
     document.body.appendChild(m);
   }
 
+  // zoom: the drawing is scaled through its viewBox; the point at the middle of the pane stays put
+  const ZOOMS = [0.3, 0.4, 0.5, 0.65, 0.8, 1, 1.25, 1.5, 2, 2.5];
+  function zoomTo(z, anchor) {
+    z = Math.min(ZOOMS[ZOOMS.length - 1], Math.max(ZOOMS[0], z)); if (z === st.zoom) return;
+    const k = z / st.zoom, spots = {};
+    document.querySelectorAll('.pane').forEach((p) => {
+      const ax = anchor ? anchor.x : p.clientWidth / 2, ay = anchor ? anchor.y : p.clientHeight / 2;
+      spots[p.id] = [(p.scrollLeft + ax) * k - ax, (p.scrollTop + ay) * k - ay];
+    });
+    st.zoom = z; render();
+    document.querySelectorAll('.pane').forEach((p) => { if (spots[p.id]) p.scrollTo(spots[p.id][0], spots[p.id][1]); });
+  }
+  const zoomStep = (dir) => zoomTo(dir > 0 ? (ZOOMS.find((v) => v > st.zoom + 1e-6) || st.zoom) : ([...ZOOMS].reverse().find((v) => v < st.zoom - 1e-6) || st.zoom));
+  function fitWidth() {
+    const pane = document.querySelector('.pane'), svg = pane && pane.querySelector('svg'); if (!svg) return;
+    const w = svg.viewBox.baseVal.width; zoomTo(Math.min(1, Math.max(ZOOMS[0], (pane.clientWidth - 8) / w)));
+  }
+
   function render() {
     const keep = {}; document.querySelectorAll('.pane').forEach((p) => { keep[p.id] = [p.scrollLeft, p.scrollTop]; });
     const f = curFlow(), b = baseFlow(), maps = statusMaps(), dv = diffView();
@@ -229,7 +247,7 @@
         <span class="spacer"></span>
         ${hasDiff ? `<span class="seg"><button id="vMap" class="${dv ? '' : 'on'}">Map</button><button id="vDiff" class="${dv ? 'on' : ''}">Diff</button></span>` : ''}
         ${dv ? '<button id="bFocus" title="Open only the changed area">Focus changes</button>' : ''}
-        ${OV && st.rootId ? '<button id="bWhole" title="Back to every flow in the application">Show entire view</button>' : ''}${OV ? '<button id="bReset" title="Open down to the flows, flows closed">Show flows</button>' : ''}<button id="bAll">Expand all</button><button id="bNone">Collapse all</button>
+        ${OV && st.rootId ? '<button id="bWhole" title="Back to every flow in the application">Show entire view</button>' : ''}${OV ? '<button id="bReset" title="Open down to the flows, flows closed">Show flows</button>' : ''}<span class="zoom" role="group" aria-label="Zoom"><button id="zOut" title="Zoom out (-)" aria-label="Zoom out">−</button><button id="zFit" title="Fit to width (0 resets to 100%)">${Math.round(st.zoom * 100)}%</button><button id="zIn" title="Zoom in (+)" aria-label="Zoom in">+</button></span><button id="bAll">Expand all</button><button id="bNone">Collapse all</button>
       </header>
       <div class="main">
         <div class="panes">
@@ -326,6 +344,11 @@
     document.querySelectorAll('[data-go]').forEach((e) => { e.onclick = (ev) => { ev.preventDefault(); go(e.dataset.go); }; });
     document.querySelectorAll('[data-jump]').forEach((e) => { e.onclick = (ev) => { ev.preventDefault(); if (!inView(e.dataset.jump)) { st.rootId = null; st.expanded = defaultExpanded(); } st.expanded.add(e.dataset.jump); go(e.dataset.jump); }; });
     document.querySelectorAll('[data-root]').forEach((e) => { e.onclick = (ev) => { ev.preventDefault(); setRoot(e.dataset.root); }; });
+    $('#zIn').onclick = () => zoomStep(1); $('#zOut').onclick = () => zoomStep(-1); $('#zFit').onclick = (ev) => (ev.shiftKey ? zoomTo(1) : fitWidth());
+    document.querySelectorAll('.pane').forEach((p) => { p.onwheel = (ev) => {   // ctrl/cmd + wheel or pinch zooms; a plain wheel scrolls
+      if (!(ev.ctrlKey || ev.metaKey)) return; ev.preventDefault();
+      const r = p.getBoundingClientRect(); zoomTo(st.zoom * (ev.deltaY < 0 ? 1.1 : 1 / 1.1), { x: ev.clientX - r.left, y: ev.clientY - r.top });
+    }; });
     if ($('#bWhole')) $('#bWhole').onclick = () => setRoot(null);
     if (OV) document.querySelectorAll('.node').forEach((e) => { e.oncontextmenu = (ev) => { ev.preventDefault(); showMenu(ev.clientX, ev.clientY, e.dataset.id); }; });
     document.querySelectorAll('.tog').forEach((e) => {
@@ -342,6 +365,7 @@
   document.addEventListener('scroll', hideMenu, true);
   document.addEventListener('keydown', (ev) => {
     if (ev.key === 'Escape') hideMenu();
+    if (!ev.ctrlKey && !ev.metaKey && !ev.altKey && !ev.target.closest('input,select,textarea')) { if (ev.key === '+' || ev.key === '=') zoomStep(1); else if (ev.key === '-') zoomStep(-1); else if (ev.key === '0') zoomTo(1); }
     if (ev.target.closest && ev.target.closest('select,input')) return;
     if (ev.key === 'j') return focusDeviation(st.dev + 1);
     if (ev.key === 'k') return focusDeviation(st.dev - 1);

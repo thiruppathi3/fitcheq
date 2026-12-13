@@ -93,6 +93,9 @@ The module must not know which project hosts it. `scripts/check-portable.mjs --r
 ## Licence
 MIT, see [LICENSE](LICENSE).
 
+## Zoom
+Every page has − / + buttons in the header (30% to 250%). The percentage button fits the map to the width; shift-click returns to 100%. Keys `+`, `-` and `0`, and ctrl/cmd + wheel (or a trackpad pinch) zoom around the pointer. A plain wheel still scrolls.
+
 ## The whole-application page
 Set `overviewPage` in the config (for example `"docs/flowdelta/flowdelta-app-flow.html"`, a path from the repo root) and `sync` also writes one page that holds **every committed flow**, grouped as application > actor > feature > flow > steps. It opens with the actors and features open and each flow closed; click a flow to open all its steps, and follow a "goes to flow" step to the flow it leads to (the side panel has the link). Right-click any node and choose **Show flow from here** (or use the link in the side panel) to make that node the start of the view: the header shows the way down (`My app › Owner › Gym setup`), each part a link back to that level, and **Show entire view** returns to everything. `check` fails when that page is missing or out of date, like the per-map pages. Flow ids must be unique across all the maps in the folder (a second file reusing an id is reported).
 
