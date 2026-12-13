@@ -10,10 +10,11 @@ Flow maps live in `docs/flowmap/` and are committed on purpose, so nobody has to
 - `<name>.map.html` is its page. It is generated from the JSON and the code; never edit it by hand.
 
 Two kinds of map live there. Check which one is stale by looking at `generator.name` in the JSON:
-- **`flowmap-typescript`** (for example `sign-in.flow.json`) was extracted from tagged code. Never edit it. Fix the tags or the code, then regenerate it with the `fix:` command that `npm run flowmap:check` prints (add `--coverage .flowmap/coverage/coverage-final.json` after `npm run flowmap:coverage` to keep the test flags), then `npm run flowmap:sync`.
-- **`hand-mapped`** (`add-member`, `record-payment`) is written by hand, so keeping it right is a judgement: follow the steps below.
+- **`flowmap-typescript`** (`sign-in` and `add-member`) was extracted from tagged code. Never edit it. Fix the tags or the code, then regenerate it with the `fix:` command that `npm run flowmap:check` prints (add `--coverage .flowmap/coverage/coverage-final.json` after `npm run flowmap:coverage` to keep the test flags), then `npm run flowmap:sync`.
+- **`hand-mapped`** (`record-payment`, and `create-login`, the server side of Add member) is written by hand, so keeping it right is a judgement: follow the steps below.
 
 ## Steps
+0. **Check flowmap is set up first.** Run `npm run flowmap:setup -- --check`. Setting up the commit hook is the first step of using flowmap: without it a commit can leave these maps stale, and an agent can skip the check with `--no-verify`. If anything is missing, stop, tell the person what, and ask their OK to run `npm run flowmap:setup` (it changes this clone's git config and adds one hook entry to `.claude/settings.json`). Do not carry on until the check passes, unless the person says to continue without it; then say so in your summary.
 1. Run `npm run flowmap:check`. If it says "up to date", stop.
 2. For each stale step it lists, open the code at `file:line` and the step in the JSON, and decide:
    - **The code changed but the step still describes it.** Nothing to edit.

@@ -11,3 +11,4 @@
 - Extractor: a `@links` target may be a hand-mapped flow committed in the maps folder (for code the extractor cannot read, such as a server function), not only a flow it extracted itself.
 - ESLint rules (`eslint/index.cjs`): `flowmap/step-size` and `flowmap/step-name`, for functions tagged `@step` or `@flow`; limits come from the config's `lint` section; warnings by default. `lint.paths` is now optional.
 - Viewer: the green outline is gone; only untested nodes get a dashed red outline (tested and unknown nodes stay plain), plus the "no test" text.
+- Setup (`scripts/setup.mjs`): checks and fixes the git pre-commit hook, the Claude Code guard against `--no-verify` (`scripts/guard-commit.mjs`, a PreToolUse hook), and the installed skills. The author and sync skills stop until `setup --check` passes; the review skill reports it.

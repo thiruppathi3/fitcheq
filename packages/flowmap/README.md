@@ -55,6 +55,18 @@ Extracts the flows at the base ref (unpacked with `git archive` into a temporary
 
 The schemas are closed (`additionalProperties: false`) and versioned (`schemaVersion: 1`). A change that breaks them means a new major schema version.
 
+## Set up (the first step)
+```bash
+node scripts/setup.mjs --root <project>            # fix what is missing
+node scripts/setup.mjs --root <project> --check    # change nothing; exit 1 if anything is missing
+```
+It makes sure three things are in place in the project:
+1. **The git pre-commit hook**, which runs the map check before every commit (`.githooks/pre-commit`, with `core.hooksPath` pointing at it). It is a setting of each clone, so everyone who clones the project runs setup once.
+2. **The agent guard**, a Claude Code hook in `.claude/settings.json` (`scripts/guard-commit.mjs`) that refuses `git commit --no-verify`, `-n`, and changes to `core.hooksPath` when an agent tries them. It does not affect a person's own terminal. It is a guard rail against shortcuts, not a security boundary.
+3. **The skills**, copied to where agents read them.
+
+The skills run `setup --check` before they start. The two that write (author and sync) stop until it passes, and the review skill, which is read-only, reports it as a finding. CI is the real backstop: it runs the same map check for commits that skipped the hook.
+
 ## Lint
 ESLint rules for tagged code: size ceilings on `@step` functions and vague names on `@step` and `@flow` functions. They read the limits from the `lint` section of the config and report warnings. See [Lint in the guide](docs/PARADIGM.md#lint).
 
@@ -72,7 +84,7 @@ node scripts/validate.mjs config fixtures/config.sample.json
 The module must not know which project hosts it. `scripts/check-portable.mjs --root <dir> --terms a,b` fails if any file under `<dir>` contains one of the given terms. The host project passes its own names (see the host's root `package.json`); the module holds none. Tests use only the generic fixtures in `fixtures/`.
 
 ## Integration steps (target, once the CLI exists)
-1. `npm i -D flowmap`, then `npx flowmap init`.
+1. `npm i -D flowmap`, then run **setup** (above): the commit hook, the agent guard and the skills. This comes first.
 2. Fill in `flowmap.config.json` (sources, actors, layers, entities).
 3. Tag entry points (`@flow`, `@feature`, `@actor`, `@trigger`) and key steps (`@step`).
 4. `npx flowmap lint` and `npx flowmap render`.

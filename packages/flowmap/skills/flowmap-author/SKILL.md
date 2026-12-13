@@ -8,6 +8,7 @@ description: Write or change a feature the flowmap way, so a reviewer can follow
 The rules and tags are in the paradigm guide (`docs/PARADIGM.md` in the flowmap module). Read it first if you have not this session. This skill is the working order.
 
 ## Steps
+0. **Check flowmap is set up. Do this before anything else.** Run `npm run flowmap:setup -- --check` (or `node <flowmap>/scripts/setup.mjs --check`). Setting up the commit hook is the first step of using flowmap: without it, a commit can leave the committed maps out of date, and an agent can skip the check with `--no-verify`. If anything is reported missing, **stop and tell the person** what is missing (the pre-commit hook, the guard that stops agents skipping it, or the installed skills) and ask their OK to run `npm run flowmap:setup`. It changes this clone's git config (`core.hooksPath`) and adds one hook entry to `.claude/settings.json`; nothing else. Do not start the work until the check passes. Carry on without it only if the person says so in so many words, and say in your summary that it was skipped.
 1. **Find the flow.** Run the extractor to see which flows exist (`npm run flowmap:extract`, or `node <flowmap>/scripts/extract.mjs --config flowmap.config.json`), and look in the maps folder for hand-mapped ones. Reuse a flow rather than starting a second one for the same event.
 2. **Run the tests that cover it now**, so you know what "unchanged behaviour" means.
 3. **Shape the code.** An orchestrator that only calls named steps, and steps that each do one capability.
