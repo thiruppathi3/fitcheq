@@ -68,17 +68,14 @@
       + `<rect x="${x}" y="${y}" width="10" height="${NH}" fill="${bar}" clip-path="url(#${uid})"/>`;
   }
 
-  // an outline just outside the node, in the shape of the node: green if a test reaches it, red if none does (nothing when unknown)
-  const TESTED = '#1e8e3e', UNTESTED = '#d93025';
+  // untested nodes get a dashed red outline just outside the node, in the node's shape. Tested and unknown nodes stay plain: only the gaps stand out
+  const UNTESTED = '#d93025';
   function testRing(n, x, y) {
-    if (n.testReach !== true && n.testReach !== false) return '';
-    const c = n.testReach ? TESTED : UNTESTED, p = 4.5;
-    const shape = (extra) => {
-      if (n.kind === 'portal') { const cut = 16; return `<polygon points="${x + cut},${y - p} ${x + NW - cut},${y - p} ${x + NW + p},${y + NH / 2} ${x + NW - cut},${y + NH + p} ${x + cut},${y + NH + p} ${x - p},${y + NH / 2}" fill="none" stroke="${c}" stroke-linejoin="round" ${extra}/>`; }
-      const rx = n.kind === 'entry' || n.kind === 'outcome' ? NH / 2 + p : 9 + p;
-      return `<rect x="${x - p}" y="${y - p}" width="${NW + 2 * p}" height="${NH + 2 * p}" rx="${rx}" fill="none" stroke="${c}" ${extra}/>`;
-    };
-    return `<g class="testring" aria-hidden="true">${shape('stroke-width="7" stroke-opacity=".16"')}${shape('stroke-width="2.2" stroke-opacity=".9"')}</g>`;
+    if (n.testReach !== false) return '';
+    const p = 4.5, dash = 'stroke-width="2" stroke-dasharray="6 4" stroke-linecap="round" stroke-linejoin="round"';
+    if (n.kind === 'portal') { const cut = 16; return `<polygon class="testring" aria-hidden="true" points="${x + cut},${y - p} ${x + NW - cut},${y - p} ${x + NW + p},${y + NH / 2} ${x + NW - cut},${y + NH + p} ${x + cut},${y + NH + p} ${x - p},${y + NH / 2}" fill="none" stroke="${UNTESTED}" ${dash}/>`; }
+    const rx = n.kind === 'entry' || n.kind === 'outcome' ? NH / 2 + p : 9 + p;
+    return `<rect class="testring" aria-hidden="true" x="${x - p}" y="${y - p}" width="${NW + 2 * p}" height="${NH + 2 * p}" rx="${rx}" fill="none" stroke="${UNTESTED}" ${dash}/>`;
   }
 
   function paneSvg(root, disp, side) {
@@ -163,7 +160,7 @@
     const layers = Object.entries(LAYER).map(([k, v]) => `<span><i class="sw" style="background:${v}"></i>${k}</span>`).join('');
     const shapes = `<span><i class="sh pill dark"></i>start</span><span><i class="sh rect"></i>step</span><span><i class="sh hex"></i>another flow</span><span><i class="sh pill okc"></i>done</span><span><i class="sh pill errc"></i>error</span>`;
     const stat = diffView() ? '<span><i class="area"></i>changed area</span>' + Object.entries(STATUS).map(([k, v]) => `<span><i class="dot" style="background:${v[1]}">${v[2]}</i>${k}</span>`).join('') : '';
-    const tests = '<span><i class="ring ok"></i>tested</span><span><i class="ring no"></i>no test</span><span class="mut">no ring: unknown</span>';
+    const tests = '<span><i class="ring no"></i>no test</span><span class="mut">no outline: tested, or not known</span>';
     return `<div class="legend"><b>Layer</b> ${layers}<b>Shape</b> ${shapes}<b>Tests</b> ${tests}${stat ? '<b>Change</b> ' + stat : ''}</div>`;
   };
 
