@@ -1,0 +1,360 @@
+{
+  "schemaVersion": 1,
+  "generator": {
+    "name": "hand-mapped",
+    "version": "0.0.0"
+  },
+  "project": "Fitcheq",
+  "flows": [
+    {
+      "id": "fees/recordPayment",
+      "label": "Record payment",
+      "feature": "Fees & payments",
+      "actor": "Owner",
+      "description": "The owner records a payment on a member’s Membership tab: the form starts from the member’s fee plan, the payment is stored, and the member’s paid / due / overdue label updates.",
+      "trigger": {
+        "type": "tap",
+        "text": "Record payment"
+      },
+      "touches": [
+        "Payment",
+        "Member",
+        "FeePlan"
+      ],
+      "root": {
+        "id": "fees/tapRecordPayment",
+        "kind": "entry",
+        "symbol": "MembershipTab → onPay",
+        "label": "Tap “Record payment”",
+        "testReach": true,
+        "description": "Button on a member’s Membership tab. Only owners see that tab; trainers cannot record payments.",
+        "source": {
+          "file": "native/src/screens/staff/member/MembershipTab.tsx",
+          "line": 20,
+          "endLine": 20
+        },
+        "hash": "4497d69ae84bc867",
+        "children": [
+          {
+            "id": "fees/openPaySheet",
+            "kind": "step",
+            "symbol": "PaySheet",
+            "label": "Open the form, filled from the member’s fee plan",
+            "layer": "ui",
+            "testReach": true,
+            "description": "Amount from the member’s fee, or the plan; “covers until” is one plan length after today, or after the current paid-until date if it is still in the future; method starts as UPI",
+            "source": {
+              "file": "native/src/sheets/PaySheet.tsx",
+              "line": 18,
+              "endLine": 25
+            },
+            "hash": "d84c9821e64aae4e",
+            "children": [
+              {
+                "id": "fees/checkPaymentForm",
+                "kind": "step",
+                "symbol": "save (form checks)",
+                "label": "Check the amount and the dates",
+                "layer": "client",
+                "edgeLabel": "tap “Save payment”",
+                "testReach": true,
+                "description": "An amount of at least 1 in whole rupees, and both dates picked",
+                "source": {
+                  "file": "native/src/sheets/PaySheet.tsx",
+                  "line": 28,
+                  "endLine": 30
+                },
+                "hash": "02d9ce24791c75da",
+                "children": [
+                  {
+                    "id": "fees/showPaymentProblem",
+                    "kind": "outcome",
+                    "symbol": "toast(problem)",
+                    "label": "Show what is wrong",
+                    "outcome": "error",
+                    "edgeLabel": "something is wrong",
+                    "testReach": true,
+                    "description": "A message on screen; nothing is saved",
+                    "source": {
+                      "file": "native/src/sheets/PaySheet.tsx",
+                      "line": 28,
+                      "endLine": 30
+                    },
+                    "hash": "02d9ce24791c75da",
+                    "children": []
+                  },
+                  {
+                    "id": "fees/recordPaymentCall",
+                    "kind": "step",
+                    "symbol": "recordPayment",
+                    "label": "Save the payment",
+                    "layer": "api",
+                    "edgeLabel": "ok",
+                    "testReach": true,
+                    "description": "Inserts the payment with the gym, the member, who recorded it, the amount in paise, both dates, method and note",
+                    "source": {
+                      "file": "native/src/data/memberDetail.ts",
+                      "line": 25,
+                      "endLine": 27
+                    },
+                    "hash": "6216c8a399e6e0e9",
+                    "children": [
+                      {
+                        "id": "fees/callDatabase",
+                        "kind": "portal",
+                        "symbol": "fq_payments.insert",
+                        "label": "Database: store the payment",
+                        "linksTo": "fees/storePaymentInDatabase",
+                        "testReach": true,
+                        "description": "See the next flow for what the database checks and does",
+                        "source": {
+                          "file": "native/src/data/memberDetail.ts",
+                          "line": 26,
+                          "endLine": 26
+                        },
+                        "hash": "5db287ce1e1690da",
+                        "children": [
+                          {
+                            "id": "fees/showSaveError",
+                            "kind": "outcome",
+                            "symbol": "fail(e)",
+                            "label": "Show the error message",
+                            "outcome": "error",
+                            "edgeLabel": "refused or failed",
+                            "testReach": null,
+                            "description": "The form stays open so the owner can try again",
+                            "source": {
+                              "file": "native/src/sheets/PaySheet.tsx",
+                              "line": 32,
+                              "endLine": 32
+                            },
+                            "hash": "92527328348633be",
+                            "children": []
+                          },
+                          {
+                            "id": "fees/closeAndConfirm",
+                            "kind": "step",
+                            "symbol": "onClose + toast(“Payment saved”)",
+                            "label": "Close the form and say it is saved",
+                            "layer": "ui",
+                            "edgeLabel": "saved",
+                            "testReach": true,
+                            "source": {
+                              "file": "native/src/sheets/PaySheet.tsx",
+                              "line": 32,
+                              "endLine": 32
+                            },
+                            "hash": "92527328348633be",
+                            "children": [
+                              {
+                                "id": "fees/reloadPayments",
+                                "kind": "step",
+                                "symbol": "useRefresh",
+                                "label": "Reload the member and payment lists",
+                                "layer": "client",
+                                "testReach": true,
+                                "description": "Refreshes members, activity and performance so every screen shows the new date",
+                                "source": {
+                                  "file": "native/src/screens/staff/StaffContext.tsx",
+                                  "line": 59,
+                                  "endLine": 62
+                                },
+                                "hash": "76d67ce57763cc95",
+                                "children": [
+                                  {
+                                    "id": "fees/workOutPaidState",
+                                    "kind": "step",
+                                    "symbol": "paidState",
+                                    "label": "Work out paid, due soon or overdue",
+                                    "layer": "business",
+                                    "testReach": true,
+                                    "description": "Not paid · overdue by N days · due in N days (7 or fewer) · paid till a date",
+                                    "source": {
+                                      "file": "native/src/lib/consistency.ts",
+                                      "line": 35,
+                                      "endLine": 41
+                                    },
+                                    "hash": "a5bcc51cd76c0d43",
+                                    "children": [
+                                      {
+                                        "id": "fees/membershipUpdated",
+                                        "kind": "outcome",
+                                        "symbol": "MembershipTab",
+                                        "label": "Membership shows the new date and the payment is listed",
+                                        "outcome": "ok",
+                                        "testReach": true,
+                                        "source": {
+                                          "file": "native/src/screens/staff/member/MembershipTab.tsx",
+                                          "line": 16,
+                                          "endLine": 21
+                                        },
+                                        "hash": "d5776536222b44b5",
+                                        "children": []
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "fees/storePaymentInDatabase",
+      "label": "Store a payment (database)",
+      "feature": "Fees & payments",
+      "actor": "System",
+      "description": "The database accepts a payment only from the gym’s owner, checks it, stores it and moves the member’s paid-until date forward.",
+      "trigger": {
+        "type": "db",
+        "text": "insert into fq_payments"
+      },
+      "touches": [
+        "Payment",
+        "Member"
+      ],
+      "root": {
+        "id": "db/insertPayment",
+        "kind": "entry",
+        "symbol": "fq_payments insert",
+        "label": "A payment row is inserted",
+        "testReach": true,
+        "description": "Sent by the app’s recordPayment call",
+        "source": {
+          "file": "supabase/migrations/20261119000000_fitcheq_core.sql",
+          "line": 60,
+          "endLine": 70
+        },
+        "hash": "9b6e7b12517f4db8",
+        "children": [
+          {
+            "id": "db/onlyOwnerMayInsert",
+            "kind": "step",
+            "symbol": "fq_payments_admin (policy)",
+            "label": "Allow only the gym’s owner",
+            "layer": "auth",
+            "testReach": true,
+            "description": "Row-level security: the row must be in the caller’s own gym and the caller must be an owner",
+            "source": {
+              "file": "supabase/migrations/20261119000000_fitcheq_core.sql",
+              "line": 289,
+              "endLine": 290
+            },
+            "hash": "1f313229d576c439",
+            "children": [
+              {
+                "id": "db/refuseNotOwner",
+                "kind": "outcome",
+                "symbol": "row-level security error",
+                "label": "Refuse: trainers and members cannot record payments",
+                "outcome": "error",
+                "edgeLabel": "not the owner",
+                "testReach": true,
+                "source": {
+                  "file": "supabase/migrations/20261119000000_fitcheq_core.sql",
+                  "line": 289,
+                  "endLine": 290
+                },
+                "hash": "1f313229d576c439",
+                "children": []
+              },
+              {
+                "id": "db/checkPaymentRow",
+                "kind": "step",
+                "symbol": "check (amount_paise > 0), period_until not null",
+                "label": "Check the amount and the date it covers",
+                "layer": "db",
+                "edgeLabel": "owner",
+                "testReach": true,
+                "description": "Amount must be more than zero and the row must say how long it covers",
+                "source": {
+                  "file": "supabase/migrations/20261119000000_fitcheq_core.sql",
+                  "line": 64,
+                  "endLine": 66
+                },
+                "hash": "43275b0c2c341431",
+                "children": [
+                  {
+                    "id": "db/refuseBadRow",
+                    "kind": "outcome",
+                    "symbol": "check violation",
+                    "label": "Refuse: amount is zero or the end date is missing",
+                    "outcome": "error",
+                    "edgeLabel": "amount or date invalid",
+                    "testReach": true,
+                    "source": {
+                      "file": "supabase/migrations/20261119000000_fitcheq_core.sql",
+                      "line": 64,
+                      "endLine": 66
+                    },
+                    "hash": "43275b0c2c341431",
+                    "children": []
+                  },
+                  {
+                    "id": "db/storePayment",
+                    "kind": "step",
+                    "symbol": "insert row",
+                    "label": "Store the payment",
+                    "layer": "db",
+                    "edgeLabel": "ok",
+                    "testReach": true,
+                    "description": "Who recorded it and when are saved with the row",
+                    "source": {
+                      "file": "supabase/migrations/20261119000000_fitcheq_core.sql",
+                      "line": 60,
+                      "endLine": 70
+                    },
+                    "hash": "9b6e7b12517f4db8",
+                    "children": [
+                      {
+                        "id": "db/extendPaidUntil",
+                        "kind": "step",
+                        "symbol": "fq_payments_sync (trigger)",
+                        "label": "Move the member’s paid-until date forward",
+                        "layer": "db",
+                        "testReach": true,
+                        "description": "paid_until becomes the later of its current value and the payment’s end date, so an older payment never shortens it",
+                        "source": {
+                          "file": "supabase/migrations/20261119000000_fitcheq_core.sql",
+                          "line": 220,
+                          "endLine": 227
+                        },
+                        "hash": "9a86ed16d5d4b13a",
+                        "children": [
+                          {
+                            "id": "db/paymentStored",
+                            "kind": "outcome",
+                            "symbol": "insert returns",
+                            "label": "Payment stored, membership extended",
+                            "outcome": "ok",
+                            "testReach": true,
+                            "source": {
+                              "file": "supabase/migrations/20261119000000_fitcheq_core.sql",
+                              "line": 224,
+                              "endLine": 224
+                            },
+                            "hash": "882d0c59d193aed9",
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
