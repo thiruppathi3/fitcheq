@@ -207,7 +207,7 @@
             "symbol": "MemberSheet"
           }
         ],
-        "symbol": "MembersScreen → setAdding(true)"
+        "symbol": "setAdding(true)"
       }
     },
     {
