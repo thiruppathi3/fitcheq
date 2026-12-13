@@ -2,7 +2,7 @@
 
 How to write code so that a person can review it as a flow, not as a pile of lines. This guide is tool-neutral: the examples are from an imaginary shop, and the rules apply to any project and, as far as the tags go, any language.
 
-**Status.** The rules and tags below are the v1 convention. Today the tags are doc comments that people and agents write and read. The maps are mapped by hand and kept fresh by `flowmap check`. An extractor that reads the tags and writes `flow.json` is planned; the tag syntax here is what it will read.
+**Status.** The rules and tags below are the v1 convention. The TypeScript extractor (`scripts/extract.mjs`) reads them and writes a `flow.json`. Maps can also still be written by hand; `flowmap check` keeps either kind fresh.
 
 ## Why
 
@@ -80,7 +80,7 @@ Which actors, layers, entities and features exist is **your project's** choice, 
 
 ## The tags
 
-Tags go in an ordinary doc comment directly above the code. A tag's value runs until the next `@` or the end of the line. Free text after the tags is the description shown in the details pane.
+Tags go in an ordinary doc comment directly above the code. A tag's value runs until **two or more spaces**, the next `@`, or the end of the line, so several tags can share a line. Free text that is not a tag is the description shown in the details pane.
 
 **On the entry of a flow:**
 
@@ -110,6 +110,23 @@ Tags go in an ordinary doc comment directly above the code. A tag's value runs u
 | `@links` | On a step: continue in another flow (a portal) | no |
 
 Steps inherit the flow's feature and actor. Tag the entry once; do not repeat it.
+
+**Inside a function body**, for what the call order cannot show. One `//` line, after the code or on the line above it:
+
+```
+if (!cart.items.length) return show('Your cart is empty'); // @outcome error Say the cart is empty  @when cart is empty
+// @calls refreshLists                       a step reached by wiring the code cannot show
+// @links Show a receipt                     continue in another flow (a portal), by its label or id
+```
+
+| Tag | Meaning |
+| --- | --- |
+| `@outcome ok|error <label>` | An exit of the flow, at that line |
+| `@when <text>` | The text on the curve leading to it |
+| `@calls a, b` | Steps (by function name) reached here by wiring the code cannot show |
+| `@links <flow>` | A portal to another flow |
+
+**What the extractor builds.** A flow's steps are the tagged functions its body calls, in the order they appear (calls inside nested functions count), and the same again inside each step. Outcomes and portals sit among them in line order. Not read in v1: calls written `obj.method()`, and test reach (always unknown).
 
 ## Review checklist (for a person or an agent)
 

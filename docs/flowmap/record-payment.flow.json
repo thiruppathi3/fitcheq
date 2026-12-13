@@ -77,10 +77,10 @@
                     "description": "A message on screen; nothing is saved",
                     "source": {
                       "file": "native/src/sheets/PaySheet.tsx",
-                      "line": 27,
+                      "line": 28,
                       "endLine": 28
                     },
-                    "hash": "40b1f13002fa82dc",
+                    "hash": "5b184dd3fa1cfbd1",
                     "children": []
                   },
                   {
@@ -125,10 +125,10 @@
                             "description": "The form stays open so the owner can try again",
                             "source": {
                               "file": "native/src/sheets/PaySheet.tsx",
-                              "line": 30,
-                              "endLine": 30
+                              "line": 35,
+                              "endLine": 35
                             },
-                            "hash": "92527328348633be",
+                            "hash": "7975a3493b6123be",
                             "children": []
                           },
                           {
@@ -141,10 +141,10 @@
                             "testReach": true,
                             "source": {
                               "file": "native/src/sheets/PaySheet.tsx",
-                              "line": 30,
-                              "endLine": 30
+                              "line": 32,
+                              "endLine": 32
                             },
-                            "hash": "92527328348633be",
+                            "hash": "53bfd16d9683ae62",
                             "children": [
                               {
                                 "id": "fees/reloadPayments",

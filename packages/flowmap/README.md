@@ -18,6 +18,14 @@ Status: **pre-release (Phase 1 of the plan)**. Only the contracts exist so far: 
 
 How to split code into steps, name them and tag them: [docs/PARADIGM.md](docs/PARADIGM.md).
 
+## Extract a map from tagged code
+
+```
+node scripts/extract.mjs --config flowmap.config.json --root . --out .flowmap/extracted.flow.json --page .flowmap/extracted.map.html [--strict]
+```
+
+Reads the `@flow` / `@step` tags (see the paradigm guide) with the TypeScript adapter, prints problems (flows missing a trigger, names outside the config, steps no flow reaches, flows with no outcome), and writes a valid `flow.json`. Exit 1 on errors, or on any warning with `--strict`. Set `tsconfig` in the config so path aliases resolve.
+
 ## The contracts (v1)
 | File | Schema | Meaning |
 | --- | --- | --- |

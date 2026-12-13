@@ -4,47 +4,177 @@
   "title": "flowmap.config.json (v1)",
   "description": "Project-specific settings. Everything that names the project's own actors, layers, entities or folders lives here, never in the tool.",
   "type": "object",
-  "required": ["schemaVersion", "project", "sources", "actors"],
+  "required": [
+    "schemaVersion",
+    "project",
+    "sources",
+    "actors"
+  ],
   "additionalProperties": false,
   "properties": {
-    "$schema": { "type": "string" },
-    "schemaVersion": { "const": 1 },
-    "project": { "type": "string", "minLength": 1 },
-    "baseBranch": { "type": "string", "default": "main" },
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "project": {
+      "type": "string",
+      "minLength": 1
+    },
+    "baseBranch": {
+      "type": "string",
+      "default": "main"
+    },
     "sources": {
       "type": "object",
-      "required": ["include"],
+      "required": [
+        "include"
+      ],
       "additionalProperties": false,
       "properties": {
-        "include": { "type": "array", "items": { "type": "string" }, "minItems": 1, "description": "Globs of files the extractor reads." },
-        "exclude": { "type": "array", "items": { "type": "string" } }
+        "include": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Globs of files the extractor reads."
+        },
+        "exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     },
-    "outDir": { "type": "string", "default": "docs/flowmap", "description": "Where the committed maps live: <name>.flow.json and its page <name>.map.html. Committed on purpose, so nobody has to regenerate them; `check` fails when they fall behind the code." },
-    "scratchDir": { "type": "string", "default": ".flowmap", "description": "Throwaway output such as per-PR diff pages. Git-ignored." },
-    "adapter": { "type": "string", "default": "typescript", "description": "Extractor adapter name or module path." },
-    "actors": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1, "uniqueItems": true },
-    "triggers": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true, "default": ["tap", "route", "action", "schedule", "link", "command", "db"] },
-    "layers": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
-    "entities": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
-    "features": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true, "description": "If set, @feature must be one of these." },
+    "outDir": {
+      "type": "string",
+      "default": "docs/flowmap",
+      "description": "Where the committed maps live: <name>.flow.json and its page <name>.map.html. Committed on purpose, so nobody has to regenerate them; `check` fails when they fall behind the code."
+    },
+    "scratchDir": {
+      "type": "string",
+      "default": ".flowmap",
+      "description": "Throwaway output such as per-PR diff pages. Git-ignored."
+    },
+    "adapter": {
+      "type": "string",
+      "default": "typescript",
+      "description": "Extractor adapter name or module path."
+    },
+    "actors": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "triggers": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true,
+      "default": [
+        "tap",
+        "route",
+        "action",
+        "schedule",
+        "link",
+        "command",
+        "db"
+      ]
+    },
+    "layers": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true,
+      "description": "If set, @feature must be one of these."
+    },
     "lint": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "severity": { "enum": ["warn", "error"], "default": "warn" },
-        "paths": { "type": "array", "items": { "type": "string" }, "description": "Globs the lint rules apply to (the flow folder during the pilot)." },
-        "maxFunctionLines": { "type": "integer", "minimum": 1, "default": 30 },
-        "maxParams": { "type": "integer", "minimum": 1, "default": 4 },
-        "maxDepth": { "type": "integer", "minimum": 1, "default": 3 },
-        "maxStepsPerOrchestrator": { "type": "integer", "minimum": 1, "default": 8 },
-        "bannedNames": { "type": "array", "items": { "type": "string" }, "description": "Vague name patterns (regular expressions)." }
+        "severity": {
+          "enum": [
+            "warn",
+            "error"
+          ],
+          "default": "warn"
+        },
+        "paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Globs the lint rules apply to (the flow folder during the pilot)."
+        },
+        "maxFunctionLines": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 30
+        },
+        "maxParams": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 4
+        },
+        "maxDepth": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 3
+        },
+        "maxStepsPerOrchestrator": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 8
+        },
+        "bannedNames": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Vague name patterns (regular expressions)."
+        }
       }
     },
     "links": {
       "type": "object",
       "additionalProperties": false,
-      "properties": { "sourceUrl": { "type": "string", "description": "Template, e.g. https://host/org/repo/blob/{sha}/{file}#L{line}" } }
+      "properties": {
+        "sourceUrl": {
+          "type": "string",
+          "description": "Template, e.g. https://host/org/repo/blob/{sha}/{file}#L{line}"
+        }
+      }
+    },
+    "tsconfig": {
+      "type": "string",
+      "description": "TypeScript adapter: path to the tsconfig.json whose path aliases (for example \"@/*\") resolve imports. Relative to the repo root. Optional."
     }
   }
 }

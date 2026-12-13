@@ -25,9 +25,14 @@ export function PaySheet({ member: m, people: P, onClose }: { member: Person; pe
 
   async function save() {
     const problem = checkPaymentForm({ amount, on, until: to });
-    if (problem) return toast(problem, true);
+    if (problem) return toast(problem, true);   // @outcome error Show what is wrong  @when something is wrong
     setBusy(true);
-    try { await recordPayment(me.profile.gym_id, m.profile_id, me.user.id, { amount: +amount, on, until: to, method, note }); onClose(); toast('Payment saved'); await refresh(); } catch (e) { fail(e); setBusy(false); }
+    try {
+      await recordPayment(me.profile.gym_id, m.profile_id, me.user.id, { amount: +amount, on, until: to, method, note });
+      onClose(); toast('Payment saved');
+      await refresh();   // @calls paidState
+      // @outcome ok Membership shows the new date and lists the payment
+    } catch (e) { fail(e); setBusy(false); }   // @outcome error Show the error message  @when refused or failed
   }
   return (
     <Sheet title={'Record payment · ' + m.p.full_name} onClose={onClose}>

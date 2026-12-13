@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "project": "Sample Shop",
+  "sources": { "include": ["src/**/*.ts"], "exclude": ["**/*.test.ts"] },
+  "tsconfig": "tsconfig.json",
+  "actors": ["Shopper", "Admin"],
+  "layers": ["ui", "business", "api"],
+  "entities": ["Cart", "Order"],
+  "features": ["Checkout"],
+  "lint": { "maxStepsPerOrchestrator": 8 }
+}
