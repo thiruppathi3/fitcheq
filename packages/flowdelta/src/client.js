@@ -305,7 +305,7 @@
           <div class="pane" id="paneHead"><span class="tag">AFTER · ${esc(D.diff.head.ref)}</span>${paneSvg(f.root, dispHead, 'after')}</div>`
           : `<div class="pane" id="paneHead"><span class="tag">${hasDiff ? 'AFTER · ' + esc(D.diff.head.ref) : 'FLOW MAP'}</span>${paneSvg(viewRoot(), dispHead, 'flow')}</div>`}
         </div>
-        <aside>${sidePanel(sel, dispHead, dispBase)}</aside>
+        ${sel ? `<aside><button id="sideClose" class="sideclose" aria-label="Close details" title="Close (Esc)">✕</button>${sidePanel(sel, dispHead, dispBase)}</aside>` : ''}
       </div>
       ${COV && st.cov ? covPanel() : ''}
       <footer>
@@ -396,6 +396,7 @@
     document.querySelectorAll('[data-jump]').forEach((e) => { e.onclick = (ev) => { ev.preventDefault(); if (!inView(e.dataset.jump)) { st.rootId = null; st.expanded = defaultExpanded(); } st.expanded.add(e.dataset.jump); go(e.dataset.jump); }; });
     document.querySelectorAll('[data-root]').forEach((e) => { e.onclick = (ev) => { ev.preventDefault(); setRoot(e.dataset.root); }; });
     if ($('#bCov')) $('#bCov').onclick = () => { st.cov = !st.cov; render(); };
+    if ($('#sideClose')) $('#sideClose').onclick = () => { st.selected = null; render(); };
     if ($('#covWhole')) $('#covWhole').onclick = (ev) => { ev.preventDefault(); setRoot(null); };
     if ($('#covClose')) $('#covClose').onclick = () => { st.cov = false; render(); };
     $('#zIn').onclick = () => zoomStep(1); $('#zOut').onclick = () => zoomStep(-1); $('#zFit').onclick = (ev) => (ev.shiftKey ? zoomTo(1) : fitWidth());
@@ -418,7 +419,7 @@
   document.addEventListener('click', hideMenu);
   document.addEventListener('scroll', hideMenu, true);
   document.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Escape') { hideMenu(); if (st.cov) { st.cov = false; render(); } }
+    if (ev.key === 'Escape') { hideMenu(); if (st.cov) { st.cov = false; render(); } else if (st.selected) { st.selected = null; render(); } }
     if (!ev.ctrlKey && !ev.metaKey && !ev.altKey && !ev.target.closest('input,select,textarea')) { if (ev.key === '+' || ev.key === '=') zoomStep(1); else if (ev.key === '-') zoomStep(-1); else if (ev.key === '0') zoomTo(1); }
     if (ev.target.closest && ev.target.closest('select,input')) return;
     if (ev.key === 'j') return focusDeviation(st.dev + 1);
