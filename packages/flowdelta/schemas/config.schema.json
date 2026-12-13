@@ -214,6 +214,14 @@
           }
         }
       }
+    },
+    "layout": {
+      "enum": [
+        "by-feature",
+        "flat"
+      ],
+      "default": "by-feature",
+      "description": "How the tool arranges the maps folder. by-feature: each map sits in a folder named after its feature, its page beside it; `sync` moves a map that is elsewhere and `check` reports it. flat: no folders."
     }
   }
 }

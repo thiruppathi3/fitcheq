@@ -1,6 +1,7 @@
 // Keeps committed flow maps in step with the code: find them, check them, and re-render their pages.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { listFlowFiles } from './files.mjs';
+import { misplaced, organizeMaps } from './layout.mjs';
 import { join } from 'node:path';
 import { hashLines } from './hash.mjs';
 import { renderHtml } from './render.mjs';
@@ -79,12 +80,17 @@ export function checkMaps(dir, root, config = null) {
     results.push({ file, page, stale, pageStatus });
   }
   const overview = overviewStatus(dir, root, config);
-  return { files, results, overview, ok: results.every((r) => !r.stale.length && r.pageStatus === 'ok') && (!overview || overview.status === 'ok') };
+  const wrongPlace = config ? misplaced(dir, config) : [];
+  return { files, results, overview, misplaced: wrongPlace, ok: results.every((r) => !r.stale.length && r.pageStatus === 'ok') && (!overview || overview.status === 'ok') && !wrongPlace.length };
 }
 
 // Re-render the pages. With acceptHashes, also record the current hash of every stale node (the person or agent has confirmed the map still describes the code).
 export function syncMaps(dir, root, { acceptHashes = false, config = null } = {}) {
   const changed = [];
+  // put each map in the folder its feature calls for before anything else, so pages are written in the right place
+  const placed = config ? organizeMaps(dir, config) : { moved: [], conflicts: [] };
+  changed.moved = placed.moved; changed.conflicts = placed.conflicts;
+  for (const { to } of placed.moved) changed.push(to);
   for (const file of findFlowFiles(dir)) {
     const doc = JSON.parse(readFileSync(file, 'utf8'));
     if (acceptHashes) {

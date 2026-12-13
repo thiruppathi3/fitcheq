@@ -27,5 +27,5 @@ Two kinds of map live there. Check which one is stale by looking at `generator.n
 ## Rules
 - Do not edit the `.map.html` file or the `hash` values by hand.
 - Do not delete a stale step to make the check pass; map what the code now does.
-- New flow: add `docs/flowdelta/<area>/<name>.flow.json` (the area folders are `sign-in-account`, `people`, `fees`, `plans`, `gym`, `platform`; its page is written beside it) (validate with `node packages/flowdelta/scripts/validate.mjs flow <file>`), then sync.
+- New flow: add `<name>.flow.json` anywhere under `docs/flowdelta/` (`sync` moves it into its feature's folder and writes its page beside it) (validate with `node packages/flowdelta/scripts/validate.mjs flow <file>`), then sync.
 - Per-PR diff pages (`render.mjs --base --head`) go to the git-ignored `.flowdelta/` folder; they are not committed.

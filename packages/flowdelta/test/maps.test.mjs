@@ -79,7 +79,7 @@ test('an empty folder has nothing to check and passes', () => {
 });
 
 // ---- the whole-application page ----
-const withOverview = (p) => ({ overviewPage: 'app-flow.html', actors: ['User'], features: ['X'], _p: p });
+const withOverview = (p) => ({ layout: 'flat', overviewPage: 'app-flow.html', actors: ['User'], features: ['X'], _p: p });
 const secondMap = (p, id = 'g') => {
   const doc = JSON.parse(readFileSync(p.flowFile, 'utf8')); doc.flows[0].id = id; doc.flows[0].label = 'G'; doc.flows[0].feature = 'Y';
   writeFileSync(join(p.dir, id + '.flow.json'), JSON.stringify(doc, null, 2) + '\n');

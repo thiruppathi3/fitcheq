@@ -11,4 +11,7 @@ const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] :
 const root = opt('--root', '.'), configFile = opt('--config', join(root, 'flowdelta.config.json'));
 const config = existsSync(configFile) ? JSON.parse(readFileSync(configFile, 'utf8')) : null;
 const changed = syncMaps(opt('--dir', 'docs/flowdelta'), root, { acceptHashes: args.includes('--accept-hashes'), config });
+for (const m of changed.moved) console.log(`moved   ${m.from} -> ${m.to}`);
+for (const c of changed.conflicts) console.error(`cannot move ${c.from}: ${c.to} already exists`);
 console.log(changed.length ? 'updated:\n  ' + changed.join('\n  ') : 'flowdelta: nothing to update');
+if (changed.conflicts.length) process.exit(1);
