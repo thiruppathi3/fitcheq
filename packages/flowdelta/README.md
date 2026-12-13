@@ -94,7 +94,7 @@ The module must not know which project hosts it. `scripts/check-portable.mjs --r
 MIT, see [LICENSE](LICENSE).
 
 ## The whole-application page
-Set `overviewPage` in the config (for example `"app-flow.html"`, a path from the repo root) and `sync` also writes one page that holds **every committed flow**, grouped as application > actor > feature > flow > steps. It opens with the actors and features open and each flow closed; click a flow to open all its steps, and follow a "goes to flow" step to the flow it leads to (the side panel has the link). `check` fails when that page is missing or out of date, like the per-map pages. Flow ids must be unique across all the maps in the folder (a second file reusing an id is reported).
+Set `overviewPage` in the config (for example `"docs/flowdelta/flowdelta-app-flow.html"`, a path from the repo root) and `sync` also writes one page that holds **every committed flow**, grouped as application > actor > feature > flow > steps. It opens with the actors and features open and each flow closed; click a flow to open all its steps, and follow a "goes to flow" step to the flow it leads to (the side panel has the link). `check` fails when that page is missing or out of date, like the per-map pages. Flow ids must be unique across all the maps in the folder (a second file reusing an id is reported).
 
 ```
 node scripts/sync.mjs --root . --config flowdelta.config.json    # writes the maps' pages and the overview page

@@ -18,7 +18,7 @@
   },
   "adapter": "typescript",
   "outDir": "docs/flowdelta",
-  "overviewPage": "app-flow.html",
+  "overviewPage": "docs/flowdelta/flowdelta-app-flow.html",
   "scratchDir": ".flowdelta",
   "actors": [
     "Owner",
