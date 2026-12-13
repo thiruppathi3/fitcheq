@@ -14,6 +14,10 @@ Status: **pre-release (Phase 1 of the plan)**. Only the contracts exist so far: 
                                  └──diff(base,head)──▶ diff.json ──render──▶ before/after view
 ```
 
+## The paradigm
+
+How to split code into steps, name them and tag them: [docs/PARADIGM.md](docs/PARADIGM.md).
+
 ## The contracts (v1)
 | File | Schema | Meaning |
 | --- | --- | --- |
