@@ -32,6 +32,7 @@ export function consistency(wa: WorkoutRow[], logs: MealLogRow[], days = 14): Co
 
 export interface PaidState { cls: 'ok' | 'wa' | 'no'; label: string; days: number | null }
 
+/** @step Work out paid, due soon or overdue  @layer business   Not paid · overdue by N days · due in N days (7 or fewer) · paid till a date. */
 export function paidState(m: { paid_until?: string | null }): PaidState {
   if (!m.paid_until) return { cls: 'no', label: 'Not paid', days: null };
   const d = Math.round((parse(m.paid_until).getTime() - today().getTime()) / 864e5);

@@ -38,33 +38,33 @@
           {
             "id": "fees/openPaySheet",
             "kind": "step",
-            "symbol": "PaySheet",
+            "symbol": "suggestPayment",
             "label": "Open the form, filled from the member’s fee plan",
-            "layer": "ui",
+            "layer": "business",
             "testReach": true,
             "description": "Amount from the member’s fee, or the plan; “covers until” is one plan length after today, or after the current paid-until date if it is still in the future; method starts as UPI",
             "source": {
-              "file": "native/src/sheets/PaySheet.tsx",
-              "line": 18,
-              "endLine": 25
+              "file": "native/src/lib/payment.ts",
+              "line": 14,
+              "endLine": 20
             },
-            "hash": "d84c9821e64aae4e",
+            "hash": "51d8394d59e1bfe0",
             "children": [
               {
                 "id": "fees/checkPaymentForm",
                 "kind": "step",
-                "symbol": "save (form checks)",
+                "symbol": "checkPaymentForm",
                 "label": "Check the amount and the dates",
-                "layer": "client",
+                "layer": "business",
                 "edgeLabel": "tap “Save payment”",
                 "testReach": true,
                 "description": "An amount of at least 1 in whole rupees, and both dates picked",
                 "source": {
-                  "file": "native/src/sheets/PaySheet.tsx",
-                  "line": 28,
-                  "endLine": 30
+                  "file": "native/src/lib/payment.ts",
+                  "line": 26,
+                  "endLine": 31
                 },
-                "hash": "02d9ce24791c75da",
+                "hash": "563290e04ca6cfcb",
                 "children": [
                   {
                     "id": "fees/showPaymentProblem",
@@ -77,10 +77,10 @@
                     "description": "A message on screen; nothing is saved",
                     "source": {
                       "file": "native/src/sheets/PaySheet.tsx",
-                      "line": 28,
-                      "endLine": 30
+                      "line": 27,
+                      "endLine": 28
                     },
-                    "hash": "02d9ce24791c75da",
+                    "hash": "40b1f13002fa82dc",
                     "children": []
                   },
                   {
@@ -94,8 +94,8 @@
                     "description": "Inserts the payment with the gym, the member, who recorded it, the amount in paise, both dates, method and note",
                     "source": {
                       "file": "native/src/data/memberDetail.ts",
-                      "line": 25,
-                      "endLine": 27
+                      "line": 26,
+                      "endLine": 28
                     },
                     "hash": "6216c8a399e6e0e9",
                     "children": [
@@ -109,8 +109,8 @@
                         "description": "See the next flow for what the database checks and does",
                         "source": {
                           "file": "native/src/data/memberDetail.ts",
-                          "line": 26,
-                          "endLine": 26
+                          "line": 27,
+                          "endLine": 27
                         },
                         "hash": "5db287ce1e1690da",
                         "children": [
@@ -125,8 +125,8 @@
                             "description": "The form stays open so the owner can try again",
                             "source": {
                               "file": "native/src/sheets/PaySheet.tsx",
-                              "line": 32,
-                              "endLine": 32
+                              "line": 30,
+                              "endLine": 30
                             },
                             "hash": "92527328348633be",
                             "children": []
@@ -141,8 +141,8 @@
                             "testReach": true,
                             "source": {
                               "file": "native/src/sheets/PaySheet.tsx",
-                              "line": 32,
-                              "endLine": 32
+                              "line": 30,
+                              "endLine": 30
                             },
                             "hash": "92527328348633be",
                             "children": [
@@ -171,8 +171,8 @@
                                     "description": "Not paid · overdue by N days · due in N days (7 or fewer) · paid till a date",
                                     "source": {
                                       "file": "native/src/lib/consistency.ts",
-                                      "line": 35,
-                                      "endLine": 41
+                                      "line": 36,
+                                      "endLine": 42
                                     },
                                     "hash": "a5bcc51cd76c0d43",
                                     "children": [

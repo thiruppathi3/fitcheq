@@ -105,8 +105,8 @@
                         "description": "Calls the owner-only admin function through adminCall",
                         "source": {
                           "file": "native/src/data/memberDetail.ts",
-                          "line": 44,
-                          "endLine": 47
+                          "line": 45,
+                          "endLine": 48
                         },
                         "hash": "59f8ffce81f3c933",
                         "children": [

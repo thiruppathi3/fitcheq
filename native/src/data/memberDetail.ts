@@ -22,6 +22,7 @@ export async function logWeight(gymId: string, memberId: string, by: string, on:
   await q(getClient().from('fq_weight_logs').upsert({ gym_id: gymId, member_id: memberId, on_date: on, weight, recorded_by: by }, { onConflict: 'member_id,on_date' }));
 }
 export interface PaymentInput { amount: number; on: string; until: string; method: string; note: string }
+/** @step Save the payment  @layer api   Inserts the payment with the gym, the member, who recorded it, the amount in paise, both dates, method and note. */
 export async function recordPayment(gymId: string, memberId: string, by: string, p: PaymentInput) {
   await q(getClient().from('fq_payments').insert({ gym_id: gymId, member_id: memberId, amount_paise: Math.round(p.amount * 100), paid_on: p.on, period_until: p.until, method: p.method, note: p.note || null, recorded_by: by }));
 }
