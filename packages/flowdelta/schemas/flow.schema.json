@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://flowdelta.dev/schemas/flow.v1.json",
+  "title": "flowdelta flow.json (v1)",
+  "description": "Language-neutral description of an application's flows. Every extractor adapter emits this; the differ and renderer read it.",
+  "type": "object",
+  "required": ["schemaVersion", "flows"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "generator": {
+      "type": "object",
+      "required": ["name", "version"],
+      "additionalProperties": false,
+      "properties": { "name": { "type": "string" }, "version": { "type": "string" } }
+    },
+    "project": { "type": "string", "description": "Display name of the application (root of the mind map)." },
+    "flows": { "type": "array", "items": { "$ref": "#/$defs/flow" } }
+  },
+  "$defs": {
+    "source": {
+      "type": "object",
+      "required": ["file", "line"],
+      "additionalProperties": false,
+      "properties": {
+        "file": { "type": "string", "description": "Repo-relative path, forward slashes." },
+        "line": { "type": "integer", "minimum": 1 },
+        "endLine": { "type": "integer", "minimum": 1, "description": "Last line of the code this node stands for. Lets the viewer show a code snippet; the snippet itself is never stored in flow.json." }
+      }
+    },
+    "flow": {
+      "type": "object",
+      "required": ["id", "label", "feature", "actor", "trigger", "root"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "description": "Stable unique id, e.g. the qualified name of the entry function." },
+        "label": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "feature": { "type": "string", "minLength": 1 },
+        "actor": { "type": "string", "minLength": 1 },
+        "trigger": {
+          "type": "object",
+          "required": ["type", "text"],
+          "additionalProperties": false,
+          "properties": {
+            "type": { "type": "string", "minLength": 1, "description": "Allowed values come from the project config (tap, route, action, ...)." },
+            "text": { "type": "string" }
+          }
+        },
+        "touches": { "type": "array", "items": { "type": "string" }, "uniqueItems": true, "description": "Data entities the flow reads or changes." },
+        "root": { "$ref": "#/$defs/node" }
+      }
+    },
+    "node": {
+      "type": "object",
+      "required": ["id", "kind", "label", "source", "hash", "children"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "description": "Qualified name, unique within the flow." },
+        "kind": { "enum": ["entry", "step", "branch", "outcome", "portal"] },
+        "label": { "type": "string", "minLength": 1, "description": "Human title of what this step does." },
+        "symbol": { "type": "string", "description": "The method, function or handler name as written in the code. The map shows this on the node; the label and description explain it in the details pane." },
+        "description": { "type": "string" },
+        "layer": { "type": "string", "description": "Allowed values come from the project config." },
+        "outcome": { "enum": ["ok", "error"], "description": "Only for kind=outcome." },
+        "edgeLabel": { "type": "string", "description": "Text on the curve from the parent, e.g. 'missing' or 'ok'." },
+        "linksTo": { "type": "string", "description": "Flow id this portal jumps to. Only for kind=portal." },
+        "source": { "$ref": "#/$defs/source" },
+        "hash": { "type": "string", "pattern": "^[a-f0-9]{8,64}$", "description": "v1 rule: sha256 of the node's source lines (source.line to source.endLine, or the one line) with all whitespace removed, first 16 hex characters. `check` recomputes it to find maps that no longer match the code." },
+        "testReach": { "type": ["boolean", "null"], "description": "true if some test reaches this step, false if none, null if unknown." },
+        "children": { "type": "array", "items": { "$ref": "#/$defs/node" }, "description": "Ordered: call order, left to right in the map." }
+      },
+      "allOf": [
+        { "if": { "properties": { "kind": { "const": "portal" } }, "required": ["kind"] }, "then": { "required": ["linksTo"], "properties": { "linksTo": true } } },
+        { "if": { "properties": { "kind": { "const": "outcome" } }, "required": ["kind"] }, "then": { "required": ["outcome"], "properties": { "outcome": true } } }
+      ]
+    }
+  }
+}

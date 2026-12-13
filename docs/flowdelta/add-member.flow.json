@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "generator": {
+    "name": "flowdelta-typescript",
+    "version": "0.0.0"
+  },
+  "project": "Fitcheq",
+  "flows": [
+    {
+      "id": "people/MemberSheet",
+      "label": "Add member",
+      "feature": "People",
+      "actor": "Owner",
+      "trigger": {
+        "type": "tap",
+        "text": "Create login"
+      },
+      "root": {
+        "source": {
+          "file": "native/src/sheets/MemberSheet.tsx",
+          "line": 49,
+          "endLine": 108
+        },
+        "hash": "9244d33f2c6feef8",
+        "testReach": true,
+        "children": [
+          {
+            "source": {
+              "file": "native/src/sheets/MemberSheet.tsx",
+              "line": 28,
+              "endLine": 35
+            },
+            "hash": "169949b9d50f7b6c",
+            "testReach": true,
+            "children": [],
+            "id": "checkMemberForm",
+            "symbol": "checkMemberForm",
+            "layer": "client",
+            "kind": "step",
+            "label": "Check the member form on the device"
+          },
+          {
+            "source": {
+              "file": "native/src/sheets/MemberSheet.tsx",
+              "line": 64,
+              "endLine": 64
+            },
+            "hash": "5b184dd3fa1cfbd1",
+            "testReach": true,
+            "children": [],
+            "id": "MemberSheet/exit-1",
+            "kind": "outcome",
+            "label": "Show what is wrong",
+            "outcome": "error",
+            "edgeLabel": "something is wrong"
+          },
+          {
+            "source": {
+              "file": "native/src/sheets/MemberSheet.tsx",
+              "line": 38,
+              "endLine": 43
+            },
+            "hash": "cc4b66c8704d0c5b",
+            "testReach": true,
+            "children": [],
+            "id": "buildMemberDetails",
+            "symbol": "buildMemberDetails",
+            "layer": "business",
+            "kind": "step",
+            "label": "Gather the member's details"
+          },
+          {
+            "source": {
+              "file": "native/src/data/memberDetail.ts",
+              "line": 46,
+              "endLine": 49
+            },
+            "hash": "f2e3bcb8fc765fc6",
+            "testReach": true,
+            "children": [
+              {
+                "source": {
+                  "file": "native/src/data/memberDetail.ts",
+                  "line": 47,
+                  "endLine": 47
+                },
+                "hash": "112fd786b1a92749",
+                "testReach": true,
+                "children": [],
+                "id": "createMember/link-create-a-login-server",
+                "kind": "portal",
+                "label": "Continue: Create a login (server)",
+                "linksTo": "people/createLoginOnServer"
+              }
+            ],
+            "id": "createMember",
+            "symbol": "createMember",
+            "layer": "api",
+            "kind": "step",
+            "label": "Create the login for the new member"
+          },
+          {
+            "source": {
+              "file": "native/src/sheets/MemberSheet.tsx",
+              "line": 75,
+              "endLine": 75
+            },
+            "hash": "e03a39ecab21c1c0",
+            "testReach": true,
+            "children": [],
+            "id": "MemberSheet/exit-2",
+            "kind": "outcome",
+            "label": "Show the login to give the member",
+            "outcome": "ok",
+            "edgeLabel": "created"
+          },
+          {
+            "source": {
+              "file": "native/src/sheets/MemberSheet.tsx",
+              "line": 77,
+              "endLine": 77
+            },
+            "hash": "019d1ac816563399",
+            "testReach": true,
+            "children": [],
+            "id": "MemberSheet/exit-3",
+            "kind": "outcome",
+            "label": "New member's page opens",
+            "outcome": "ok"
+          },
+          {
+            "source": {
+              "file": "native/src/sheets/MemberSheet.tsx",
+              "line": 79,
+              "endLine": 79
+            },
+            "hash": "7975a3493b6123be",
+            "testReach": true,
+            "children": [],
+            "id": "MemberSheet/exit-4",
+            "kind": "outcome",
+            "label": "Show the error message",
+            "outcome": "error",
+            "edgeLabel": "refused or failed"
+          }
+        ],
+        "id": "MemberSheet",
+        "symbol": "MemberSheet",
+        "description": "The form for a member's login. This is the Add member flow; the same sheet also edits a member.",
+        "kind": "entry",
+        "label": "Tap “Create login”"
+      },
+      "description": "The form for a member's login. This is the Add member flow; the same sheet also edits a member.",
+      "touches": [
+        "Member",
+        "FeePlan",
+        "Trainer",
+        "Weight"
+      ]
+    }
+  ]
+}

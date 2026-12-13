@@ -1,0 +1,121 @@
+# flowdelta
+
+Turn tagged code into a click-to-expand **flow mind map**, and show every pull request as a **before / after mind-map diff** that points at the exact step where the flow deviates.
+
+Status: **pre-release (Phase 1 of the plan)**. Only the contracts exist so far: three JSON schemas, a validator and a portability check. The extractor, differ and renderer come in later phases. See the plan in the host repository's `docs/dev-paradigm-plan.md`.
+
+## The idea in one minute
+- Code is written as small **steps** (one business capability each). A **flow** is the steps that follow one **entry-point event** (a tap, a route, an action) to an **outcome**. A **feature** is a collection of flows. Flows are grouped by **actor**.
+- Entry points and key steps are tagged in ordinary doc comments (`@flow`, `@step`, ...), so the tags work in any language.
+- An **extractor adapter** reads the tags and emits `flow.json`. A **differ** compares two `flow.json` files and emits `diff.json`. A **renderer** draws both as a horizontal, curved mind map.
+
+```
+ source ──extract──▶ flow.json ──┬──render──▶ flow-map.html
+                                 └──diff(base,head)──▶ diff.json ──render──▶ before/after view
+```
+
+## The paradigm
+
+How to split code into steps, name them and tag them: [docs/PARADIGM.md](docs/PARADIGM.md).
+
+## Extract a map from tagged code
+
+```
+node scripts/extract.mjs --config flowdelta.config.json --root . --out .flowdelta/extracted.flow.json --page .flowdelta/extracted.map.html [--strict]
+```
+
+Reads the `@flow` / `@step` tags (see the paradigm guide) with the TypeScript adapter, prints problems (flows missing a trigger, names outside the config, steps no flow reaches, flows with no outcome), and writes a valid `flow.json`. Exit 1 on errors, or on any warning with `--strict`. Set `tsconfig` in the config so path aliases resolve.
+
+## Commit an extracted map
+
+```
+node scripts/extract.mjs ... --coverage .flowdelta/coverage/coverage-final.json --write-map docs/flowdelta/sign-in.flow.json --only sign-in-account/LoginScreen
+```
+
+Writes the flows whose id starts with `--only` into one map file (it will not overwrite a hand-written map without `--force`), then `sync` renders its page. `check` re-extracts and reports **drift** if a committed extracted map no longer matches the code (a tag edited, a step added or removed), which line hashes alone cannot see. Test reach and the generator version are ignored by that comparison. To fix drift, run the same `--write-map` command again.
+
+## Test reach
+
+Add `--coverage <coverage-final.json>` to `extract.mjs` or `diff.mjs` (an Istanbul report from running the tests on the same code: jest, vitest, nyc and c8 all write one). Each node then gets `testReach`: `true` if a test ran at least one statement in its lines, `false` if it has statements and none ran, `null` if the report does not mention the file or the lines hold no statement. An exit is judged on its own line, so an untested error branch shows up even when its flow is tested. It means the code ran, not that a test would fail if it broke. A report describes one checkout, so with `diff.mjs --head <ref>` it is ignored and the flags stay unknown.
+
+## Review a change as a before/after diff
+
+```
+node scripts/diff.mjs --base main [--head <ref>] --config flowdelta.config.json --root . [--out-dir .flowdelta/diff] [--fail-on-change]
+```
+
+Extracts the flows at the base ref (unpacked with `git archive` into a temporary folder; your working tree is not touched) and at the head (the working tree, or `--head <ref>`), compares them, and writes `diff.html` (before on top, after below, the changed area shaded, a bar to step through each deviation), plus `diff.json` for agents and the two `flow.json` files. It prints the deviations and exits 0, so it is informational; `--fail-on-change` makes any change exit 1. A base ref with no tags yet shows every flow as added.
+
+## The contracts (v1)
+| File | Schema | Meaning |
+| --- | --- | --- |
+| `flow.json` | [`schemas/flow.schema.json`](schemas/flow.schema.json) | Flows, each a tree of nodes (`entry`, `step`, `branch`, `outcome`, `portal`) with source location, body hash and test reach. Emitted by every adapter |
+| `diff.json` | [`schemas/diff.schema.json`](schemas/diff.schema.json) | Per flow, the ordered list of deviations (`added`, `removed`, `changed`, `moved`) with the path from the flow root, before/after snapshots and test reach. Read by the renderer and by AI reviewers |
+| `flowdelta.config.json` | [`schemas/config.schema.json`](schemas/config.schema.json) | Project settings: source globs, actors, layers, entities, features, lint limits. **All project-specific names live here, never in the tool** |
+
+The schemas are closed (`additionalProperties: false`) and versioned (`schemaVersion: 1`). A change that breaks them means a new major schema version.
+
+## Set up (the first step)
+```bash
+node scripts/setup.mjs --root <project>            # fix what is missing
+node scripts/setup.mjs --root <project> --check    # change nothing; exit 1 if anything is missing
+```
+It makes sure three things are in place in the project:
+1. **The git pre-commit hook**, which runs the map check before every commit (`.githooks/pre-commit`, with `core.hooksPath` pointing at it). It is a setting of each clone, so everyone who clones the project runs setup once.
+2. **The agent guard**, a Claude Code hook in `.claude/settings.json` (`scripts/guard-commit.mjs`) that refuses `git commit --no-verify`, `-n`, and changes to `core.hooksPath` when an agent tries them. It does not affect a person's own terminal. It is a guard rail against shortcuts, not a security boundary.
+3. **The skills**, copied to where agents read them.
+
+The skills run `setup --check` before they start. The two that write (author and sync) stop until it passes, and the review skill, which is read-only, reports it as a finding. CI is the real backstop: it runs the same map check for commits that skipped the hook.
+
+## Lint
+ESLint rules for tagged code: size ceilings on `@step` functions and vague names on `@step` and `@flow` functions. They read the limits from the `lint` section of the config and report warnings. See [Lint in the guide](docs/PARADIGM.md#lint).
+
+## Try it
+```bash
+cd packages/flowdelta
+npm ci
+npm test                                                    # schemas, validator and portability check
+node scripts/validate.mjs flow fixtures/flow.sample.json    # validate any file
+node scripts/validate.mjs diff fixtures/diff.sample.json
+node scripts/validate.mjs config fixtures/config.sample.json
+```
+
+## Staying portable
+The module must not know which project hosts it. `scripts/check-portable.mjs --root <dir> --terms a,b` fails if any file under `<dir>` contains one of the given terms. The host project passes its own names (see the host's root `package.json`); the module holds none. Tests use only the generic fixtures in `fixtures/`.
+
+## Integration steps (target, once the CLI exists)
+1. `npm i -D flowdelta`, then run **setup** (above): the commit hook, the agent guard and the skills. This comes first.
+2. Fill in `flowdelta.config.json` (sources, actors, layers, entities).
+3. Tag entry points (`@flow`, `@feature`, `@actor`, `@trigger`) and key steps (`@step`).
+4. `npx flowdelta lint` and `npx flowdelta render`.
+5. Add the GitHub Action so each PR gets the before/after diff.
+
+## Licence
+MIT, see [LICENSE](LICENSE).
+
+## Maps are committed, and checked
+Flow maps are **kept in the repository on purpose** (`outDir` in the config, default `docs/flowdelta/`), so nobody has to rebuild them:
+
+| File | What it is |
+| --- | --- |
+| `<name>.flow.json` | The map. Each node has the code's own name (`symbol`), a human `label` and `description`, `source` (file, line, endLine), a hash of those lines and test reach |
+| `<name>.map.html` | Its page: self-contained, click to open next steps, details pane with description and code snippet. Generated; never edited by hand |
+
+Two things are **not** committed: code snippets inside `flow.json` (they are read from the code when the page is rendered) and per-PR diff pages (`scratchDir`, default `.flowdelta/`, git-ignored).
+
+**Staying fresh.** `check` recomputes each node's hash from the current code and re-renders each page in memory:
+```bash
+node scripts/check.mjs --dir docs/flowdelta --root .     # exit 1 and a list of stale steps if the map fell behind
+node scripts/sync.mjs  --dir docs/flowdelta --root .     # re-render the pages
+node scripts/sync.mjs  --dir docs/flowdelta --root . --accept-hashes   # after confirming the map still describes the changed code
+```
+Three layers keep it honest: a **git pre-commit hook** (`.githooks/pre-commit`, enabled per clone), the same check in **CI**, and an **agent skill** (`flowdelta-sync`) that tells an agent how to review a stale step and update the map. Optionally add a Claude Code hook that runs the check before any `git commit`:
+```json
+{ "hooks": { "PreToolUse": [ { "matcher": "Bash", "hooks": [ { "type": "command", "command": "case \"$CLAUDE_TOOL_INPUT\" in *'git commit'*) npm run --silent flowdelta:check ;; esac" } ] } ] } }
+```
+Limits: with hand-mapped flows, `check` can only see that code behind a *mapped* step changed. It cannot see brand-new code that belongs in a flow; the extractor (Phase 4) closes that gap.
+
+Per-PR diff pages:
+```bash
+node scripts/render.mjs --base docs/flowdelta/x.flow.json --head <head.flow.json> --root . --git-base main -o .flowdelta/diff.html
+```

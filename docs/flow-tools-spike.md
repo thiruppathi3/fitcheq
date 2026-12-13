@@ -1,6 +1,6 @@
 # Phase 0b: tool spike (graph-diff and cograph)
 
-Date: 2026-12-13. Part of [dev-paradigm-plan.md](dev-paradigm-plan.md). Question: can an existing tool give us the step-level flow map and the before/after deviation diff, or do we build `flowmap`?
+Date: 2026-12-13. Part of [dev-paradigm-plan.md](dev-paradigm-plan.md). Question: can an existing tool give us the step-level flow map and the before/after deviation diff, or do we build `flowdelta`?
 
 **Answer: build our own thin tool. Borrow four ideas from graph-diff (section 4).**
 
@@ -47,7 +47,7 @@ Where it falls short of our requirements (verified):
 6. **Parser choice**: graph-diff uses tree-sitter (many languages). We stay with `ts-morph` for v1 (exact TypeScript types, JSDoc tags), and keep tree-sitter as a candidate for later language adapters.
 
 ## 5. Decision for the plan
-- **Build `flowmap`** as planned. Neither tool offers step-level tagging, the actor/feature/flow hierarchy, the curved mind map, or the before/after deviation view, and those are the point of the project.
+- **Build `flowdelta`** as planned. Neither tool offers step-level tagging, the actor/feature/flow hierarchy, the curved mind map, or the before/after deviation view, and those are the point of the project.
 - **No hard dependency** on either tool. graph-diff could optionally run in CI beside ours as a raw call-graph view, but I recommend not adding it now (it publishes code to Pages by default and would duplicate our PR comment).
 - Update the plan: add "test reach per step" to the diff view and to `diff.json`; default publishing to artifact; Phase 1 can start.
 

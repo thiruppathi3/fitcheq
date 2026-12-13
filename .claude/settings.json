@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/packages/flowmap/scripts/guard-commit.mjs\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/packages/flowdelta/scripts/guard-commit.mjs\"",
             "statusMessage": "Checking the command does not skip the pre-commit check"
           }
         ]

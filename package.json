@@ -5,7 +5,7 @@
   "scripts": {
     "test:db": "node supabase/tests/db.test.mjs",
     "seed": "node scripts/seed-trial.mjs",
-    "test": "npm run test:db && npm run test:function && npm run test:contract && npm run test:onboard && npm run test:flowmap",
+    "test": "npm run test:db && npm run test:function && npm run test:contract && npm run test:onboard && npm run test:flowdelta",
     "test:function": "node --test supabase/tests/admin-function.test.mjs",
     "test:contract": "node --test supabase/tests/contract.test.mjs",
     "test:onboard": "node --test tests/onboard.test.mjs",
@@ -13,15 +13,15 @@
     "onboard:check": "node scripts/onboard-staging-check.mjs",
     "contract:update": "node supabase/contract/update.mjs",
     "contract:check": "node supabase/contract/check.mjs",
-    "test:flowmap": "npm --prefix packages/flowmap ci --no-audit --no-fund && npm --prefix packages/flowmap test && node packages/flowmap/scripts/check-portable.mjs --root packages/flowmap --terms fitcheq,supabase,inraa,plotskart,prozone && node packages/flowmap/scripts/validate.mjs config flowmap.config.json && npm run flowmap:check && npm run flowmap:skills -- --check",
-    "flowmap:check": "node packages/flowmap/scripts/check.mjs --dir docs/flowmap --root .",
-    "flowmap:sync": "node packages/flowmap/scripts/sync.mjs --dir docs/flowmap --root .",
-    "flowmap:setup": "node packages/flowmap/scripts/setup.mjs --root .",
-    "flowmap:hooks": "npm run --silent flowmap:setup",
-    "flowmap:extract": "node packages/flowmap/scripts/extract.mjs --config flowmap.config.json --root .",
-    "flowmap:diff": "node packages/flowmap/scripts/diff.mjs --config flowmap.config.json --root .",
-    "flowmap:skills": "node packages/flowmap/scripts/install-skills.mjs --to .claude/skills",
-    "flowmap:coverage": "npm --prefix native test -- --silent --coverage --coverageReporters=json --coverageDirectory=../.flowmap/coverage --collectCoverageFrom='src/**/*.{ts,tsx}' --collectCoverageFrom='!src/**/*.test.*'"
+    "test:flowdelta": "npm --prefix packages/flowdelta ci --no-audit --no-fund && npm --prefix packages/flowdelta test && node packages/flowdelta/scripts/check-portable.mjs --root packages/flowdelta --terms fitcheq,supabase,inraa,plotskart,prozone && node packages/flowdelta/scripts/validate.mjs config flowdelta.config.json && npm run flowdelta:check && npm run flowdelta:skills -- --check",
+    "flowdelta:check": "node packages/flowdelta/scripts/check.mjs --dir docs/flowdelta --root .",
+    "flowdelta:sync": "node packages/flowdelta/scripts/sync.mjs --dir docs/flowdelta --root .",
+    "flowdelta:setup": "node packages/flowdelta/scripts/setup.mjs --root .",
+    "flowdelta:hooks": "npm run --silent flowdelta:setup",
+    "flowdelta:extract": "node packages/flowdelta/scripts/extract.mjs --config flowdelta.config.json --root .",
+    "flowdelta:diff": "node packages/flowdelta/scripts/diff.mjs --config flowdelta.config.json --root .",
+    "flowdelta:skills": "node packages/flowdelta/scripts/install-skills.mjs --to .claude/skills",
+    "flowdelta:coverage": "npm --prefix native test -- --silent --coverage --coverageReporters=json --coverageDirectory=../.flowdelta/coverage --collectCoverageFrom='src/**/*.{ts,tsx}' --collectCoverageFrom='!src/**/*.test.*'"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.11",

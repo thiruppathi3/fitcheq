@@ -1,0 +1,77 @@
+{
+  "$schema": "./packages/flowdelta/schemas/config.schema.json",
+  "schemaVersion": 1,
+  "project": "Fitcheq",
+  "baseBranch": "main",
+  "sources": {
+    "include": [
+      "native/src/**/*.ts",
+      "native/src/**/*.tsx",
+      "supabase/functions/**/*.ts",
+      "scripts/**/*.mjs"
+    ],
+    "exclude": [
+      "**/*.test.ts",
+      "**/*.test.tsx",
+      "**/node_modules/**"
+    ]
+  },
+  "adapter": "typescript",
+  "outDir": "docs/flowdelta",
+  "scratchDir": ".flowdelta",
+  "actors": [
+    "Owner",
+    "Trainer",
+    "Member",
+    "Operator",
+    "System"
+  ],
+  "layers": [
+    "ui",
+    "client",
+    "auth",
+    "business",
+    "api",
+    "db"
+  ],
+  "entities": [
+    "Gym",
+    "Member",
+    "Trainer",
+    "FeePlan",
+    "Payment",
+    "Workout",
+    "Meal",
+    "Weight",
+    "Event",
+    "Notice",
+    "Template"
+  ],
+  "features": [
+    "Sign in & account",
+    "People",
+    "Fees & payments",
+    "Workouts & diet plans",
+    "Daily follow-up",
+    "Attendance & re-engagement",
+    "Performance & overview",
+    "Gym setup",
+    "Events & messages",
+    "Platform operations"
+  ],
+  "lint": {
+    "severity": "warn",
+    "maxFunctionLines": 30,
+    "maxParams": 4,
+    "maxDepth": 3,
+    "maxStepsPerOrchestrator": 8,
+    "bannedNames": [
+      "^handle[A-Z]?",
+      "^process[A-Z]?",
+      "^doStuff",
+      "^tmp$",
+      "^data$"
+    ]
+  },
+  "tsconfig": "native/tsconfig.json"
+}

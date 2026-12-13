@@ -8,13 +8,13 @@ Status: v5, decisions agreed. Phase 0b (tool spike) done. Next step: Phase 1 (mo
 | 1 | Top of the map | **Actor-first** (lens A). Layer = node colour (lens D). Entity = filter (lens E). Feature and entry-point lenses come free from tags |
 | 2 | Feature list (section 4.5) | Accepted as the **first cut**. We refine it per feature as each is migrated |
 | 3 | Pilot flows | **Sign in** and **Record payment** |
-| 4 | Spike first? | **Done** (see [flow-tools-spike.md](flow-tools-spike.md)). Result: **build `flowmap`**; borrow test reach per step, sticky PR comment, artifact-by-default publishing, next/previous-change keys |
+| 4 | Spike first? | **Done** (see [flow-tools-spike.md](flow-tools-spike.md)). Result: **build `flowdelta`**; borrow test reach per step, sticky PR comment, artifact-by-default publishing, next/previous-change keys |
 | 5 | Lint strictness | **Warnings** first, in the flow folder only. Promote to errors after the pilot validation (Phase 8) |
-| 6 | Packaging | **`packages/flowmap/` inside this repo** for the pilot. Extract to its own repo in Phase 9 |
-| 7 | Name and licence | Working name **`flowmap`**, **MIT** licence. Check npm/GitHub name clashes before Phase 9; rename then if needed |
+| 6 | Packaging | **`packages/flowdelta/` inside this repo** for the pilot. Extract to its own repo in Phase 9 |
+| 7 | Name and licence | Working name **`flowdelta`**, **MIT** licence. Check npm/GitHub name clashes before Phase 9; rename then if needed |
 | 8 | Language scope | **TypeScript/JavaScript only** for v1. Document the adapter interface for other languages |
 
-**Maps are committed, and kept fresh (changed in v5.1).** `<name>.flow.json` and its page `<name>.map.html` live in `docs/flowmap/` so the team never rebuilds them. `flowmap check` compares each node's hash with the current code and fails on stale steps; it runs in a git pre-commit hook (`.githooks/pre-commit`, enable with `npm run flowmap:hooks`), in CI, and through the `flowmap-sync` skill (`.claude/skills/flowmap-sync`). Per-PR diff pages are not committed (git-ignored `.flowmap/`). Nodes show the code's own method names; the human label and description and the code snippet (read at render time) are in the details pane.
+**Maps are committed, and kept fresh (changed in v5.1).** `<name>.flow.json` and its page `<name>.map.html` live in `docs/flowdelta/` so the team never rebuilds them. `flowdelta check` compares each node's hash with the current code and fails on stale steps; it runs in a git pre-commit hook (`.githooks/pre-commit`, enable with `npm run flowdelta:hooks`), in CI, and through the `flowdelta-sync` skill (`.claude/skills/flowdelta-sync`). Per-PR diff pages are not committed (git-ignored `.flowdelta/`). Nodes show the code's own method names; the human label and description and the code snippet (read at render time) are in the details pane.
 
 Phases and deliverables below are unchanged; these decisions fill in the open choices. Section 10 is kept as the record of the questions.
 
@@ -33,12 +33,12 @@ Earlier changes: v3 = horizontal curved mind map for map and diff, plus the acto
 
 **Outcome.** Faster, more reliable reviews for people and AI agents (the AI gets the same structure as JSON).
 
-### 1.1 Design goal: a portable, pluggable module (working name `flowmap`; final name TBD)
+### 1.1 Design goal: a portable, pluggable module (working name `flowdelta`; final name TBD)
 
 The tool is built as if it were already a separate open-source project that Fitcheq happens to use. Rules that keep it extractable:
 
-1. **Own folder, own package.** `packages/flowmap/` with its own `package.json`, `README`, `LICENSE`, tests and version. Nothing outside it imports from it except through its public CLI/API, and **it imports nothing from Fitcheq** (a CI check greps for `fitcheq`/`supabase` inside the folder and fails).
-2. **Fitcheq-specific knowledge lives only in config**, `flowmap.config.json` at the repo root: source globs, the actor list (Owner/Trainer/Member/Operator), layer names, entity names, feature vocabulary, base branch. Section 4.5's feature list is *Fitcheq's config*, not part of the tool.
+1. **Own folder, own package.** `packages/flowdelta/` with its own `package.json`, `README`, `LICENSE`, tests and version. Nothing outside it imports from it except through its public CLI/API, and **it imports nothing from Fitcheq** (a CI check greps for `fitcheq`/`supabase` inside the folder and fails).
+2. **Fitcheq-specific knowledge lives only in config**, `flowdelta.config.json` at the repo root: source globs, the actor list (Owner/Trainer/Member/Operator), layer names, entity names, feature vocabulary, base branch. Section 4.5's feature list is *Fitcheq's config*, not part of the tool.
 3. **Language-neutral core, language adapters.** The tool is four parts with versioned contracts between them:
 
 ```
@@ -53,22 +53,22 @@ The tool is built as if it were already a separate open-source project that Fitc
 
 | Delivery | What it is | Used by |
 | --- | --- | --- |
-| **CLI + npm package** (`flowmap init / extract / diff / render / lint`) | The engine | Developers, CI |
-| **GitHub Action** (`uses: …/flowmap-action`) | Wraps the CLI: extract base + head, diff, upload artifact, post the PR comment | Any repo on GitHub |
-| **Claude Code skill** (`flowmap-author`) | Teaches an agent the paradigm: how to split into steps, name them, add tags, run `flowmap lint`, and open the map | Writing new features |
-| **Review agent / skill** (`flowmap-review`) | Reads `diff.json`, reviews each deviation first, checks the paradigm rules, then the line diff | Pull-request review |
+| **CLI + npm package** (`flowdelta init / extract / diff / render / lint`) | The engine | Developers, CI |
+| **GitHub Action** (`uses: …/flowdelta-action`) | Wraps the CLI: extract base + head, diff, upload artifact, post the PR comment | Any repo on GitHub |
+| **Claude Code skill** (`flowdelta-author`) | Teaches an agent the paradigm: how to split into steps, name them, add tags, run `flowdelta lint`, and open the map | Writing new features |
+| **Review agent / skill** (`flowdelta-review`) | Reads `diff.json`, reviews each deviation first, checks the paradigm rules, then the line diff | Pull-request review |
 
 5. **Integration steps for any project** (this is what the README will say, and what we validate by following it on Fitcheq exactly):
-   1. `npm i -D flowmap` then `npx flowmap init` (writes `flowmap.config.json`, a PR template snippet and the CI workflow).
+   1. `npm i -D flowdelta` then `npx flowdelta init` (writes `flowdelta.config.json`, a PR template snippet and the CI workflow).
    2. Set source globs, actors, layers and entities in the config.
    3. Tag flow entry points (`@flow`, `@feature`, `@actor`, `@trigger`) and key steps (`@step`).
-   4. `npx flowmap lint` and `npx flowmap render` to see the map locally.
+   4. `npx flowdelta lint` and `npx flowdelta render` to see the map locally.
    5. Add the Action; PRs now get the before/after diff.
    6. (Optional) install the skills so agents write and review in the same paradigm.
-6. **Plug-in points** (all optional, configured in `flowmap.config.json`): custom extractor adapter, custom lens (grouping rule), custom lint rule, custom node colours/theme, custom link builder (GitHub, GitLab, local path).
+6. **Plug-in points** (all optional, configured in `flowdelta.config.json`): custom extractor adapter, custom lens (grouping rule), custom lint rule, custom node colours/theme, custom link builder (GitHub, GitLab, local path).
 7. **Extraction day checklist** (kept up to date as we go): no Fitcheq strings in the folder; its tests pass with only its own fixtures; README integration steps verified on a clean sample repo; semantic versioning and a changelog from the first release; licence chosen (MIT suggested) after you confirm.
 
-**Where it sits in this repo during the pilot:** `packages/flowmap/` (tool) · `flowmap.config.json` (Fitcheq's config) · `docs/` (Fitcheq's guide that points to the tool's README) · the pilot's tagged code in `native/src/...`. Moving to its own repo later is "copy the folder and its history".
+**Where it sits in this repo during the pilot:** `packages/flowdelta/` (tool) · `flowdelta.config.json` (Fitcheq's config) · `docs/` (Fitcheq's guide that points to the tool's README) · the pilot's tagged code in `native/src/...`. Moving to its own repo later is "copy the folder and its history".
 
 ## 2. What already exists
 
@@ -200,7 +200,7 @@ Every flow and step is tagged once; the page offers several views of the same da
 | **Events & messages** | Owner | Create event; post notice; messages | `EventSheet`, `NoticeSheet`, `MessagesScreen` |
 | **Platform operations** | Operator | Onboard a gym owner; reset owner password; contract check | `scripts/onboard-owner.mjs`, `supabase/contract` |
 
-### 4.6 Tags (generic syntax; the *allowed values* for actor, layer and entity come from `flowmap.config.json`; all optional except `@flow` + `@trigger`)
+### 4.6 Tags (generic syntax; the *allowed values* for actor, layer and entity come from `flowdelta.config.json`; all optional except `@flow` + `@trigger`)
 ```
 /** @flow  <label>  @feature <name>  @actor <Owner|Trainer|Member|Operator|System>
  *         @trigger <tap|route|action|schedule|link|command|db> "<text>"
@@ -269,7 +269,7 @@ Per node: id (qualified name), label, description, file:line, order, tags, **bod
 ## 6. Enforcement
 1. **ESLint** preset shipped by the package, enabled in `native/eslint.config.js`, scoped to the flow folder first: `complexity`, `max-lines-per-function` (30), `max-params` (4), `max-depth` (3), naming rules banning vague names.
 2. **Flow lint** (extractor): `@flow` without `@trigger`/`@feature`/`@actor`; orchestrator doing arithmetic itself; cycles; > 8 direct steps; step without a test importing it (warning); flow with no outcome.
-3. **CI job `flowmap`** in `test.yml`: extract base (`origin/main`) and head, diff, render, upload artifact, one PR comment (summary + link). The diff is informational; flow lint can fail.
+3. **CI job `flowdelta`** in `test.yml`: extract base (`origin/main`) and head, diff, render, upload artifact, one PR comment (summary + link). The diff is informational; flow lint can fail.
 4. **PR template**: "Flows touched", "Flow diff link", "Rule exceptions and why".
 
 ## 7. Rollout (each phase its own PR; main is PR-only)
@@ -277,13 +277,13 @@ Per node: id (qualified name), label, description, file:line, order, tags, **bod
 | --- | --- | --- |
 | **0a. Agree** | Plan iterated and approved, incl. the feature list in 4.5 | You say go |
 | **0b. Tool spike (1 day)** | Run graph-diff and cograph on this repo; findings in `docs/flow-tools-spike.md` with screenshots | Adopt vs build decided |
-| **1. Module skeleton + contracts** | `packages/flowmap/` with package.json, README, LICENSE placeholder, **flow.json and diff.json v1 JSON schemas**, config schema, the "no Fitcheq strings" CI check. `flowmap.config.json` for Fitcheq | Empty module builds and its checks run in CI |
-| **2. Guide + rules** (guide, `CLAUDE.md` pointer and ESLint rules done; the rules look at tagged functions, not a `native/src/flows/` folder) | Tool-neutral guide in `packages/flowmap/docs/PARADIGM.md` (tag reference, split rules); Fitcheq's `CLAUDE.md` points to it; lint rules (ESLint presets shipped by the package) as warnings in `native/src/flows/` | New code linted; old untouched |
+| **1. Module skeleton + contracts** | `packages/flowdelta/` with package.json, README, LICENSE placeholder, **flow.json and diff.json v1 JSON schemas**, config schema, the "no Fitcheq strings" CI check. `flowdelta.config.json` for Fitcheq | Empty module builds and its checks run in CI |
+| **2. Guide + rules** (guide, `CLAUDE.md` pointer and ESLint rules done; the rules look at tagged functions, not a `native/src/flows/` folder) | Tool-neutral guide in `packages/flowdelta/docs/PARADIGM.md` (tag reference, split rules); Fitcheq's `CLAUDE.md` points to it; lint rules (ESLint presets shipped by the package) as warnings in `native/src/flows/` | New code linted; old untouched |
 | **3. Pilot flows** (Record payment refactored and tagged; Sign in tagged, its committed map is now extracted from the code) | Two flows in the paradigm: **Sign in** (small, your example) and **Record payment** (real logic: `paidState`, `PaySheet.save`) | Behaviour identical; tests + smoke pass |
-| **4. TS extractor + map** (extractor done and run on Record payment; the hand-mapped maps are still the committed ones) | TypeScript adapter (ts-morph) → `flow.json`; renderer → `flow-map.html` (`npx flowmap render`), actor/feature/flow hierarchy, lenses A + D | Pilot flows open as an expandable curved mind map |
-| **5. Before/after diff** (command done: `npm run flowmap:diff -- --base <ref>`; PR comment and CI are Phase 6) | `npx flowmap diff --base main`, stacked panes, deviation path, re-root | Fixture pairs give correct markers and deviation points |
-| **6. CI + PR comment** | `flowmap` job (then the reusable GitHub Action), artifact, PR comment, PR template | A real PR shows the visual diff link |
-| **7. Skills** (written, installed and tried once on a small Record payment change; test reach now comes from coverage) | `flowmap-author` and `flowmap-review` skills, tried on real Fitcheq changes | An agent writes a new flow and reviews a PR using the map |
+| **4. TS extractor + map** (extractor done and run on Record payment; the hand-mapped maps are still the committed ones) | TypeScript adapter (ts-morph) → `flow.json`; renderer → `flow-map.html` (`npx flowdelta render`), actor/feature/flow hierarchy, lenses A + D | Pilot flows open as an expandable curved mind map |
+| **5. Before/after diff** (command done: `npm run flowdelta:diff -- --base <ref>`; PR comment and CI are Phase 6) | `npx flowdelta diff --base main`, stacked panes, deviation path, re-root | Fixture pairs give correct markers and deviation points |
+| **6. CI + PR comment** | `flowdelta` job (then the reusable GitHub Action), artifact, PR comment, PR template | A real PR shows the visual diff link |
+| **7. Skills** (written, installed and tried once on a small Record payment change; test reach now comes from coverage) | `flowdelta-author` and `flowdelta-review` skills, tried on real Fitcheq changes | An agent writes a new flow and reviews a PR using the map |
 | **8. Pilot validation** | Use on real Fitcheq PRs for a few weeks; collect what hurt; follow the README on a clean sample repo to prove portability | Your go/no-go to extract |
 | **9. Extract and publish** | Copy to its own repo, pick name and licence, publish npm package + Action + skills | Out of this repo |
 | **Ongoing: expand** | Migrate other Fitcheq features in the PR that next changes each; add lenses C and E | Gradual; no big-bang refactor |
@@ -308,8 +308,8 @@ Per node: id (qualified name), label, description, file:line, order, tags, **bod
 3. Pilot: **Sign in + Record payment** (suggested), or a different pair?
 4. Spike first (Phase 0b) or go straight to building our own?
 5. Lint strictness: **warnings** first (suggested) or errors from day one in the flow folder?
-6. Packaging: `packages/flowmap/` inside this repo for the pilot (suggested), or a separate private repo from day one? (Separate repo is cleaner but slower to iterate with the pilot.)
-7. Name for the tool (working name `flowmap`; it may clash with existing npm names, to be checked) and licence (MIT suggested)?
+6. Packaging: `packages/flowdelta/` inside this repo for the pilot (suggested), or a separate private repo from day one? (Separate repo is cleaner but slower to iterate with the pilot.)
+7. Name for the tool (working name `flowdelta`; it may clash with existing npm names, to be checked) and licence (MIT suggested)?
 8. Should the first public version support only TypeScript/JavaScript (suggested) with the adapter interface documented for others?
 
 ## 11. Verification (when implemented)
