@@ -76,6 +76,24 @@
     const W = (Math.max(...nodes.map((p) => p.d)) + 1) * (NW + GX) + PAD * 2, H = Math.max(...nodes.map((p) => p.y)) + NH + PAD + TOP;
     const X = (d) => PAD + d * (NW + GX), Y = (v) => v + TOP;
     let s = `<svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="${side} flow map">`;
+    // changed area: a soft shaded region behind each cluster of connected changed steps
+    if (dv) {
+      const changed = (id) => { const k = disp[id] || 'same'; return k !== 'same' && k !== 'ancestor'; };
+      const group = new Map(); nodes.forEach((q) => { if (changed(q.n.id)) group.set(q.n.id, q.n.id); });
+      const root0 = (id) => { while (group.get(id) !== id) id = group.get(id); return id; };
+      nodes.forEach((q) => q.kids.forEach((c) => { if (changed(q.n.id) && changed(c.n.id)) group.set(root0(c.n.id), root0(q.n.id)); }));
+      const boxes = new Map();
+      nodes.forEach((q) => {
+        if (!changed(q.n.id)) return;
+        const g = root0(q.n.id), b = boxes.get(g) || { x1: 1e9, y1: 1e9, x2: -1e9, y2: -1e9 };
+        b.x1 = Math.min(b.x1, X(q.d)); b.y1 = Math.min(b.y1, Y(q.y)); b.x2 = Math.max(b.x2, X(q.d) + NW); b.y2 = Math.max(b.y2, Y(q.y) + NH);
+        boxes.set(g, b);
+      });
+      boxes.forEach((b) => {
+        s += `<rect class="area" x="${b.x1 - 20}" y="${b.y1 - 24}" width="${b.x2 - b.x1 + 52}" height="${b.y2 - b.y1 + 46}" rx="18" fill="#fff4cc" fill-opacity=".75" stroke="#f2b600" stroke-opacity=".7" stroke-width="1.5" stroke-dasharray="7 5"/>`
+          + `<text x="${b.x1 - 8}" y="${b.y1 - 9}" font-size="10.5" font-weight="700" letter-spacing=".06em" fill="#9a6b00">CHANGED AREA</text>`;
+      });
+    }
     nodes.forEach((p) => p.kids.forEach((c) => {
       const x1 = X(p.d) + NW, y1 = Y(p.y) + NH / 2, x2 = X(c.d), y2 = Y(c.y) + NH / 2, mx = (x1 + x2) / 2;
       const status = disp[c.n.id] || 'same', hot = dv && status !== 'same';
@@ -95,9 +113,9 @@
       else if (isErr) { fill = '#fce8e6'; stroke = '#d93025'; icon = ICON.cross(x + 20, y + NH / 2 - 5, '#d93025'); }
       else if (isPortal) { fill = '#e0f7fa'; stroke = '#00838f'; icon = ICON.out(x + 24, y + NH / 2 - 5.5, '#00838f'); }
       else { fill = layerCol + '14'; stroke = layerCol; }
-      if (dv && status !== 'same') { fill = STATUS[status][0]; stroke = STATUS[status][1]; }
-      const sw = sel ? 3.5 : dv && status !== 'same' ? 3 : 2;
-      s += `<g class="node${sel ? ' sel' : ''}" data-id="${esc(n.id)}" tabindex="0" role="button" aria-label="${esc(n.symbol || n.label)}${p.hidden ? ', ' + p.hidden + ' hidden steps' : ''}">`;
+      if (dv && status !== 'same' && status !== 'ancestor') { fill = STATUS[status][0]; stroke = STATUS[status][1]; }
+      const sw = sel ? 3.5 : dv && status !== 'same' && status !== 'ancestor' ? 3 : 2;
+      s += `<g class="node${sel ? ' sel' : ''}"${dv && (status === 'same') ? ' opacity=".72"' : ''} data-id="${esc(n.id)}" tabindex="0" role="button" aria-label="${esc(n.symbol || n.label)}${p.hidden ? ', ' + p.hidden + ' hidden steps' : ''}">`;
       s += `<title>${esc(n.symbol ? n.symbol + ': ' : '')}${esc(n.label)}${n.description ? ' — ' + esc(n.description) : ''}</title>`;
       if (sel) s += `<rect x="${x - 5}" y="${y - 5}" width="${NW + 10}" height="${NH + 10}" rx="${n.kind === 'step' ? 13 : NH / 2 + 5}" fill="none" stroke="#1a73e8" stroke-opacity=".35" stroke-width="5"/>`;
       s += nodeShape(n, x, y, fill, sel ? '#1a73e8' : stroke, sw, `${side}-${i}`);
@@ -112,7 +130,7 @@
       if (n.testReach === false) s += `<text x="${tx + cw + 7}" y="${y + 40.5}" font-size="10.5" font-weight="700" fill="#c5221f">no test</text>`;
       else if (n.testReach === true && n.kind === 'step') s += `<text x="${tx + cw + 7}" y="${y + 40.5}" font-size="10.5" fill="#6b7280">tested</text>`;
       s += '</g>';
-      if (dv && status !== 'same') s += `<g class="badge"><circle cx="${x + 2}" cy="${y + 2}" r="11" fill="${stroke}" stroke="#fff" stroke-width="2"/><text x="${x + 2}" y="${y + 6.5}" font-size="13" font-weight="800" fill="#fff" text-anchor="middle">${STATUS[status][2]}</text></g>`;
+      if (dv && status !== 'same') s += `<g class="badge"><circle cx="${x + 2}" cy="${y + 2}" r="11" fill="${STATUS[status][1]}" stroke="#fff" stroke-width="2"/><text x="${x + 2}" y="${y + 6.5}" font-size="13" font-weight="800" fill="#fff" text-anchor="middle">${STATUS[status][2]}</text></g>`;
       // expand / collapse control, on the right edge of the node
       if (n.children.length) {
         const cx = x + NW, cy = y + NH / 2;
@@ -127,7 +145,7 @@
   const legendHtml = () => {
     const layers = Object.entries(LAYER).map(([k, v]) => `<span><i class="sw" style="background:${v}"></i>${k}</span>`).join('');
     const shapes = `<span><i class="sh pill dark"></i>start</span><span><i class="sh rect"></i>step</span><span><i class="sh hex"></i>another flow</span><span><i class="sh pill okc"></i>done</span><span><i class="sh pill errc"></i>error</span>`;
-    const stat = diffView() ? Object.entries(STATUS).map(([k, v]) => `<span><i class="dot" style="background:${v[1]}">${v[2]}</i>${k}</span>`).join('') : '';
+    const stat = diffView() ? '<span><i class="area"></i>changed area</span>' + Object.entries(STATUS).map(([k, v]) => `<span><i class="dot" style="background:${v[1]}">${v[2]}</i>${k}</span>`).join('') : '';
     return `<div class="legend"><b>Layer</b> ${layers}<b>Shape</b> ${shapes}${stat ? '<b>Change</b> ' + stat : ''}</div>`;
   };
 
