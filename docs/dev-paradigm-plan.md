@@ -8,7 +8,7 @@ Status: v5, decisions agreed. Phase 0b (tool spike) done. Next step: Phase 1 (mo
 | 1 | Top of the map | **Actor-first** (lens A). Layer = node colour (lens D). Entity = filter (lens E). Feature and entry-point lenses come free from tags |
 | 2 | Feature list (section 4.5) | Accepted as the **first cut**. We refine it per feature as each is migrated |
 | 3 | Pilot flows | **Sign in** and **Record payment** |
-| 4 | Spike first? | **Done** (see [flow-tools-spike.md](flow-tools-spike.md)). Result: **build `flowdelta`**; borrow test reach per step, sticky PR comment, artifact-by-default publishing, next/previous-change keys |
+| 4 | Spike first? | **Done** (the research notes were removed from the repo once the decision was made). Result: **build `flowdelta`**; borrow test reach per step, sticky PR comment, artifact-by-default publishing, next/previous-change keys |
 | 5 | Lint strictness | **Warnings** first, in the flow folder only. Promote to errors after the pilot validation (Phase 8) |
 | 6 | Packaging | **`packages/flowdelta/` inside this repo** for the pilot. Extract to its own repo in Phase 9 |
 | 7 | Name and licence | Working name **`flowdelta`**, **MIT** licence. Check npm/GitHub name clashes before Phase 9; rename then if needed |
@@ -276,7 +276,7 @@ Per node: id (qualified name), label, description, file:line, order, tags, **bod
 | Phase | Deliverable | Done when |
 | --- | --- | --- |
 | **0a. Agree** | Plan iterated and approved, incl. the feature list in 4.5 | You say go |
-| **0b. Tool spike (1 day)** | Run graph-diff and cograph on this repo; findings in `docs/flow-tools-spike.md` with screenshots | Adopt vs build decided |
+| **0b. Tool spike (1 day)** | Run graph-diff and cograph on this repo; decision recorded in this plan; the notes were removed afterwards | Adopt vs build decided |
 | **1. Module skeleton + contracts** | `packages/flowdelta/` with package.json, README, LICENSE placeholder, **flow.json and diff.json v1 JSON schemas**, config schema, the "no Fitcheq strings" CI check. `flowdelta.config.json` for Fitcheq | Empty module builds and its checks run in CI |
 | **2. Guide + rules** (guide, `CLAUDE.md` pointer and ESLint rules done; the rules look at tagged functions, not a `native/src/flows/` folder) | Tool-neutral guide in `packages/flowdelta/docs/PARADIGM.md` (tag reference, split rules); Fitcheq's `CLAUDE.md` points to it; lint rules (ESLint presets shipped by the package) as warnings in `native/src/flows/` | New code linted; old untouched |
 | **3. Pilot flows** (Record payment refactored and tagged; Sign in tagged, its committed map is now extracted from the code) | Two flows in the paradigm: **Sign in** (small, your example) and **Record payment** (real logic: `paidState`, `PaySheet.save`) | Behaviour identical; tests + smoke pass |
