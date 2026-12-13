@@ -9,7 +9,7 @@
 //       // @links Open home screen                                          continue in another flow (a portal)
 // Not read in v1: calls written as `obj.method()`.
 // testReach is null unless a coverage report is passed (see coverage.mjs).
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { Node, Project, SyntaxKind } from 'ts-morph';
 import { hashLines } from '../hash.mjs';
@@ -208,10 +208,25 @@ export function extractTypeScript({ root = '.', config, coverage = null }) {
     }
   }
 
+  // a portal may also name a hand-mapped flow committed in the maps folder (a flow this extractor cannot read, such as one on the server)
+  let committed = null;
+  const committedFlows = () => {
+    if (committed) return committed;
+    committed = new Map();
+    const dir = join(root, config.outDir || 'docs/flowmap');
+    if (!existsSync(dir)) return committed;
+    for (const f of readdirSync(dir).filter((x) => x.endsWith('.flow.json')).sort()) {
+      let doc; try { doc = JSON.parse(readFileSync(join(dir, f), 'utf8')); } catch { continue; }
+      if (doc.generator?.name === 'flowmap-typescript') continue;   // those are extracted here already
+      for (const fl of doc.flows || []) { committed.set(fl.id, fl); committed.set(fl.label, fl); }
+    }
+    return committed;
+  };
+
   // portals name a flow by its label or id
   for (const flow of flows) (function walk(n) {
     if (n.kind === 'portal') {
-      const target = flowsByLabel.get(n.linksTo.slice(1));
+      const target = flowsByLabel.get(n.linksTo.slice(1)) || committedFlows().get(n.linksTo.slice(1));
       if (target) n.linksTo = target.id; else { warn('warn', n.source.file, n.source.line, `@links ${n.linksTo.slice(1)}: no flow has that label or id`); n.linksTo = n.linksTo.slice(1); }
     }
     n.children.forEach(walk);

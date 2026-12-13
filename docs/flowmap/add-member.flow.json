@@ -1,448 +1,162 @@
 {
   "schemaVersion": 1,
   "generator": {
-    "name": "hand-mapped",
+    "name": "flowmap-typescript",
     "version": "0.0.0"
   },
   "project": "Fitcheq",
   "flows": [
     {
-      "id": "people/addMember",
-      "label": "Add new member",
+      "id": "people/MemberSheet",
+      "label": "Add member",
       "feature": "People",
       "actor": "Owner",
-      "description": "The owner adds a member: fill the form, create the login, give the member their password, land on the member’s page.",
       "trigger": {
         "type": "tap",
-        "text": "Add member"
+        "text": "Create login"
       },
+      "root": {
+        "source": {
+          "file": "native/src/sheets/MemberSheet.tsx",
+          "line": 49,
+          "endLine": 108
+        },
+        "hash": "9244d33f2c6feef8",
+        "testReach": true,
+        "children": [
+          {
+            "source": {
+              "file": "native/src/sheets/MemberSheet.tsx",
+              "line": 28,
+              "endLine": 35
+            },
+            "hash": "169949b9d50f7b6c",
+            "testReach": true,
+            "children": [],
+            "id": "checkMemberForm",
+            "symbol": "checkMemberForm",
+            "layer": "client",
+            "kind": "step",
+            "label": "Check the member form on the device"
+          },
+          {
+            "source": {
+              "file": "native/src/sheets/MemberSheet.tsx",
+              "line": 64,
+              "endLine": 64
+            },
+            "hash": "5b184dd3fa1cfbd1",
+            "testReach": true,
+            "children": [],
+            "id": "MemberSheet/exit-1",
+            "kind": "outcome",
+            "label": "Show what is wrong",
+            "outcome": "error",
+            "edgeLabel": "something is wrong"
+          },
+          {
+            "source": {
+              "file": "native/src/sheets/MemberSheet.tsx",
+              "line": 38,
+              "endLine": 43
+            },
+            "hash": "cc4b66c8704d0c5b",
+            "testReach": true,
+            "children": [],
+            "id": "buildMemberDetails",
+            "symbol": "buildMemberDetails",
+            "layer": "business",
+            "kind": "step",
+            "label": "Gather the member's details"
+          },
+          {
+            "source": {
+              "file": "native/src/data/memberDetail.ts",
+              "line": 46,
+              "endLine": 49
+            },
+            "hash": "f2e3bcb8fc765fc6",
+            "testReach": true,
+            "children": [
+              {
+                "source": {
+                  "file": "native/src/data/memberDetail.ts",
+                  "line": 47,
+                  "endLine": 47
+                },
+                "hash": "112fd786b1a92749",
+                "testReach": true,
+                "children": [],
+                "id": "createMember/link-create-a-login-server",
+                "kind": "portal",
+                "label": "Continue: Create a login (server)",
+                "linksTo": "people/createLoginOnServer"
+              }
+            ],
+            "id": "createMember",
+            "symbol": "createMember",
+            "layer": "api",
+            "kind": "step",
+            "label": "Create the login for the new member"
+          },
+          {
+            "source": {
+              "file": "native/src/sheets/MemberSheet.tsx",
+              "line": 75,
+              "endLine": 75
+            },
+            "hash": "e03a39ecab21c1c0",
+            "testReach": true,
+            "children": [],
+            "id": "MemberSheet/exit-2",
+            "kind": "outcome",
+            "label": "Show the login to give the member",
+            "outcome": "ok",
+            "edgeLabel": "created"
+          },
+          {
+            "source": {
+              "file": "native/src/sheets/MemberSheet.tsx",
+              "line": 77,
+              "endLine": 77
+            },
+            "hash": "019d1ac816563399",
+            "testReach": true,
+            "children": [],
+            "id": "MemberSheet/exit-3",
+            "kind": "outcome",
+            "label": "New member's page opens",
+            "outcome": "ok"
+          },
+          {
+            "source": {
+              "file": "native/src/sheets/MemberSheet.tsx",
+              "line": 79,
+              "endLine": 79
+            },
+            "hash": "7975a3493b6123be",
+            "testReach": true,
+            "children": [],
+            "id": "MemberSheet/exit-4",
+            "kind": "outcome",
+            "label": "Show the error message",
+            "outcome": "error",
+            "edgeLabel": "refused or failed"
+          }
+        ],
+        "id": "MemberSheet",
+        "symbol": "MemberSheet",
+        "description": "The form for a member's login. This is the Add member flow; the same sheet also edits a member.",
+        "kind": "entry",
+        "label": "Tap “Create login”"
+      },
+      "description": "The form for a member's login. This is the Add member flow; the same sheet also edits a member.",
       "touches": [
         "Member",
         "FeePlan",
         "Trainer",
         "Weight"
-      ],
-      "root": {
-        "id": "members/tapAddMember",
-        "kind": "entry",
-        "label": "Tap “Add member”",
-        "testReach": true,
-        "description": "Button on the Members screen. The Business overview has the same button and opens the same form.",
-        "source": {
-          "file": "native/src/screens/staff/MembersScreen.tsx",
-          "line": 42,
-          "endLine": 42
-        },
-        "hash": "10fb0fb87e4bc12d",
-        "children": [
-          {
-            "id": "members/openAddMemberForm",
-            "kind": "step",
-            "label": "Open the Add member form",
-            "layer": "ui",
-            "testReach": true,
-            "description": "Blank form with a generated temporary password, the active trainers and the active fee plans",
-            "source": {
-              "file": "native/src/sheets/MemberSheet.tsx",
-              "line": 27,
-              "endLine": 38
-            },
-            "hash": "8afd881acfdad82e",
-            "children": [
-              {
-                "id": "members/checkMemberForm",
-                "kind": "step",
-                "label": "Check the form on the device",
-                "layer": "client",
-                "edgeLabel": "tap “Create login”",
-                "testReach": true,
-                "description": "Name, 10-digit mobile, 8+ character password, height and weights in range, fee in whole rupees",
-                "source": {
-                  "file": "native/src/sheets/MemberSheet.tsx",
-                  "line": 41,
-                  "endLine": 45
-                },
-                "hash": "9276d444f5e79d1d",
-                "children": [
-                  {
-                    "id": "members/showFormProblem",
-                    "kind": "outcome",
-                    "label": "Show what is wrong",
-                    "outcome": "error",
-                    "edgeLabel": "something is wrong",
-                    "testReach": true,
-                    "description": "A message on screen; nothing is sent",
-                    "source": {
-                      "file": "native/src/sheets/MemberSheet.tsx",
-                      "line": 41,
-                      "endLine": 41
-                    },
-                    "hash": "535aeeb74d24baf9",
-                    "children": [],
-                    "symbol": "toast(problem)"
-                  },
-                  {
-                    "id": "members/buildMemberDetails",
-                    "kind": "step",
-                    "label": "Gather the member’s details",
-                    "layer": "business",
-                    "edgeLabel": "ok",
-                    "testReach": true,
-                    "description": "Trainer, diet, goal, body numbers, fee plan, fee in paise and paid-until",
-                    "source": {
-                      "file": "native/src/sheets/MemberSheet.tsx",
-                      "line": 46,
-                      "endLine": 50
-                    },
-                    "hash": "236b9f7943a0d9ae",
-                    "children": [
-                      {
-                        "id": "members/createMemberLogin",
-                        "kind": "step",
-                        "label": "Create the login",
-                        "layer": "api",
-                        "testReach": true,
-                        "description": "Calls the owner-only admin function through adminCall",
-                        "source": {
-                          "file": "native/src/data/memberDetail.ts",
-                          "line": 45,
-                          "endLine": 48
-                        },
-                        "hash": "59f8ffce81f3c933",
-                        "children": [
-                          {
-                            "id": "members/callCreateUser",
-                            "kind": "portal",
-                            "label": "Server: create the login",
-                            "linksTo": "people/createLoginOnServer",
-                            "testReach": true,
-                            "description": "Runs the create_user action; see the next flow",
-                            "source": {
-                              "file": "native/src/auth/auth.ts",
-                              "line": 65,
-                              "endLine": 84
-                            },
-                            "hash": "e259bbe5d9c97477",
-                            "children": [
-                              {
-                                "id": "members/showServerError",
-                                "kind": "outcome",
-                                "label": "Show the error message",
-                                "outcome": "error",
-                                "edgeLabel": "refused or failed",
-                                "testReach": null,
-                                "description": "The server’s sentence (for example “This mobile number already has a login”); the form stays open",
-                                "source": {
-                                  "file": "native/src/sheets/MemberSheet.tsx",
-                                  "line": 61,
-                                  "endLine": 61
-                                },
-                                "hash": "70d51cf1a31ed210",
-                                "children": [],
-                                "symbol": "fail(e)"
-                              },
-                              {
-                                "id": "members/showLoginToGive",
-                                "kind": "step",
-                                "label": "Show the login to give the member",
-                                "layer": "ui",
-                                "edgeLabel": "created",
-                                "testReach": true,
-                                "description": "Closes the form and shows the message with the mobile number and password to send",
-                                "source": {
-                                  "file": "native/src/sheets/MemberSheet.tsx",
-                                  "line": 59,
-                                  "endLine": 59
-                                },
-                                "hash": "189784fbc64c3b4e",
-                                "children": [
-                                  {
-                                    "id": "members/reloadPeople",
-                                    "kind": "step",
-                                    "label": "Reload the gym’s people",
-                                    "layer": "client",
-                                    "testReach": true,
-                                    "description": "Refreshes the members list, activity and performance numbers",
-                                    "source": {
-                                      "file": "native/src/screens/staff/StaffContext.tsx",
-                                      "line": 59,
-                                      "endLine": 62
-                                    },
-                                    "hash": "76d67ce57763cc95",
-                                    "children": [
-                                      {
-                                        "id": "members/openNewMemberPage",
-                                        "kind": "outcome",
-                                        "label": "New member’s page opens",
-                                        "outcome": "ok",
-                                        "testReach": true,
-                                        "source": {
-                                          "file": "native/src/screens/staff/MembersScreen.tsx",
-                                          "line": 46,
-                                          "endLine": 46
-                                        },
-                                        "hash": "5a906fb1b6bb95cc",
-                                        "children": [],
-                                        "symbol": "router.navigate"
-                                      }
-                                    ],
-                                    "symbol": "useRefresh"
-                                  }
-                                ],
-                                "symbol": "showCredentials"
-                              }
-                            ],
-                            "symbol": "adminCall"
-                          }
-                        ],
-                        "symbol": "createMember"
-                      }
-                    ],
-                    "symbol": "save (build details)"
-                  }
-                ],
-                "symbol": "save (form checks)"
-              }
-            ],
-            "symbol": "MemberSheet"
-          }
-        ],
-        "symbol": "setAdding(true)"
-      }
-    },
-    {
-      "id": "people/createLoginOnServer",
-      "label": "Create a login (server)",
-      "feature": "People",
-      "actor": "System",
-      "description": "The owner-only admin function creates the sign-in account, the profile and the member row, and undoes everything if a later step fails.",
-      "trigger": {
-        "type": "action",
-        "text": "create_user"
-      },
-      "touches": [
-        "Member",
-        "Trainer",
-        "Weight"
-      ],
-      "root": {
-        "id": "server/createUser",
-        "kind": "entry",
-        "label": "create_user request",
-        "testReach": true,
-        "description": "Request from the app: role, name, phone, password and member details",
-        "source": {
-          "file": "supabase/functions/fitcheq-admin-users/index.ts",
-          "line": 41,
-          "endLine": 41
-        },
-        "hash": "c2f322926f6928f9",
-        "children": [
-          {
-            "id": "server/checkCallerIsOwner",
-            "kind": "step",
-            "label": "Check the caller is the owner",
-            "layer": "auth",
-            "testReach": true,
-            "description": "Must be signed in and an active admin of the gym",
-            "source": {
-              "file": "supabase/functions/fitcheq-admin-users/index.ts",
-              "line": 21,
-              "endLine": 25
-            },
-            "hash": "76073a39a83674ad",
-            "children": [
-              {
-                "id": "server/refuseNotOwner",
-                "kind": "outcome",
-                "label": "Refuse: sign in again / only the owner",
-                "outcome": "error",
-                "edgeLabel": "not signed in or not the owner",
-                "testReach": true,
-                "source": {
-                  "file": "supabase/functions/fitcheq-admin-users/index.ts",
-                  "line": 23,
-                  "endLine": 23
-                },
-                "hash": "f359a742a01f1ecd",
-                "children": [],
-                "symbol": "json(error, 401/403)"
-              },
-              {
-                "id": "server/checkRequest",
-                "kind": "step",
-                "label": "Check the request on the server",
-                "layer": "business",
-                "edgeLabel": "owner",
-                "testReach": true,
-                "description": "Role, 10-digit phone, name and an 8+ character password",
-                "source": {
-                  "file": "supabase/functions/fitcheq-admin-users/index.ts",
-                  "line": 42,
-                  "endLine": 46
-                },
-                "hash": "647d40746137d806",
-                "children": [
-                  {
-                    "id": "server/refuseBadRequest",
-                    "kind": "outcome",
-                    "label": "Refuse: say what is wrong",
-                    "outcome": "error",
-                    "edgeLabel": "something is wrong",
-                    "testReach": true,
-                    "source": {
-                      "file": "supabase/functions/fitcheq-admin-users/index.ts",
-                      "line": 43,
-                      "endLine": 43
-                    },
-                    "hash": "1c6c4b7377d38c08",
-                    "children": [],
-                    "symbol": "json(error, 400)"
-                  },
-                  {
-                    "id": "server/createAccount",
-                    "kind": "step",
-                    "label": "Create the sign-in account",
-                    "layer": "auth",
-                    "edgeLabel": "ok",
-                    "testReach": true,
-                    "description": "Phone number becomes the login; refuses a number that already has one",
-                    "source": {
-                      "file": "supabase/functions/fitcheq-admin-users/index.ts",
-                      "line": 48,
-                      "endLine": 52
-                    },
-                    "hash": "8a8a64ebe3797f6b",
-                    "children": [
-                      {
-                        "id": "server/refuseNumberUsed",
-                        "kind": "outcome",
-                        "label": "Refuse: number already has a login",
-                        "outcome": "error",
-                        "edgeLabel": "number already used",
-                        "testReach": true,
-                        "source": {
-                          "file": "supabase/functions/fitcheq-admin-users/index.ts",
-                          "line": 51,
-                          "endLine": 51
-                        },
-                        "hash": "2e0f594d6c521445",
-                        "children": [],
-                        "symbol": "json(error, 400)"
-                      },
-                      {
-                        "id": "server/saveProfile",
-                        "kind": "step",
-                        "label": "Save the profile",
-                        "layer": "db",
-                        "edgeLabel": "created",
-                        "testReach": true,
-                        "source": {
-                          "file": "supabase/functions/fitcheq-admin-users/index.ts",
-                          "line": 55,
-                          "endLine": 56
-                        },
-                        "hash": "77597ad742f6cb5a",
-                        "children": [
-                          {
-                            "id": "server/undoProfileFailed",
-                            "kind": "outcome",
-                            "label": "Undo: delete the account",
-                            "outcome": "error",
-                            "edgeLabel": "could not save",
-                            "testReach": true,
-                            "description": "Deletes the account just created so nothing is half-made",
-                            "source": {
-                              "file": "supabase/functions/fitcheq-admin-users/index.ts",
-                              "line": 53,
-                              "endLine": 53
-                            },
-                            "hash": "e7a2ffa1b9a54805",
-                            "children": [],
-                            "symbol": "undo(msg)"
-                          },
-                          {
-                            "id": "server/saveMemberDetails",
-                            "kind": "step",
-                            "label": "Save the member’s details",
-                            "layer": "db",
-                            "edgeLabel": "saved",
-                            "testReach": true,
-                            "description": "Trainer, goal, diet, weights, fee plan and fee; safe defaults for anything missing",
-                            "source": {
-                              "file": "supabase/functions/fitcheq-admin-users/index.ts",
-                              "line": 62,
-                              "endLine": 72
-                            },
-                            "hash": "80954782553c7781",
-                            "children": [
-                              {
-                                "id": "server/undoMemberFailed",
-                                "kind": "outcome",
-                                "label": "Undo: delete the account",
-                                "outcome": "error",
-                                "edgeLabel": "could not save",
-                                "testReach": true,
-                                "source": {
-                                  "file": "supabase/functions/fitcheq-admin-users/index.ts",
-                                  "line": 72,
-                                  "endLine": 72
-                                },
-                                "hash": "1421657e78bf8c40",
-                                "children": [],
-                                "symbol": "undo(msg)"
-                              },
-                              {
-                                "id": "server/recordStartWeight",
-                                "kind": "step",
-                                "label": "Record the starting weight",
-                                "layer": "db",
-                                "edgeLabel": "saved",
-                                "testReach": true,
-                                "description": "Only when a starting weight was given",
-                                "source": {
-                                  "file": "supabase/functions/fitcheq-admin-users/index.ts",
-                                  "line": 73,
-                                  "endLine": 73
-                                },
-                                "hash": "afb77f736b7effa8",
-                                "children": [
-                                  {
-                                    "id": "server/returnNewId",
-                                    "kind": "outcome",
-                                    "label": "Return the new login’s id",
-                                    "outcome": "ok",
-                                    "testReach": true,
-                                    "source": {
-                                      "file": "supabase/functions/fitcheq-admin-users/index.ts",
-                                      "line": 75,
-                                      "endLine": 75
-                                    },
-                                    "hash": "caaec105923ec214",
-                                    "children": [],
-                                    "symbol": "json({ id })"
-                                  }
-                                ],
-                                "symbol": "fq_weight_logs.insert"
-                              }
-                            ],
-                            "symbol": "fq_members.insert"
-                          }
-                        ],
-                        "symbol": "fq_profiles.insert"
-                      }
-                    ],
-                    "symbol": "auth.admin.createUser"
-                  }
-                ],
-                "symbol": "create_user (request checks)"
-              }
-            ],
-            "symbol": "Deno.serve (owner check)"
-          }
-        ],
-        "symbol": "create_user"
-      }
+      ]
     }
   ]
 }

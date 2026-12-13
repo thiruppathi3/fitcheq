@@ -24,6 +24,28 @@ export function outOfRange(values: Partial<Record<keyof typeof RANGES, string>>)
   return null;
 }
 
+/** @step Check the member form on the device  @layer client */
+export function checkMemberForm(f: { edit: boolean; name: string; phone: string; password: string; height: string; start: string; target: string; fee: string }): string | null {
+  if (!f.name.trim()) return 'Enter the name';
+  if (phone10(f.phone).length !== 10) return 'Enter a 10-digit mobile number';
+  if (!f.edit && f.password.length < 8) return 'Use at least 8 characters';
+  const bad = outOfRange({ height: f.height, start: f.start, target: f.target }); if (bad) return bad;
+  const feeProblem = numberProblem(f.fee, 0);
+  return feeProblem ? (feeProblem === 'range' ? 'Fee looks wrong' : 'Enter the fee in whole rupees') : null;
+}
+
+/** @step Gather the member's details  @layer business */
+export function buildMemberDetails(f: { trainer: string; diet: string; goal: string; height: string; start: string; target: string; fee: string; paid: string; plan: { id: string; name: string } | undefined; keepPlanName: string | null }): MemberDetailsInput {
+  return {
+    trainer_id: f.trainer || null, diet_type: f.diet as 'veg' | 'nonveg', goal: f.goal as 'lose' | 'gain' | 'fit', height_cm: num(f.height), start_weight: num(f.start), target_weight: num(f.target),
+    fee_plan_id: f.plan ? f.plan.id : null, plan_name: f.plan ? f.plan.name : f.keepPlanName, fee_paise: f.fee ? Math.round(+f.fee * 100) : null, paid_until: f.paid || null,
+  };
+}
+
+/**
+ * The form for a member's login. This is the Add member flow; the same sheet also edits a member.
+ * @flow Add member  @feature People  @actor Owner  @trigger tap "Create login"  @touches Member, FeePlan, Trainer, Weight
+ */
 export function MemberSheet({ member, people: P, onClose, onRemove, onCreated }: { member?: Person; people: People; onClose: () => void; onRemove?: () => void; onCreated?: (id: string) => void }) {
   const { showCredentials } = useStaff(), { toast, fail } = useToast(), refresh = useRefresh();
   const edit = !!member, m = member;
@@ -38,16 +60,9 @@ export function MemberSheet({ member, people: P, onClose, onRemove, onCreated }:
   const choosePlan = (id: string) => { setFeePlan(id); const f = P.plans.find((x) => x.id === id); if (f) setFee(String(f.fee_paise / 100)); };
 
   async function save() {
-    if (!name.trim()) return toast('Enter the name', true);
-    if (phone10(phone).length !== 10) return toast('Enter a 10-digit mobile number', true);
-    if (!edit && password.length < 8) return toast('Use at least 8 characters', true);
-    const bad = outOfRange({ height, start, target }); if (bad) return toast(bad, true);
-    const feeProblem = numberProblem(fee, 0); if (feeProblem) return toast(feeProblem === 'range' ? 'Fee looks wrong' : 'Enter the fee in whole rupees', true);
-    const fp = P.plans.find((x) => x.id === feePlan);
-    const details: MemberDetailsInput = {
-      trainer_id: trainer || null, diet_type: diet as 'veg' | 'nonveg', goal: goal as 'lose' | 'gain' | 'fit', height_cm: num(height), start_weight: num(start), target_weight: num(target),
-      fee_plan_id: fp ? fp.id : null, plan_name: fp ? fp.name : (edit ? m!.plan_name : 'Custom'), fee_paise: fee ? Math.round(+fee * 100) : null, paid_until: paid || null,
-    };
+    const problem = checkMemberForm({ edit, name, phone, password, height, start, target, fee });
+    if (problem) return toast(problem, true);   // @outcome error Show what is wrong  @when something is wrong
+    const details = buildMemberDetails({ trainer, diet, goal, height, start, target, fee, paid, plan: P.plans.find((x) => x.id === feePlan), keepPlanName: edit ? m!.plan_name : 'Custom' });
     setBusy(true);
     try {
       if (edit) {
@@ -56,9 +71,12 @@ export function MemberSheet({ member, people: P, onClose, onRemove, onCreated }:
         onClose(); toast('Saved'); await refresh();
       } else {
         const id = await createMember({ full_name: name, phone, password, details, fee });
-        onClose(); showCredentials({ name, phone, pass: password }); await refresh(); onCreated?.(id);
+        onClose();
+        showCredentials({ name, phone, pass: password });   // @outcome ok Show the login to give the member  @when created
+        await refresh();
+        onCreated?.(id);   // @outcome ok New member's page opens
       }
-    } catch (e) { fail(e); setBusy(false); }
+    } catch (e) { fail(e); setBusy(false); }   // @outcome error Show the error message  @when refused or failed
   }
 
   return (

@@ -143,3 +143,37 @@ test('stacked own-line comments both apply to the next line of code', () => {
   const exit = entry.children.at(-1);
   assert.equal(readFileSync(root + exit.source.file, 'utf8').split('\n')[exit.source.line - 1].trim(), "go('home');");
 });
+
+test('a portal can name a hand-mapped flow committed in the maps folder', async () => {
+  const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const dir = mkdtempSync(join(tmpdir(), 'flowmap-links-'));
+  try {
+    mkdirSync(join(dir, 'src')); mkdirSync(join(dir, 'maps'));
+    writeFileSync(join(dir, 'tsconfig.json'), JSON.stringify({ compilerOptions: { strict: true, target: 'es2022', module: 'esnext', moduleResolution: 'bundler' }, include: ['src'] }));
+    writeFileSync(join(dir, 'src/a.ts'), [
+      '/** @flow Place it  @feature Checkout  @actor Shopper  @trigger tap "Go" */',
+      'export function placeIt() {',
+      '  return send();   // @outcome ok Done',
+      '}',
+      '/** @step Send it to the server  @layer api */',
+      'export function send() {',
+      '  return 1;   // @links Server side',
+      '}',
+      '',
+    ].join('\n'));
+    const cfg = { schemaVersion: 1, project: 'T', sources: { include: ['src/**/*.ts'], exclude: [] }, tsconfig: 'tsconfig.json', actors: ['Shopper'], layers: ['api'], entities: [], features: ['Checkout'], outDir: 'maps' };
+    const hand = { id: 'server/handle', label: 'Server side', feature: 'Checkout', actor: 'System', trigger: { type: 'action', text: 'x' }, root: { id: 'r', kind: 'entry', label: 'x', children: [] } };
+    writeFileSync(join(dir, 'maps/server.flow.json'), JSON.stringify({ schemaVersion: 1, generator: { name: 'hand-mapped', version: '0.0.0' }, project: 'T', flows: [hand] }));
+    // an extracted map in the same folder must not be used as a target
+    writeFileSync(join(dir, 'maps/other.flow.json'), JSON.stringify({ schemaVersion: 1, generator: { name: 'flowmap-typescript', version: '0' }, project: 'T', flows: [{ ...hand, id: 'x/y', label: 'Extracted one' }] }));
+    const { doc, problems } = extractTypeScript({ root: dir, config: cfg });
+    const portal = walk(flow(doc, 'checkout/placeIt').root).find((n) => n.kind === 'portal');
+    assert.equal(portal.linksTo, 'server/handle');
+    assert.deepEqual(problems.filter((p) => /@links/.test(p.message)), []);
+    writeFileSync(join(dir, 'src/a.ts'), readFileSync(join(dir, 'src/a.ts'), 'utf8').replace('Server side', 'Extracted one'));
+    const again = extractTypeScript({ root: dir, config: cfg });
+    assert.ok(again.problems.some((p) => /@links Extracted one/.test(p.message)));
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

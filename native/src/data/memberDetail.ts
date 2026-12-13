@@ -42,8 +42,9 @@ export async function saveMemberEdits(userId: string, details: MemberDetailsInpu
   if (rename) await adminCall({ action: 'update_user', user_id: userId, full_name: rename.full_name, phone: rename.phone });
   await q(getClient().from('fq_members').update(details).eq('profile_id', userId));
 }
+/** @step Create the login for the new member  @layer api */
 export async function createMember(input: { full_name: string; phone: string; password: string; details: MemberDetailsInput; fee: string }): Promise<string> {
-  const r = await adminCall<{ id: string }>({ action: 'create_user', role: 'member', full_name: input.full_name, phone: input.phone, password: input.password, member: { ...input.details, fee_rupees: input.fee } });
+  const r = await adminCall<{ id: string }>({ action: 'create_user', role: 'member', full_name: input.full_name, phone: input.phone, password: input.password, member: { ...input.details, fee_rupees: input.fee } });   // @links Create a login (server)
   return r.id;
 }
 export interface BodyInput { height_cm: number | null; goal: 'lose' | 'gain' | 'fit'; start_weight: number | null; target_weight: number | null; ideal_weight: number | null; diet_type: 'veg' | 'nonveg' }
