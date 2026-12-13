@@ -41,4 +41,8 @@ ul.next{list-style:none;padding:0;margin:4px 0}ul.next li{margin:4px 0}
 ul.next a,aside a{color:#1a56c4;text-decoration:none}ul.next a:hover,aside a:hover{text-decoration:underline}
 ul.next i{color:var(--mut);font-style:normal}
 .node.sel .box{filter:drop-shadow(0 2px 6px rgba(26,115,232,.35))}
+.legend .ring{display:inline-block;width:22px;height:13px;border-radius:7px;background:#fff}
+.legend .ring.ok{border:2px solid #1e8e3e;box-shadow:0 0 0 3px rgba(30,142,62,.18)}
+.legend .ring.no{border:2px solid #d93025;box-shadow:0 0 0 3px rgba(217,48,37,.18)}
+.legend .mut{color:var(--mut)}
 .legend .area{display:inline-block;width:22px;height:13px;border-radius:5px;background:#fff4cc;border:1.5px dashed #f2b600}

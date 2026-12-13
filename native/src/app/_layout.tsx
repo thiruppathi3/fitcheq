@@ -16,7 +16,7 @@ initLogging();          // before anything draws, so start-up problems are caugh
 
 // Shows the right part of the app for whoever is signed in. Anything else redirects to the first allowed screen.
 /** @step Pick the app for this role  @layer client   Members get the member app; owners and trainers get the staff app. */
-function Gate() {
+export function Gate() {
   const { status, me, preview } = useSession();
   const role = me?.profile.role;
   // which screen is open, by route pattern ("/(staff)/members/[id]"), never by the real ids or names in the address

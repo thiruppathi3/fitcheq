@@ -68,6 +68,19 @@
       + `<rect x="${x}" y="${y}" width="10" height="${NH}" fill="${bar}" clip-path="url(#${uid})"/>`;
   }
 
+  // an outline just outside the node, in the shape of the node: green if a test reaches it, red if none does (nothing when unknown)
+  const TESTED = '#1e8e3e', UNTESTED = '#d93025';
+  function testRing(n, x, y) {
+    if (n.testReach !== true && n.testReach !== false) return '';
+    const c = n.testReach ? TESTED : UNTESTED, p = 4.5;
+    const shape = (extra) => {
+      if (n.kind === 'portal') { const cut = 16; return `<polygon points="${x + cut},${y - p} ${x + NW - cut},${y - p} ${x + NW + p},${y + NH / 2} ${x + NW - cut},${y + NH + p} ${x + cut},${y + NH + p} ${x - p},${y + NH / 2}" fill="none" stroke="${c}" stroke-linejoin="round" ${extra}/>`; }
+      const rx = n.kind === 'entry' || n.kind === 'outcome' ? NH / 2 + p : 9 + p;
+      return `<rect x="${x - p}" y="${y - p}" width="${NW + 2 * p}" height="${NH + 2 * p}" rx="${rx}" fill="none" stroke="${c}" ${extra}/>`;
+    };
+    return `<g class="testring" aria-hidden="true">${shape('stroke-width="7" stroke-opacity=".16"')}${shape('stroke-width="2.2" stroke-opacity=".9"')}</g>`;
+  }
+
   function paneSvg(root, disp, side) {
     const nodes = layout(root), byId = new Map(nodes.map((p) => [p.n.id, p]));
     const dv = diffView(), parents = parentsOf(root);
@@ -120,7 +133,8 @@
       const sw = sel ? 3.5 : dv && status !== 'same' && status !== 'ancestor' ? 3 : 2;
       s += `<g class="node${sel ? ' sel' : ''}"${dv && (status === 'same') ? ' opacity=".72"' : ''} data-id="${esc(n.id)}" tabindex="0" role="button" aria-label="${esc(n.symbol || n.label)}${p.hidden ? ', ' + p.hidden + ' hidden steps' : ''}">`;
       s += `<title>${esc(n.symbol ? n.symbol + ': ' : '')}${esc(n.label)}${n.description ? ' — ' + esc(n.description) : ''}</title>`;
-      if (sel) s += `<rect x="${x - 5}" y="${y - 5}" width="${NW + 10}" height="${NH + 10}" rx="${n.kind === 'step' ? 13 : NH / 2 + 5}" fill="none" stroke="#1a73e8" stroke-opacity=".35" stroke-width="5"/>`;
+      s += testRing(n, x, y);
+      if (sel) s += `<rect x="${x - 10}" y="${y - 10}" width="${NW + 20}" height="${NH + 20}" rx="${n.kind === 'step' ? 19 : NH / 2 + 10}" fill="none" stroke="#1a73e8" stroke-opacity=".35" stroke-width="5"/>`;
       s += nodeShape(n, x, y, fill, sel ? '#1a73e8' : stroke, sw, `${side}-${i}`);
       const tx = x + (n.kind === 'step' ? 22 : 42), name = n.symbol || n.label, mono = n.symbol ? ' font-family="ui-monospace,SFMono-Regular,Menlo,monospace"' : '';
       const room = n.kind === 'step' ? 27 : 22;
@@ -149,7 +163,8 @@
     const layers = Object.entries(LAYER).map(([k, v]) => `<span><i class="sw" style="background:${v}"></i>${k}</span>`).join('');
     const shapes = `<span><i class="sh pill dark"></i>start</span><span><i class="sh rect"></i>step</span><span><i class="sh hex"></i>another flow</span><span><i class="sh pill okc"></i>done</span><span><i class="sh pill errc"></i>error</span>`;
     const stat = diffView() ? '<span><i class="area"></i>changed area</span>' + Object.entries(STATUS).map(([k, v]) => `<span><i class="dot" style="background:${v[1]}">${v[2]}</i>${k}</span>`).join('') : '';
-    return `<div class="legend"><b>Layer</b> ${layers}<b>Shape</b> ${shapes}${stat ? '<b>Change</b> ' + stat : ''}</div>`;
+    const tests = '<span><i class="ring ok"></i>tested</span><span><i class="ring no"></i>no test</span><span class="mut">no ring: unknown</span>';
+    return `<div class="legend"><b>Layer</b> ${layers}<b>Shape</b> ${shapes}<b>Tests</b> ${tests}${stat ? '<b>Change</b> ' + stat : ''}</div>`;
   };
 
   function render() {
