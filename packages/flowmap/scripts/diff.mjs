@@ -4,9 +4,10 @@
 //   <out-dir>/base.flow.json, head.flow.json, diff.json and diff.html (before on top, after below, the changed area shaded).
 // Informational: exits 0 unless a flow could not be extracted, or --fail-on-change is given and something changed.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
 import { diffFlows } from '../src/diff.mjs';
-import { extractFromRef } from '../src/extract/fromRef.mjs';
+import { extractFromRef, globFolder } from '../src/extract/fromRef.mjs';
 import { extractTypeScript } from '../src/extract/typescript.mjs';
 import { renderHtml } from '../src/render.mjs';
 import { collectSnippets, fromDisk, fromGit } from '../src/snippets.mjs';
@@ -50,5 +51,13 @@ for (const f of diff.flows) {
   for (const d of f.deviations) console.log(`     ${mark[d.change] ?? '?'} ${d.change.padEnd(8)} ${d.pathLabels.join(' › ')}${d.testReach === false ? '   (no test)' : ''}`);
 }
 console.log(`wrote ${outDir}/diff.html (and diff.json, base.flow.json, head.flow.json)`);
+// changed code that no flow covers: the map cannot show it, so a reviewer must read these lines
+const gitDiff = spawnSync('git', ['diff', '--relative', '--name-only', baseRef, ...(headRef ? [headRef] : [])], { cwd: root, encoding: 'utf8' });
+if (gitDiff.status === 0) {
+  const folders = (config.sources?.include ?? []).map(globFolder);
+  const mapped = new Set([base.doc, head.doc].flatMap((d) => d.flows.flatMap((f) => { const out = []; (function w(n) { out.push(n.source.file); n.children.forEach(w); })(f.root); return out; })));
+  const uncovered = gitDiff.stdout.split('\n').filter((f) => /\.(tsx?|mjs|js)$/.test(f) && !/\.test\./.test(f) && folders.some((d) => !d || f.startsWith(d + '/')) && !mapped.has(f));
+  if (uncovered.length) console.log(`not covered by any flow (read these lines yourself): ${uncovered.length} file(s)\n` + uncovered.slice(0, 15).map((f) => '  ' + f).join('\n') + (uncovered.length > 15 ? `\n  ... and ${uncovered.length - 15} more` : ''));
+}
 const changed = s.added + s.removed + s.changed + s.moved > 0;
 process.exit(args.includes('--fail-on-change') && changed ? 1 : 0);

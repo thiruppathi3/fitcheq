@@ -9,10 +9,12 @@
     "node": ">=20"
   },
   "files": [
+    "LICENSE",
+    "README.md",
+    "docs",
     "schemas",
     "scripts",
-    "README.md",
-    "LICENSE"
+    "skills"
   ],
   "scripts": {
     "test": "node --test test/*.test.mjs",

@@ -25,6 +25,7 @@ before(() => {
   writeFileSync(price, readFileSync(price, 'utf8').replace('Math.round(subtotal * r)', 'Math.floor(subtotal * r)'));
   const order = join(repo, 'src/checkout/placeOrder.ts');
   writeFileSync(order, readFileSync(order, 'utf8').replace("  const discount = applyDiscounts(subtotal, cart.coupons);", "  const discount = applyDiscounts(subtotal, cart.coupons);\n  rememberQuote(subtotal);").replace("import { saveOrder }", "import { rememberQuote } from '@/lib/price';\nimport { saveOrder }"));
+  writeFileSync(join(repo, 'src/lib/untagged.ts'), 'export const untagged = 1;\n');   // a changed file that no flow covers
   git('add', '-A'); git('commit', '-q', '-m', 'change');
 });
 after(() => rmSync(repo, { recursive: true, force: true }));
@@ -63,6 +64,7 @@ test('a ref that does not exist is a clear error', () => {
 test('the command writes diff.json, the two documents and a page, and compares against the working tree by default', () => {
   const out = join(repo, 'out');
   writeFileSync(join(repo, 'src/lib/orders.ts'), readFileSync(join(repo, 'src/lib/orders.ts'), 'utf8').replace("'order-' + total", "'order:' + total"));   // an uncommitted change
+  writeFileSync(join(repo, 'src/lib/untagged.ts'), 'export const untagged = 2;\n');   // an uncommitted change to a file no flow covers
   const r = spawnSync('node', [script, '--base', 'HEAD', '--root', repo, '--out-dir', out], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
   for (const f of ['diff.json', 'diff.html', 'base.flow.json', 'head.flow.json']) assert.ok(existsSync(join(out, f)), f);
@@ -70,5 +72,7 @@ test('the command writes diff.json, the two documents and a page, and compares a
   assert.equal(diff.head.ref, 'working tree');
   assert.deepEqual(diff.flows.find((x) => x.flowId === 'checkout/placeOrder').deviations.map((d) => [d.change, d.pathLabels.at(-1)]), [['changed', 'saveOrder']]);
   assert.match(r.stdout, /~1 changed/);
+  assert.match(r.stdout, /not covered by any flow[^\n]*\n\s+src\/lib\/untagged\.ts/);
+  assert.equal(/not covered[\s\S]*src\/lib\/price\.ts/.test(r.stdout), false);   // a file that a flow's steps point at is covered
   assert.equal(spawnSync('node', [script, '--base', 'HEAD', '--root', repo, '--out-dir', out, '--fail-on-change']).status, 1);
 });

@@ -9,7 +9,7 @@ Flow maps live in `docs/flowmap/` and are committed on purpose, so nobody has to
 - `<name>.flow.json` is the map (steps, code names, descriptions, `file:line–endLine`, a hash of those lines, test reach).
 - `<name>.map.html` is its page. It is generated from the JSON and the code; never edit it by hand.
 
-Until the extractor exists (plan Phase 4) the JSON is hand-mapped, so keeping it right is a judgement, not a regenerate.
+The committed maps are hand-mapped, so keeping one right is a judgement, not a regenerate. (Code that carries `@flow` / `@step` tags can also be extracted with `npm run flowmap:extract`; see the `flowmap-author` skill.)
 
 ## Steps
 1. Run `npm run flowmap:check`. If it says "up to date", stop.
