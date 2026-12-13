@@ -1,0 +1,370 @@
+{
+  "schemaVersion": 1,
+  "generator": {
+    "name": "hand-mapped",
+    "version": "0.0.0"
+  },
+  "project": "Fitcheq",
+  "flows": [
+    {
+      "id": "daily/markMyMeal",
+      "label": "Mark my meal as had or skipped",
+      "feature": "Daily follow-up",
+      "actor": "Member",
+      "description": "A member marks a meal as had or skipped. Tapping the same choice again clears it. The screen shows their progress toward the goal at once.",
+      "trigger": {
+        "type": "tap",
+        "text": "Had / Skipped"
+      },
+      "touches": [
+        "Meal"
+      ],
+      "root": {
+        "id": "mealEntry",
+        "kind": "entry",
+        "label": "Tap “Had” or “Skipped”",
+        "symbol": "onMeal",
+        "source": {
+          "file": "native/src/screens/member/TodayScreen.tsx",
+          "line": 25,
+          "endLine": 25
+        },
+        "children": [
+          {
+            "id": "setMealCall",
+            "kind": "step",
+            "label": "Save the choice, or clear it if it was already set",
+            "symbol": "setMeal",
+            "layer": "api",
+            "source": {
+              "file": "native/src/data/member.ts",
+              "line": 66,
+              "endLine": 75
+            },
+            "children": [
+              {
+                "id": "showMealError",
+                "kind": "outcome",
+                "label": "Show the error message",
+                "outcome": "error",
+                "edgeLabel": "refused or failed",
+                "source": {
+                  "file": "native/src/screens/member/TodayScreen.tsx",
+                  "line": 34,
+                  "endLine": 34
+                },
+                "children": [],
+                "hash": "3c5c4a2acba4f187"
+              },
+              {
+                "id": "workOutGoalProgress",
+                "kind": "step",
+                "label": "Work out how far they are toward the goal",
+                "symbol": "goalOf",
+                "layer": "business",
+                "edgeLabel": "saved",
+                "source": {
+                  "file": "native/src/data/member.ts",
+                  "line": 62,
+                  "endLine": 62
+                },
+                "children": [
+                  {
+                    "id": "mealLogged",
+                    "kind": "outcome",
+                    "label": "Say Logged with the percent to goal, or Marked as skipped",
+                    "outcome": "ok",
+                    "edgeLabel": "marked",
+                    "source": {
+                      "file": "native/src/screens/member/TodayScreen.tsx",
+                      "line": 32,
+                      "endLine": 32
+                    },
+                    "children": [],
+                    "hash": "dfbd7d15ffdc408a"
+                  }
+                ],
+                "hash": "11cf3415d6c632b1"
+              }
+            ],
+            "hash": "ab2b13daa3b2923a"
+          }
+        ],
+        "hash": "ee5815227774bfce"
+      }
+    },
+    {
+      "id": "daily/markMyWorkout",
+      "label": "Mark my workout as done or skipped",
+      "feature": "Daily follow-up",
+      "actor": "Member",
+      "description": "A member marks today’s workout as done or skipped. Pressing the state that is already set clears it.",
+      "trigger": {
+        "type": "tap",
+        "text": "Done / Skipped"
+      },
+      "touches": [
+        "Workout"
+      ],
+      "root": {
+        "id": "workoutTickEntry",
+        "kind": "entry",
+        "label": "Tap “Done” or “Skipped”",
+        "symbol": "onWorkout",
+        "source": {
+          "file": "native/src/screens/member/TodayScreen.tsx",
+          "line": 36,
+          "endLine": 36
+        },
+        "children": [
+          {
+            "id": "markMyWorkoutCall",
+            "kind": "step",
+            "label": "Save the new state with the database function",
+            "symbol": "markWorkout",
+            "layer": "api",
+            "source": {
+              "file": "native/src/data/member.ts",
+              "line": 78,
+              "endLine": 79
+            },
+            "children": [
+              {
+                "id": "showWorkoutTickError",
+                "kind": "outcome",
+                "label": "Show the error message",
+                "outcome": "error",
+                "edgeLabel": "refused or failed",
+                "source": {
+                  "file": "native/src/screens/member/TodayScreen.tsx",
+                  "line": 38,
+                  "endLine": 38
+                },
+                "children": [],
+                "hash": "e3c9d31a235f2482"
+              },
+              {
+                "id": "myWorkoutMarked",
+                "kind": "outcome",
+                "label": "Say Workout done, Marked as skipped or Cleared",
+                "outcome": "ok",
+                "edgeLabel": "marked",
+                "source": {
+                  "file": "native/src/screens/member/TodayScreen.tsx",
+                  "line": 38,
+                  "endLine": 38
+                },
+                "children": [],
+                "hash": "e3c9d31a235f2482"
+              }
+            ],
+            "hash": "663e03ac11118ada"
+          }
+        ],
+        "hash": "76ed56560f6edc9b"
+      }
+    },
+    {
+      "id": "daily/logMyWeight",
+      "label": "Log my weight",
+      "feature": "Daily follow-up",
+      "actor": "Member",
+      "description": "A member records today’s weight. One weight a day: a second one replaces the first. Their trainer sees it.",
+      "trigger": {
+        "type": "tap",
+        "text": "Save"
+      },
+      "touches": [
+        "Weight"
+      ],
+      "root": {
+        "id": "myWeightEntry",
+        "kind": "entry",
+        "label": "Tap “Save” under the weight box",
+        "symbol": "submitWeight",
+        "source": {
+          "file": "native/src/screens/member/ProgressScreen.tsx",
+          "line": 35,
+          "endLine": 35
+        },
+        "children": [
+          {
+            "id": "checkMyWeight",
+            "kind": "step",
+            "label": "Check the weight is sensible",
+            "symbol": "saveWeight (checks)",
+            "layer": "client",
+            "source": {
+              "file": "native/src/data/member.ts",
+              "line": 83,
+              "endLine": 85
+            },
+            "children": [
+              {
+                "id": "showMyWeightProblem",
+                "kind": "outcome",
+                "label": "Show what is wrong",
+                "outcome": "error",
+                "edgeLabel": "out of range",
+                "source": {
+                  "file": "native/src/data/member.ts",
+                  "line": 84,
+                  "endLine": 84
+                },
+                "children": [],
+                "hash": "07f796823f295234"
+              },
+              {
+                "id": "saveMyWeightCall",
+                "kind": "step",
+                "label": "Save today’s weight",
+                "symbol": "saveWeight",
+                "layer": "api",
+                "edgeLabel": "ok",
+                "source": {
+                  "file": "native/src/data/member.ts",
+                  "line": 87,
+                  "endLine": 88
+                },
+                "children": [
+                  {
+                    "id": "showMyWeightError",
+                    "kind": "outcome",
+                    "label": "Show the error message",
+                    "outcome": "error",
+                    "edgeLabel": "refused or failed",
+                    "source": {
+                      "file": "native/src/screens/member/ProgressScreen.tsx",
+                      "line": 37,
+                      "endLine": 37
+                    },
+                    "children": [],
+                    "hash": "0e2e83b19921298d"
+                  },
+                  {
+                    "id": "myWeightSaved",
+                    "kind": "outcome",
+                    "label": "Say Weight saved and update the chart",
+                    "outcome": "ok",
+                    "edgeLabel": "saved",
+                    "source": {
+                      "file": "native/src/screens/member/ProgressScreen.tsx",
+                      "line": 37,
+                      "endLine": 37
+                    },
+                    "children": [],
+                    "hash": "0e2e83b19921298d"
+                  }
+                ],
+                "hash": "07da3985635d86c8"
+              }
+            ],
+            "hash": "3e0a435d4d8d4384"
+          }
+        ],
+        "hash": "b7a3e9e2df9d0eb4"
+      }
+    },
+    {
+      "id": "daily/updateMyGoal",
+      "label": "Update my goal",
+      "feature": "Daily follow-up",
+      "actor": "Member",
+      "description": "A member changes their diet type, goal, target weight or height. Their trainer sees it.",
+      "trigger": {
+        "type": "tap",
+        "text": "Save my goal"
+      },
+      "touches": [
+        "Member"
+      ],
+      "root": {
+        "id": "myGoalEntry",
+        "kind": "entry",
+        "label": "Tap “Save my goal”",
+        "symbol": "submitGoal",
+        "source": {
+          "file": "native/src/screens/member/ProgressScreen.tsx",
+          "line": 90,
+          "endLine": 90
+        },
+        "children": [
+          {
+            "id": "checkMyGoal",
+            "kind": "step",
+            "label": "Check the target weight and height",
+            "symbol": "saveGoal (checks)",
+            "layer": "client",
+            "source": {
+              "file": "native/src/data/member.ts",
+              "line": 91,
+              "endLine": 95
+            },
+            "children": [
+              {
+                "id": "showMyGoalProblem",
+                "kind": "outcome",
+                "label": "Show what is wrong",
+                "outcome": "error",
+                "edgeLabel": "out of range",
+                "source": {
+                  "file": "native/src/data/member.ts",
+                  "line": 94,
+                  "endLine": 94
+                },
+                "children": [],
+                "hash": "f3da875daf294766"
+              },
+              {
+                "id": "saveMyGoalCall",
+                "kind": "step",
+                "label": "Save with the database function",
+                "symbol": "saveGoal",
+                "layer": "api",
+                "edgeLabel": "ok",
+                "source": {
+                  "file": "native/src/data/member.ts",
+                  "line": 96,
+                  "endLine": 96
+                },
+                "children": [
+                  {
+                    "id": "showMyGoalError",
+                    "kind": "outcome",
+                    "label": "Show the error message",
+                    "outcome": "error",
+                    "edgeLabel": "refused or failed",
+                    "source": {
+                      "file": "native/src/screens/member/ProgressScreen.tsx",
+                      "line": 41,
+                      "endLine": 41
+                    },
+                    "children": [],
+                    "hash": "0d977b08806c27b9"
+                  },
+                  {
+                    "id": "myGoalSaved",
+                    "kind": "outcome",
+                    "label": "Say Saved: your trainer sees it now",
+                    "outcome": "ok",
+                    "edgeLabel": "saved",
+                    "source": {
+                      "file": "native/src/screens/member/ProgressScreen.tsx",
+                      "line": 41,
+                      "endLine": 41
+                    },
+                    "children": [],
+                    "hash": "0d977b08806c27b9"
+                  }
+                ],
+                "hash": "dd47a4876d6623de"
+              }
+            ],
+            "hash": "c51c7f36e708c6d5"
+          }
+        ],
+        "hash": "33a03075c8a8d6ba"
+      }
+    }
+  ]
+}

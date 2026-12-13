@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Whole-application page: the config key `overviewPage` makes `sync` write one page with every committed flow grouped as application > actor > feature > flow > steps (flows closed until clicked, portals jump to their target flow); `check` reports it when missing or out of date, and reports a flow id used in two map files. Viewer: an overview mode, flow labels without the redundant `(actor)` suffix there, a larger label room on flow nodes.
 - **Renamed from `flowmap` to `flowdelta`** (the change in the flow). Folder, config file (`flowdelta.config.json`), npm scripts (`flowdelta:*`), the generator name in extracted maps (`flowdelta-typescript`), the skills (`flowdelta-author`, `flowdelta-review`), the ESLint rule prefix (`flowdelta/…`), the maps folder (`docs/flowdelta/`) and the scratch folder (`.flowdelta/`) all follow. The tags (`@flow`, `@step`, …) and the schemas' contents are unchanged. Earlier entries below were written before the rename.
 - Phase 1: module skeleton, `flow.json` / `diff.json` / config v1 schemas, validator, portability check.
 - Phase 4: TypeScript extractor (`scripts/extract.mjs`, ts-morph) reads `@flow` / `@step` tags and inline `@outcome` / `@when` / `@calls` / `@links` comments and writes a valid `flow.json`; config gains optional `tsconfig`.

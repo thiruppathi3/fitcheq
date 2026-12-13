@@ -9,16 +9,18 @@ import { checkMaps } from '../src/maps.mjs';
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
 const dir = opt('--dir', 'docs/flowdelta'), root = opt('--root', '.');
-const checked = checkMaps(dir, root);
-const { files, results } = checked;
 const configFile = opt('--config', join(root, 'flowdelta.config.json'));
-const drift = existsSync(configFile) ? await extractedDrift(files, root, JSON.parse(readFileSync(configFile, 'utf8'))) : [];
+const config = existsSync(configFile) ? JSON.parse(readFileSync(configFile, 'utf8')) : null;
+const checked = checkMaps(dir, root, config);
+const { files, results } = checked;
+const drift = config ? await extractedDrift(files, root, config) : [];
 const ok = checked.ok && !drift.length;
 if (!files.length) { console.log(`flowdelta: no maps in ${dir} (nothing to check)`); process.exit(0); }
 for (const r of results) {
   for (const s of r.stale) console.error(`  stale   ${r.file}: "${s.nodeId}" (${s.file}:${s.line}) ${s.reason}`);
   if (r.pageStatus !== 'ok') console.error(`  page    ${r.page} is ${r.pageStatus}`);
 }
+if (checked.overview && checked.overview.status !== 'ok') console.error(`  page    ${checked.overview.page} (the whole-application page) is ${checked.overview.status}${checked.overview.error ? ': ' + checked.overview.error : ''}`);
 for (const d of drift) console.error(`  drift   ${d.file}: "${d.flowId}" ${d.reason}\n          fix: ${d.fix}`);
 if (ok) { console.log(`flowdelta: ${files.length} map(s) up to date`); process.exit(0); }
 if (drift.length) console.error('\nA map written by the extractor must be regenerated, not edited: run the fix command shown above (add --coverage to keep its test flags).');

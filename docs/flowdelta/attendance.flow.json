@@ -1,0 +1,244 @@
+{
+  "schemaVersion": 1,
+  "generator": {
+    "name": "hand-mapped",
+    "version": "0.0.0"
+  },
+  "project": "Fitcheq",
+  "flows": [
+    {
+      "id": "attendance/remindMissedMember.owner",
+      "label": "Send a “we missed you” reminder (owner)",
+      "feature": "Attendance & re-engagement",
+      "actor": "Owner",
+      "description": "Staff send a member who has been away a “we missed you” message: on WhatsApp (and saved in the app), or in the app only. The saved reminder counts toward the trainer’s follow-up score.",
+      "trigger": {
+        "type": "tap",
+        "text": "Remind"
+      },
+      "touches": [
+        "Member"
+      ],
+      "root": {
+        "id": "missedEntry",
+        "kind": "entry",
+        "label": "Tap “Remind” (or “WhatsApp reminder” on the member’s page)",
+        "symbol": "Attendance → onRemind",
+        "source": {
+          "file": "native/src/screens/staff/OverviewScreen.tsx",
+          "line": 67,
+          "endLine": 67
+        },
+        "children": [
+          {
+            "id": "writeMissedMessage",
+            "kind": "step",
+            "label": "Write the message from how long they have been away",
+            "symbol": "actOf",
+            "layer": "business",
+            "source": {
+              "file": "native/src/sheets/MissedSheet.tsx",
+              "line": 21,
+              "endLine": 25
+            },
+            "children": [
+              {
+                "id": "recordMissedReminder",
+                "kind": "step",
+                "label": "Save the reminder in the member’s app",
+                "symbol": "record",
+                "layer": "api",
+                "edgeLabel": "tap “Send in app”",
+                "source": {
+                  "file": "native/src/sheets/MissedSheet.tsx",
+                  "line": 28,
+                  "endLine": 30
+                },
+                "children": [
+                  {
+                    "id": "showMissedError",
+                    "kind": "outcome",
+                    "label": "Show the error message",
+                    "outcome": "error",
+                    "edgeLabel": "refused or failed",
+                    "source": {
+                      "file": "native/src/sheets/MissedSheet.tsx",
+                      "line": 38,
+                      "endLine": 38
+                    },
+                    "children": [],
+                    "hash": "eb2df7891cdee557"
+                  },
+                  {
+                    "id": "missedSentInApp",
+                    "kind": "outcome",
+                    "label": "Close and say Reminder sent in the app",
+                    "outcome": "ok",
+                    "edgeLabel": "sent",
+                    "source": {
+                      "file": "native/src/sheets/MissedSheet.tsx",
+                      "line": 38,
+                      "endLine": 38
+                    },
+                    "children": [],
+                    "hash": "eb2df7891cdee557"
+                  }
+                ],
+                "hash": "8c41cbb5ec718d9e"
+              },
+              {
+                "id": "openMissedWhatsApp",
+                "kind": "step",
+                "label": "Open WhatsApp with the message, then save the reminder",
+                "symbol": "whatsapp",
+                "layer": "client",
+                "edgeLabel": "tap “WhatsApp”",
+                "source": {
+                  "file": "native/src/sheets/MissedSheet.tsx",
+                  "line": 32,
+                  "endLine": 34
+                },
+                "children": [
+                  {
+                    "id": "missedSentOnWhatsApp",
+                    "kind": "outcome",
+                    "label": "Close and say Reminder sent",
+                    "outcome": "ok",
+                    "edgeLabel": "sent",
+                    "source": {
+                      "file": "native/src/sheets/MissedSheet.tsx",
+                      "line": 34,
+                      "endLine": 34
+                    },
+                    "children": [],
+                    "hash": "4d892398099ee39a"
+                  }
+                ],
+                "hash": "0fd177c9ad78e749"
+              }
+            ],
+            "hash": "14eccb3cff0cf326"
+          }
+        ],
+        "hash": "9546ca419f9aef2e"
+      }
+    },
+    {
+      "id": "attendance/remindMissedMember.trainer",
+      "label": "Send a “we missed you” reminder (trainer)",
+      "feature": "Attendance & re-engagement",
+      "actor": "Trainer",
+      "description": "Staff send a member who has been away a “we missed you” message: on WhatsApp (and saved in the app), or in the app only. The saved reminder counts toward the trainer’s follow-up score.",
+      "trigger": {
+        "type": "tap",
+        "text": "Remind"
+      },
+      "touches": [
+        "Member"
+      ],
+      "root": {
+        "id": "missedEntry",
+        "kind": "entry",
+        "label": "Tap “Remind” (or “WhatsApp reminder” on the member’s page)",
+        "symbol": "Attendance → onRemind",
+        "source": {
+          "file": "native/src/screens/staff/TodayScreen.tsx",
+          "line": 30,
+          "endLine": 30
+        },
+        "children": [
+          {
+            "id": "writeMissedMessage",
+            "kind": "step",
+            "label": "Write the message from how long they have been away",
+            "symbol": "actOf",
+            "layer": "business",
+            "source": {
+              "file": "native/src/sheets/MissedSheet.tsx",
+              "line": 21,
+              "endLine": 25
+            },
+            "children": [
+              {
+                "id": "recordMissedReminder",
+                "kind": "step",
+                "label": "Save the reminder in the member’s app",
+                "symbol": "record",
+                "layer": "api",
+                "edgeLabel": "tap “Send in app”",
+                "source": {
+                  "file": "native/src/sheets/MissedSheet.tsx",
+                  "line": 28,
+                  "endLine": 30
+                },
+                "children": [
+                  {
+                    "id": "showMissedError",
+                    "kind": "outcome",
+                    "label": "Show the error message",
+                    "outcome": "error",
+                    "edgeLabel": "refused or failed",
+                    "source": {
+                      "file": "native/src/sheets/MissedSheet.tsx",
+                      "line": 38,
+                      "endLine": 38
+                    },
+                    "children": [],
+                    "hash": "eb2df7891cdee557"
+                  },
+                  {
+                    "id": "missedSentInApp",
+                    "kind": "outcome",
+                    "label": "Close and say Reminder sent in the app",
+                    "outcome": "ok",
+                    "edgeLabel": "sent",
+                    "source": {
+                      "file": "native/src/sheets/MissedSheet.tsx",
+                      "line": 38,
+                      "endLine": 38
+                    },
+                    "children": [],
+                    "hash": "eb2df7891cdee557"
+                  }
+                ],
+                "hash": "8c41cbb5ec718d9e"
+              },
+              {
+                "id": "openMissedWhatsApp",
+                "kind": "step",
+                "label": "Open WhatsApp with the message, then save the reminder",
+                "symbol": "whatsapp",
+                "layer": "client",
+                "edgeLabel": "tap “WhatsApp”",
+                "source": {
+                  "file": "native/src/sheets/MissedSheet.tsx",
+                  "line": 32,
+                  "endLine": 34
+                },
+                "children": [
+                  {
+                    "id": "missedSentOnWhatsApp",
+                    "kind": "outcome",
+                    "label": "Close and say Reminder sent",
+                    "outcome": "ok",
+                    "edgeLabel": "sent",
+                    "source": {
+                      "file": "native/src/sheets/MissedSheet.tsx",
+                      "line": 34,
+                      "endLine": 34
+                    },
+                    "children": [],
+                    "hash": "4d892398099ee39a"
+                  }
+                ],
+                "hash": "0fd177c9ad78e749"
+              }
+            ],
+            "hash": "14eccb3cff0cf326"
+          }
+        ],
+        "hash": "b30e8df1db5d7478"
+      }
+    }
+  ]
+}

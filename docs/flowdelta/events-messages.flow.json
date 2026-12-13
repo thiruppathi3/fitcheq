@@ -1,0 +1,358 @@
+{
+  "schemaVersion": 1,
+  "generator": {
+    "name": "hand-mapped",
+    "version": "0.0.0"
+  },
+  "project": "Fitcheq",
+  "flows": [
+    {
+      "id": "events-messages/saveEvent",
+      "label": "Save an event",
+      "feature": "Events & messages",
+      "actor": "Owner",
+      "description": "The owner adds an event or edits one. A new event can also be sent to every member as a message. These pages are switched off in the menu for now; the code and routes are still there.",
+      "trigger": {
+        "type": "tap",
+        "text": "New event"
+      },
+      "touches": [
+        "Event",
+        "Notice"
+      ],
+      "root": {
+        "id": "eventEntry",
+        "kind": "entry",
+        "label": "Tap “New event” (or “Edit”)",
+        "symbol": "EventsScreen → setOpen",
+        "source": {
+          "file": "native/src/screens/staff/EventsScreen.tsx",
+          "line": 23,
+          "endLine": 23
+        },
+        "children": [
+          {
+            "id": "checkEvent",
+            "kind": "step",
+            "label": "Check the title and the date",
+            "symbol": "save",
+            "layer": "client",
+            "edgeLabel": "tap “Save”",
+            "source": {
+              "file": "native/src/sheets/EventSheet.tsx",
+              "line": 20,
+              "endLine": 22
+            },
+            "children": [
+              {
+                "id": "showEventProblem",
+                "kind": "outcome",
+                "label": "Show what is wrong",
+                "outcome": "error",
+                "edgeLabel": "something is wrong",
+                "source": {
+                  "file": "native/src/sheets/EventSheet.tsx",
+                  "line": 21,
+                  "endLine": 21
+                },
+                "children": [],
+                "hash": "4d51e6c63f1b6342"
+              },
+              {
+                "id": "saveEventCall",
+                "kind": "step",
+                "label": "Save the event (a new one can also be sent as a message)",
+                "symbol": "saveEvent",
+                "layer": "api",
+                "edgeLabel": "ok",
+                "source": {
+                  "file": "native/src/data/settings.ts",
+                  "line": 42,
+                  "endLine": 45
+                },
+                "children": [
+                  {
+                    "id": "showEventError",
+                    "kind": "outcome",
+                    "label": "Show the error message",
+                    "outcome": "error",
+                    "edgeLabel": "refused or failed",
+                    "source": {
+                      "file": "native/src/sheets/EventSheet.tsx",
+                      "line": 24,
+                      "endLine": 24
+                    },
+                    "children": [],
+                    "hash": "5485f2e1920213e6"
+                  },
+                  {
+                    "id": "eventSaved",
+                    "kind": "outcome",
+                    "label": "Close the form, say Event saved, reload the list",
+                    "outcome": "ok",
+                    "edgeLabel": "saved",
+                    "source": {
+                      "file": "native/src/sheets/EventSheet.tsx",
+                      "line": 24,
+                      "endLine": 24
+                    },
+                    "children": [],
+                    "hash": "5485f2e1920213e6"
+                  }
+                ],
+                "hash": "5245274cca29f955"
+              }
+            ],
+            "hash": "38786c3396680db1"
+          }
+        ],
+        "hash": "e53d8f83f171f103"
+      }
+    },
+    {
+      "id": "events-messages/deleteEvent",
+      "label": "Delete an event",
+      "feature": "Events & messages",
+      "actor": "Owner",
+      "description": "The owner deletes an event. These pages are switched off in the menu for now; the code and routes are still there.",
+      "trigger": {
+        "type": "tap",
+        "text": "Delete"
+      },
+      "touches": [
+        "Event"
+      ],
+      "root": {
+        "id": "deleteEventEntry",
+        "kind": "entry",
+        "label": "Tap “Delete” on an event",
+        "symbol": "EventSheet → remove",
+        "source": {
+          "file": "native/src/sheets/EventSheet.tsx",
+          "line": 38,
+          "endLine": 38
+        },
+        "children": [
+          {
+            "id": "deleteEventCall",
+            "kind": "step",
+            "label": "Delete the event",
+            "symbol": "deleteEvent",
+            "layer": "api",
+            "source": {
+              "file": "native/src/data/settings.ts",
+              "line": 47,
+              "endLine": 47
+            },
+            "children": [
+              {
+                "id": "showDeleteEventError",
+                "kind": "outcome",
+                "label": "Show the error message",
+                "outcome": "error",
+                "edgeLabel": "refused or failed",
+                "source": {
+                  "file": "native/src/sheets/EventSheet.tsx",
+                  "line": 26,
+                  "endLine": 27
+                },
+                "children": [],
+                "hash": "5de36360c315947c"
+              },
+              {
+                "id": "eventDeleted",
+                "kind": "outcome",
+                "label": "Close the form, say Deleted, reload the list",
+                "outcome": "ok",
+                "edgeLabel": "deleted",
+                "source": {
+                  "file": "native/src/sheets/EventSheet.tsx",
+                  "line": 27,
+                  "endLine": 27
+                },
+                "children": [],
+                "hash": "38fbf4d90302c5e9"
+              }
+            ],
+            "hash": "3957ac0602933b52"
+          }
+        ],
+        "hash": "5b54f30c4e9926f9"
+      }
+    },
+    {
+      "id": "events-messages/sendMessage",
+      "label": "Send a message",
+      "feature": "Events & messages",
+      "actor": "Owner",
+      "description": "The owner sends a message to everyone, or to one member. It appears in the members’ apps. These pages are switched off in the menu for now; the code and routes are still there.",
+      "trigger": {
+        "type": "tap",
+        "text": "New message"
+      },
+      "touches": [
+        "Notice",
+        "Member"
+      ],
+      "root": {
+        "id": "messageEntry",
+        "kind": "entry",
+        "label": "Tap “New message”",
+        "symbol": "MessagesScreen → setOpen",
+        "source": {
+          "file": "native/src/screens/staff/MessagesScreen.tsx",
+          "line": 29,
+          "endLine": 29
+        },
+        "children": [
+          {
+            "id": "checkMessage",
+            "kind": "step",
+            "label": "Check the title is filled in",
+            "symbol": "send",
+            "layer": "client",
+            "edgeLabel": "tap “Send”",
+            "source": {
+              "file": "native/src/sheets/NoticeSheet.tsx",
+              "line": 17,
+              "endLine": 18
+            },
+            "children": [
+              {
+                "id": "showMessageProblem",
+                "kind": "outcome",
+                "label": "Show what is wrong",
+                "outcome": "error",
+                "edgeLabel": "no title",
+                "source": {
+                  "file": "native/src/sheets/NoticeSheet.tsx",
+                  "line": 18,
+                  "endLine": 18
+                },
+                "children": [],
+                "hash": "4d51e6c63f1b6342"
+              },
+              {
+                "id": "createNoticeCall",
+                "kind": "step",
+                "label": "Save the message for everyone, or for the chosen member",
+                "symbol": "createNotice",
+                "layer": "api",
+                "edgeLabel": "ok",
+                "source": {
+                  "file": "native/src/data/settings.ts",
+                  "line": 50,
+                  "endLine": 50
+                },
+                "children": [
+                  {
+                    "id": "showMessageError",
+                    "kind": "outcome",
+                    "label": "Show the error message",
+                    "outcome": "error",
+                    "edgeLabel": "refused or failed",
+                    "source": {
+                      "file": "native/src/sheets/NoticeSheet.tsx",
+                      "line": 20,
+                      "endLine": 20
+                    },
+                    "children": [],
+                    "hash": "8020283673c1738a"
+                  },
+                  {
+                    "id": "messageSent",
+                    "kind": "outcome",
+                    "label": "Close the form, say Sent, reload the list",
+                    "outcome": "ok",
+                    "edgeLabel": "sent",
+                    "source": {
+                      "file": "native/src/sheets/NoticeSheet.tsx",
+                      "line": 20,
+                      "endLine": 20
+                    },
+                    "children": [],
+                    "hash": "8020283673c1738a"
+                  }
+                ],
+                "hash": "27912ad998307c87"
+              }
+            ],
+            "hash": "c062cc71a6c91c60"
+          }
+        ],
+        "hash": "e18856d46ce2966b"
+      }
+    },
+    {
+      "id": "events-messages/deleteMessage",
+      "label": "Delete a message",
+      "feature": "Events & messages",
+      "actor": "Owner",
+      "description": "The owner deletes a message from the list. These pages are switched off in the menu for now; the code and routes are still there.",
+      "trigger": {
+        "type": "tap",
+        "text": "Delete"
+      },
+      "touches": [
+        "Notice"
+      ],
+      "root": {
+        "id": "deleteMessageEntry",
+        "kind": "entry",
+        "label": "Tap “Delete” on a message",
+        "symbol": "MessagesScreen → remove",
+        "source": {
+          "file": "native/src/screens/staff/MessagesScreen.tsx",
+          "line": 37,
+          "endLine": 37
+        },
+        "children": [
+          {
+            "id": "deleteNoticeCall",
+            "kind": "step",
+            "label": "Delete the message",
+            "symbol": "deleteNotice",
+            "layer": "api",
+            "source": {
+              "file": "native/src/data/settings.ts",
+              "line": 52,
+              "endLine": 52
+            },
+            "children": [
+              {
+                "id": "showDeleteMessageError",
+                "kind": "outcome",
+                "label": "Show the error message",
+                "outcome": "error",
+                "edgeLabel": "refused or failed",
+                "source": {
+                  "file": "native/src/screens/staff/MessagesScreen.tsx",
+                  "line": 23,
+                  "endLine": 23
+                },
+                "children": [],
+                "hash": "23ce447378f3e8cd"
+              },
+              {
+                "id": "messageDeleted",
+                "kind": "outcome",
+                "label": "Say Deleted and reload the list",
+                "outcome": "ok",
+                "edgeLabel": "deleted",
+                "source": {
+                  "file": "native/src/screens/staff/MessagesScreen.tsx",
+                  "line": 23,
+                  "endLine": 23
+                },
+                "children": [],
+                "hash": "23ce447378f3e8cd"
+              }
+            ],
+            "hash": "f40b323e3d24f851"
+          }
+        ],
+        "hash": "a16d4673ddf75d5f"
+      }
+    }
+  ]
+}

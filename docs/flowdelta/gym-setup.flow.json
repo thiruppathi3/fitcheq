@@ -1,0 +1,284 @@
+{
+  "schemaVersion": 1,
+  "generator": {
+    "name": "hand-mapped",
+    "version": "0.0.0"
+  },
+  "project": "Fitcheq",
+  "flows": [
+    {
+      "id": "gym-setup/saveGymDetails",
+      "label": "Save the gym’s details and opening hours",
+      "feature": "Gym setup",
+      "actor": "Owner",
+      "description": "The owner changes the gym’s name, address, phone, about text and opening hours. Members see them in their app.",
+      "trigger": {
+        "type": "tap",
+        "text": "Save gym details"
+      },
+      "touches": [
+        "Gym"
+      ],
+      "root": {
+        "id": "gymEntry",
+        "kind": "entry",
+        "label": "Tap “Save gym details”",
+        "symbol": "GymProfileScreen → save",
+        "source": {
+          "file": "native/src/screens/staff/GymProfileScreen.tsx",
+          "line": 75,
+          "endLine": 75
+        },
+        "children": [
+          {
+            "id": "checkGymForm",
+            "kind": "step",
+            "label": "Check the name and read the opening hours",
+            "symbol": "readHours",
+            "layer": "client",
+            "source": {
+              "file": "native/src/screens/staff/GymProfileScreen.tsx",
+              "line": 53,
+              "endLine": 56
+            },
+            "children": [
+              {
+                "id": "showGymProblem",
+                "kind": "outcome",
+                "label": "Show what is wrong",
+                "outcome": "error",
+                "edgeLabel": "name or hours wrong",
+                "source": {
+                  "file": "native/src/screens/staff/GymProfileScreen.tsx",
+                  "line": 54,
+                  "endLine": 54
+                },
+                "children": [],
+                "hash": "913a2f33752d9906"
+              },
+              {
+                "id": "saveGymCall",
+                "kind": "step",
+                "label": "Save the gym’s details",
+                "symbol": "saveGym",
+                "layer": "api",
+                "edgeLabel": "ok",
+                "source": {
+                  "file": "native/src/data/settings.ts",
+                  "line": 29,
+                  "endLine": 29
+                },
+                "children": [
+                  {
+                    "id": "showGymError",
+                    "kind": "outcome",
+                    "label": "Show the error message",
+                    "outcome": "error",
+                    "edgeLabel": "refused or failed",
+                    "source": {
+                      "file": "native/src/screens/staff/GymProfileScreen.tsx",
+                      "line": 59,
+                      "endLine": 59
+                    },
+                    "children": [],
+                    "hash": "70e67836a41fc429"
+                  },
+                  {
+                    "id": "gymSaved",
+                    "kind": "outcome",
+                    "label": "Say Gym details saved and update the screen",
+                    "outcome": "ok",
+                    "edgeLabel": "saved",
+                    "source": {
+                      "file": "native/src/screens/staff/GymProfileScreen.tsx",
+                      "line": 59,
+                      "endLine": 59
+                    },
+                    "children": [],
+                    "hash": "70e67836a41fc429"
+                  }
+                ],
+                "hash": "c1b260ff0982fb62"
+              }
+            ],
+            "hash": "4197fcf2cf068050"
+          }
+        ],
+        "hash": "3f70bc66da4ee426"
+      }
+    },
+    {
+      "id": "gym-setup/saveFacility",
+      "label": "Save a facility",
+      "feature": "Gym setup",
+      "actor": "Owner",
+      "description": "The owner adds a piece of equipment or an amenity, or edits one. Members see them in their app.",
+      "trigger": {
+        "type": "tap",
+        "text": "Add"
+      },
+      "touches": [
+        "Gym"
+      ],
+      "root": {
+        "id": "facilityEntry",
+        "kind": "entry",
+        "label": "Tap “Add” (or “Edit” on a facility)",
+        "symbol": "FacilitiesScreen → setOpen",
+        "source": {
+          "file": "native/src/screens/staff/FacilitiesScreen.tsx",
+          "line": 29,
+          "endLine": 29
+        },
+        "children": [
+          {
+            "id": "checkFacility",
+            "kind": "step",
+            "label": "Check the name and quantity",
+            "symbol": "save",
+            "layer": "client",
+            "edgeLabel": "tap “Save”",
+            "source": {
+              "file": "native/src/sheets/FacilitySheet.tsx",
+              "line": 20,
+              "endLine": 23
+            },
+            "children": [
+              {
+                "id": "showFacilityProblem",
+                "kind": "outcome",
+                "label": "Show what is wrong",
+                "outcome": "error",
+                "edgeLabel": "something is wrong",
+                "source": {
+                  "file": "native/src/sheets/FacilitySheet.tsx",
+                  "line": 21,
+                  "endLine": 21
+                },
+                "children": [],
+                "hash": "535aeeb74d24baf9"
+              },
+              {
+                "id": "saveFacilityCall",
+                "kind": "step",
+                "label": "Save the facility",
+                "symbol": "saveFacility",
+                "layer": "api",
+                "edgeLabel": "ok",
+                "source": {
+                  "file": "native/src/data/settings.ts",
+                  "line": 33,
+                  "endLine": 35
+                },
+                "children": [
+                  {
+                    "id": "showFacilityError",
+                    "kind": "outcome",
+                    "label": "Show the error message",
+                    "outcome": "error",
+                    "edgeLabel": "refused or failed",
+                    "source": {
+                      "file": "native/src/sheets/FacilitySheet.tsx",
+                      "line": 25,
+                      "endLine": 25
+                    },
+                    "children": [],
+                    "hash": "4034340c2e05e249"
+                  },
+                  {
+                    "id": "facilitySaved",
+                    "kind": "outcome",
+                    "label": "Close the form, say Saved, reload the list",
+                    "outcome": "ok",
+                    "edgeLabel": "saved",
+                    "source": {
+                      "file": "native/src/sheets/FacilitySheet.tsx",
+                      "line": 25,
+                      "endLine": 25
+                    },
+                    "children": [],
+                    "hash": "4034340c2e05e249"
+                  }
+                ],
+                "hash": "aaf8fb8ae7caaeac"
+              }
+            ],
+            "hash": "96334bb62423bda8"
+          }
+        ],
+        "hash": "f765b21c63fd2f3c"
+      }
+    },
+    {
+      "id": "gym-setup/deleteFacility",
+      "label": "Delete a facility",
+      "feature": "Gym setup",
+      "actor": "Owner",
+      "description": "The owner deletes a facility from the list.",
+      "trigger": {
+        "type": "tap",
+        "text": "Delete"
+      },
+      "touches": [
+        "Gym"
+      ],
+      "root": {
+        "id": "deleteFacilityEntry",
+        "kind": "entry",
+        "label": "Tap “Delete” on a facility",
+        "symbol": "FacilitySheet → remove",
+        "source": {
+          "file": "native/src/sheets/FacilitySheet.tsx",
+          "line": 39,
+          "endLine": 39
+        },
+        "children": [
+          {
+            "id": "deleteFacilityCall",
+            "kind": "step",
+            "label": "Delete the facility",
+            "symbol": "deleteFacility",
+            "layer": "api",
+            "source": {
+              "file": "native/src/data/settings.ts",
+              "line": 37,
+              "endLine": 37
+            },
+            "children": [
+              {
+                "id": "showDeleteFacilityError",
+                "kind": "outcome",
+                "label": "Show the error message",
+                "outcome": "error",
+                "edgeLabel": "refused or failed",
+                "source": {
+                  "file": "native/src/sheets/FacilitySheet.tsx",
+                  "line": 27,
+                  "endLine": 28
+                },
+                "children": [],
+                "hash": "b055b39f132bdc74"
+              },
+              {
+                "id": "facilityDeleted",
+                "kind": "outcome",
+                "label": "Close the form, say Deleted, reload the list",
+                "outcome": "ok",
+                "edgeLabel": "deleted",
+                "source": {
+                  "file": "native/src/sheets/FacilitySheet.tsx",
+                  "line": 28,
+                  "endLine": 28
+                },
+                "children": [],
+                "hash": "d7446833da81908c"
+              }
+            ],
+            "hash": "020c97ba7537eee4"
+          }
+        ],
+        "hash": "d1f4a6a71c697b12"
+      }
+    }
+  ]
+}

@@ -1,0 +1,822 @@
+{
+  "schemaVersion": 1,
+  "generator": {
+    "name": "hand-mapped",
+    "version": "0.0.0"
+  },
+  "project": "Fitcheq",
+  "flows": [
+    {
+      "id": "server/resetPasswordOnServer",
+      "label": "Reset a password (server)",
+      "feature": "Sign in & account",
+      "actor": "System",
+      "description": "The owner-only admin function sets a new password for a person in the same gym. Shared trial logins keep theirs.",
+      "trigger": {
+        "type": "action",
+        "text": "reset_password"
+      },
+      "touches": [
+        "Member",
+        "Trainer"
+      ],
+      "root": {
+        "id": "resetReq",
+        "kind": "entry",
+        "label": "reset_password request",
+        "symbol": "reset_password",
+        "source": {
+          "file": "supabase/functions/fitcheq-admin-users/index.ts",
+          "line": 78,
+          "endLine": 78
+        },
+        "children": [
+          {
+            "id": "checkCaller",
+            "kind": "step",
+            "label": "Check the caller is the signed-in owner",
+            "symbol": "Deno.serve (owner check)",
+            "layer": "auth",
+            "source": {
+              "file": "supabase/functions/fitcheq-admin-users/index.ts",
+              "line": 21,
+              "endLine": 25
+            },
+            "children": [
+              {
+                "id": "refuseNotOwner",
+                "kind": "outcome",
+                "label": "Refuse: sign in again / only the owner",
+                "outcome": "error",
+                "symbol": "json(error, 401/403)",
+                "edgeLabel": "not the owner",
+                "source": {
+                  "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                  "line": 23,
+                  "endLine": 25
+                },
+                "children": [],
+                "hash": "4afa2ee7a319194c"
+              },
+              {
+                "id": "checkResetLength",
+                "kind": "step",
+                "label": "Check the password length",
+                "symbol": "reset_password (password check)",
+                "layer": "business",
+                "source": {
+                  "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                  "line": 80,
+                  "endLine": 80
+                },
+                "children": [
+                  {
+                    "id": "refuseShort",
+                    "kind": "outcome",
+                    "label": "Refuse: at least 8 characters",
+                    "outcome": "error",
+                    "symbol": "json(error, 400)",
+                    "edgeLabel": "too short",
+                    "source": {
+                      "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                      "line": 80,
+                      "endLine": 80
+                    },
+                    "children": [],
+                    "hash": "baf7858c9a71bc02"
+                  },
+                  {
+                    "id": "resetSameGym",
+                    "kind": "step",
+                    "label": "Check the person is in the owner’s gym",
+                    "symbol": "sameGym",
+                    "layer": "auth",
+                    "source": {
+                      "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                      "line": 81,
+                      "endLine": 81
+                    },
+                    "children": [
+                      {
+                        "id": "resetSameGymRefuse",
+                        "kind": "outcome",
+                        "label": "Refuse: not found",
+                        "outcome": "error",
+                        "symbol": "json(error, 404)",
+                        "edgeLabel": "another gym",
+                        "source": {
+                          "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                          "line": 81,
+                          "endLine": 81
+                        },
+                        "children": [],
+                        "hash": "74219e21afdcc535"
+                      },
+                      {
+                        "id": "resetNotTrial",
+                        "kind": "step",
+                        "label": "Check it is not a shared trial login",
+                        "symbol": "isTrial",
+                        "layer": "business",
+                        "source": {
+                          "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                          "line": 82,
+                          "endLine": 82
+                        },
+                        "children": [
+                          {
+                            "id": "refuseTrial",
+                            "kind": "outcome",
+                            "label": "Refuse: trial logins keep their password",
+                            "outcome": "error",
+                            "symbol": "json(error, 400)",
+                            "edgeLabel": "trial login",
+                            "source": {
+                              "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                              "line": 82,
+                              "endLine": 82
+                            },
+                            "children": [],
+                            "hash": "276f07832c8db27d"
+                          },
+                          {
+                            "id": "setNewPassword",
+                            "kind": "step",
+                            "label": "Set the new password",
+                            "symbol": "auth.admin.updateUserById",
+                            "layer": "auth",
+                            "edgeLabel": "ok",
+                            "source": {
+                              "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                              "line": 83,
+                              "endLine": 83
+                            },
+                            "children": [
+                              {
+                                "id": "resetFailed",
+                                "kind": "outcome",
+                                "label": "Refuse: could not reset the password",
+                                "outcome": "error",
+                                "symbol": "json(error, 400)",
+                                "edgeLabel": "service refused",
+                                "source": {
+                                  "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                                  "line": 84,
+                                  "endLine": 84
+                                },
+                                "children": [],
+                                "hash": "f18434f32a69c54c"
+                              },
+                              {
+                                "id": "resetDone",
+                                "kind": "outcome",
+                                "label": "Return ok",
+                                "outcome": "ok",
+                                "symbol": "json({ ok: true })",
+                                "edgeLabel": "reset",
+                                "source": {
+                                  "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                                  "line": 84,
+                                  "endLine": 84
+                                },
+                                "children": [],
+                                "hash": "f18434f32a69c54c"
+                              }
+                            ],
+                            "hash": "226f318803780a19"
+                          }
+                        ],
+                        "hash": "276f07832c8db27d"
+                      }
+                    ],
+                    "hash": "74219e21afdcc535"
+                  }
+                ],
+                "hash": "baf7858c9a71bc02"
+              }
+            ],
+            "hash": "76073a39a83674ad"
+          }
+        ],
+        "hash": "c7b36515012583cf"
+      }
+    },
+    {
+      "id": "server/setActiveOnServer",
+      "label": "Switch a login on or off (server)",
+      "feature": "People",
+      "actor": "System",
+      "description": "The owner-only admin function marks a profile active or inactive and bans or unbans the sign-in account, so a switched-off person cannot sign in but keeps all their history.",
+      "trigger": {
+        "type": "action",
+        "text": "set_active"
+      },
+      "touches": [
+        "Member",
+        "Trainer"
+      ],
+      "root": {
+        "id": "activeReq",
+        "kind": "entry",
+        "label": "set_active request",
+        "symbol": "set_active",
+        "source": {
+          "file": "supabase/functions/fitcheq-admin-users/index.ts",
+          "line": 87,
+          "endLine": 87
+        },
+        "children": [
+          {
+            "id": "checkCaller",
+            "kind": "step",
+            "label": "Check the caller is the signed-in owner",
+            "symbol": "Deno.serve (owner check)",
+            "layer": "auth",
+            "source": {
+              "file": "supabase/functions/fitcheq-admin-users/index.ts",
+              "line": 21,
+              "endLine": 25
+            },
+            "children": [
+              {
+                "id": "refuseNotOwner",
+                "kind": "outcome",
+                "label": "Refuse: sign in again / only the owner",
+                "outcome": "error",
+                "symbol": "json(error, 401/403)",
+                "edgeLabel": "not the owner",
+                "source": {
+                  "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                  "line": 23,
+                  "endLine": 25
+                },
+                "children": [],
+                "hash": "4afa2ee7a319194c"
+              },
+              {
+                "id": "checkNotSelf",
+                "kind": "step",
+                "label": "Check it is not the owner’s own login",
+                "symbol": "set_active (self check)",
+                "layer": "business",
+                "source": {
+                  "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                  "line": 88,
+                  "endLine": 88
+                },
+                "children": [
+                  {
+                    "id": "refuseSelf",
+                    "kind": "outcome",
+                    "label": "Refuse: cannot switch off your own login",
+                    "outcome": "error",
+                    "symbol": "json(error, 400)",
+                    "edgeLabel": "own login",
+                    "source": {
+                      "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                      "line": 88,
+                      "endLine": 88
+                    },
+                    "children": [],
+                    "hash": "8701ba4d508e3003"
+                  },
+                  {
+                    "id": "activeSameGym",
+                    "kind": "step",
+                    "label": "Check the person is in the owner’s gym",
+                    "symbol": "sameGym",
+                    "layer": "auth",
+                    "source": {
+                      "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                      "line": 89,
+                      "endLine": 89
+                    },
+                    "children": [
+                      {
+                        "id": "activeSameGymRefuse",
+                        "kind": "outcome",
+                        "label": "Refuse: not found",
+                        "outcome": "error",
+                        "symbol": "json(error, 404)",
+                        "edgeLabel": "another gym",
+                        "source": {
+                          "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                          "line": 89,
+                          "endLine": 89
+                        },
+                        "children": [],
+                        "hash": "74219e21afdcc535"
+                      },
+                      {
+                        "id": "activeNotTrial",
+                        "kind": "step",
+                        "label": "Check it is not a shared trial login",
+                        "symbol": "isTrial",
+                        "layer": "business",
+                        "source": {
+                          "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                          "line": 90,
+                          "endLine": 90
+                        },
+                        "children": [
+                          {
+                            "id": "refuseTrialOff",
+                            "kind": "outcome",
+                            "label": "Refuse: trial logins stay on",
+                            "outcome": "error",
+                            "symbol": "json(error, 400)",
+                            "edgeLabel": "trial login",
+                            "source": {
+                              "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                              "line": 90,
+                              "endLine": 90
+                            },
+                            "children": [],
+                            "hash": "3deff0fde981c277"
+                          },
+                          {
+                            "id": "saveActive",
+                            "kind": "step",
+                            "label": "Save active or inactive on the profile",
+                            "symbol": "fq_profiles.update",
+                            "layer": "db",
+                            "edgeLabel": "ok",
+                            "source": {
+                              "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                              "line": 92,
+                              "endLine": 92
+                            },
+                            "children": [
+                              {
+                                "id": "banOrUnban",
+                                "kind": "step",
+                                "label": "Ban or unban the sign-in account",
+                                "symbol": "auth.admin.updateUserById",
+                                "layer": "auth",
+                                "source": {
+                                  "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                                  "line": 93,
+                                  "endLine": 93
+                                },
+                                "children": [
+                                  {
+                                    "id": "activeDone",
+                                    "kind": "outcome",
+                                    "label": "Return ok",
+                                    "outcome": "ok",
+                                    "symbol": "json({ ok: true })",
+                                    "edgeLabel": "done",
+                                    "source": {
+                                      "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                                      "line": 93,
+                                      "endLine": 94
+                                    },
+                                    "children": [],
+                                    "hash": "8f6e0e5a03883f19"
+                                  }
+                                ],
+                                "hash": "a8058768bf92a5dd"
+                              }
+                            ],
+                            "hash": "ffbd63666e720f4f"
+                          }
+                        ],
+                        "hash": "3deff0fde981c277"
+                      }
+                    ],
+                    "hash": "74219e21afdcc535"
+                  }
+                ],
+                "hash": "8701ba4d508e3003"
+              }
+            ],
+            "hash": "76073a39a83674ad"
+          }
+        ],
+        "hash": "4979d09f7320ac37"
+      }
+    },
+    {
+      "id": "server/updateUserOnServer",
+      "label": "Change a name or mobile number (server)",
+      "feature": "People",
+      "actor": "System",
+      "description": "The owner-only admin function changes a person’s name and mobile number. The number is also their login, so a new number changes the sign-in account too.",
+      "trigger": {
+        "type": "action",
+        "text": "update_user"
+      },
+      "touches": [
+        "Member",
+        "Trainer"
+      ],
+      "root": {
+        "id": "updateReq",
+        "kind": "entry",
+        "label": "update_user request",
+        "symbol": "update_user",
+        "source": {
+          "file": "supabase/functions/fitcheq-admin-users/index.ts",
+          "line": 98,
+          "endLine": 98
+        },
+        "children": [
+          {
+            "id": "checkCaller",
+            "kind": "step",
+            "label": "Check the caller is the signed-in owner",
+            "symbol": "Deno.serve (owner check)",
+            "layer": "auth",
+            "source": {
+              "file": "supabase/functions/fitcheq-admin-users/index.ts",
+              "line": 21,
+              "endLine": 25
+            },
+            "children": [
+              {
+                "id": "refuseNotOwner",
+                "kind": "outcome",
+                "label": "Refuse: sign in again / only the owner",
+                "outcome": "error",
+                "symbol": "json(error, 401/403)",
+                "edgeLabel": "not the owner",
+                "source": {
+                  "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                  "line": 23,
+                  "endLine": 25
+                },
+                "children": [],
+                "hash": "4afa2ee7a319194c"
+              },
+              {
+                "id": "updateSameGym",
+                "kind": "step",
+                "label": "Check the person is in the owner’s gym",
+                "symbol": "sameGym",
+                "layer": "auth",
+                "source": {
+                  "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                  "line": 99,
+                  "endLine": 99
+                },
+                "children": [
+                  {
+                    "id": "updateSameGymRefuse",
+                    "kind": "outcome",
+                    "label": "Refuse: not found",
+                    "outcome": "error",
+                    "symbol": "json(error, 404)",
+                    "edgeLabel": "another gym",
+                    "source": {
+                      "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                      "line": 99,
+                      "endLine": 99
+                    },
+                    "children": [],
+                    "hash": "74219e21afdcc535"
+                  },
+                  {
+                    "id": "checkNameAndNumber",
+                    "kind": "step",
+                    "label": "Check the name and the 10-digit number",
+                    "symbol": "update_user (checks)",
+                    "layer": "business",
+                    "source": {
+                      "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                      "line": 101,
+                      "endLine": 103
+                    },
+                    "children": [
+                      {
+                        "id": "refuseBadNameOrNumber",
+                        "kind": "outcome",
+                        "label": "Refuse: say what is wrong",
+                        "outcome": "error",
+                        "symbol": "json(error, 400)",
+                        "edgeLabel": "missing or wrong",
+                        "source": {
+                          "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                          "line": 102,
+                          "endLine": 103
+                        },
+                        "children": [],
+                        "hash": "bf4558c7a3dd761e"
+                      },
+                      {
+                        "id": "checkNumberChange",
+                        "kind": "step",
+                        "label": "If the number changed, check it is free and not a trial login",
+                        "symbol": "isTrial + number lookup",
+                        "layer": "business",
+                        "edgeLabel": "ok",
+                        "source": {
+                          "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                          "line": 104,
+                          "endLine": 107
+                        },
+                        "children": [
+                          {
+                            "id": "refuseNumber",
+                            "kind": "outcome",
+                            "label": "Refuse: trial login or number already used",
+                            "outcome": "error",
+                            "symbol": "json(error, 400)",
+                            "edgeLabel": "not allowed",
+                            "source": {
+                              "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                              "line": 105,
+                              "endLine": 107
+                            },
+                            "children": [],
+                            "hash": "d69887e62ae52dca"
+                          },
+                          {
+                            "id": "changeLoginNumber",
+                            "kind": "step",
+                            "label": "Change the sign-in account’s number",
+                            "symbol": "auth.admin.updateUserById",
+                            "layer": "auth",
+                            "edgeLabel": "number changed",
+                            "source": {
+                              "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                              "line": 108,
+                              "endLine": 109
+                            },
+                            "children": [
+                              {
+                                "id": "refuseNumberChange",
+                                "kind": "outcome",
+                                "label": "Refuse: could not change the number",
+                                "outcome": "error",
+                                "symbol": "json(error, 400)",
+                                "edgeLabel": "service refused",
+                                "source": {
+                                  "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                                  "line": 109,
+                                  "endLine": 109
+                                },
+                                "children": [],
+                                "hash": "4edc250e3886b766"
+                              },
+                              {
+                                "id": "saveNewProfile",
+                                "kind": "step",
+                                "label": "Save the name and number on the profile",
+                                "symbol": "fq_profiles.update",
+                                "layer": "db",
+                                "edgeLabel": "ok",
+                                "source": {
+                                  "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                                  "line": 111,
+                                  "endLine": 112
+                                },
+                                "children": [
+                                  {
+                                    "id": "refuseSave",
+                                    "kind": "outcome",
+                                    "label": "Refuse: could not save",
+                                    "outcome": "error",
+                                    "symbol": "json(error, 400)",
+                                    "edgeLabel": "failed",
+                                    "source": {
+                                      "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                                      "line": 112,
+                                      "endLine": 112
+                                    },
+                                    "children": [],
+                                    "hash": "73e63e7d63bfab2e"
+                                  },
+                                  {
+                                    "id": "updateDone",
+                                    "kind": "outcome",
+                                    "label": "Return ok",
+                                    "outcome": "ok",
+                                    "symbol": "json({ ok: true })",
+                                    "edgeLabel": "saved",
+                                    "source": {
+                                      "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                                      "line": 112,
+                                      "endLine": 112
+                                    },
+                                    "children": [],
+                                    "hash": "73e63e7d63bfab2e"
+                                  }
+                                ],
+                                "hash": "2abcb07f342568c6"
+                              }
+                            ],
+                            "hash": "d38d3fc1d6adc5ff"
+                          }
+                        ],
+                        "hash": "57548c2fc2865356"
+                      }
+                    ],
+                    "hash": "20650b586c05ea5d"
+                  }
+                ],
+                "hash": "74219e21afdcc535"
+              }
+            ],
+            "hash": "76073a39a83674ad"
+          }
+        ],
+        "hash": "fa0953a6493e58a6"
+      }
+    },
+    {
+      "id": "server/removeUserOnServer",
+      "label": "Remove a login (server)",
+      "feature": "People",
+      "actor": "System",
+      "description": "The owner-only admin function deletes a member’s or a trainer’s login for good. A trainer’s clients stay, with no trainer. The owner login and the shared trial logins cannot be removed.",
+      "trigger": {
+        "type": "action",
+        "text": "remove_user"
+      },
+      "touches": [
+        "Member",
+        "Trainer"
+      ],
+      "root": {
+        "id": "removeReq",
+        "kind": "entry",
+        "label": "remove_user request",
+        "symbol": "remove_user",
+        "source": {
+          "file": "supabase/functions/fitcheq-admin-users/index.ts",
+          "line": 116,
+          "endLine": 116
+        },
+        "children": [
+          {
+            "id": "checkCaller",
+            "kind": "step",
+            "label": "Check the caller is the signed-in owner",
+            "symbol": "Deno.serve (owner check)",
+            "layer": "auth",
+            "source": {
+              "file": "supabase/functions/fitcheq-admin-users/index.ts",
+              "line": 21,
+              "endLine": 25
+            },
+            "children": [
+              {
+                "id": "refuseNotOwner",
+                "kind": "outcome",
+                "label": "Refuse: sign in again / only the owner",
+                "outcome": "error",
+                "symbol": "json(error, 401/403)",
+                "edgeLabel": "not the owner",
+                "source": {
+                  "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                  "line": 23,
+                  "endLine": 25
+                },
+                "children": [],
+                "hash": "4afa2ee7a319194c"
+              },
+              {
+                "id": "checkNotSelfRemove",
+                "kind": "step",
+                "label": "Check it is not the owner themselves",
+                "symbol": "remove_user (self check)",
+                "layer": "business",
+                "source": {
+                  "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                  "line": 117,
+                  "endLine": 117
+                },
+                "children": [
+                  {
+                    "id": "refuseRemoveSelf",
+                    "kind": "outcome",
+                    "label": "Refuse: cannot remove yourself",
+                    "outcome": "error",
+                    "symbol": "json(error, 400)",
+                    "edgeLabel": "own login",
+                    "source": {
+                      "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                      "line": 117,
+                      "endLine": 117
+                    },
+                    "children": [],
+                    "hash": "96a1462cf37798c6"
+                  },
+                  {
+                    "id": "removeSameGym",
+                    "kind": "step",
+                    "label": "Check the person is in the owner’s gym",
+                    "symbol": "sameGym",
+                    "layer": "auth",
+                    "source": {
+                      "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                      "line": 118,
+                      "endLine": 118
+                    },
+                    "children": [
+                      {
+                        "id": "removeSameGymRefuse",
+                        "kind": "outcome",
+                        "label": "Refuse: not found",
+                        "outcome": "error",
+                        "symbol": "json(error, 404)",
+                        "edgeLabel": "another gym",
+                        "source": {
+                          "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                          "line": 118,
+                          "endLine": 118
+                        },
+                        "children": [],
+                        "hash": "74219e21afdcc535"
+                      },
+                      {
+                        "id": "checkRemovable",
+                        "kind": "step",
+                        "label": "Check it is not a trial login or the owner",
+                        "symbol": "isTrial + role check",
+                        "layer": "business",
+                        "source": {
+                          "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                          "line": 119,
+                          "endLine": 121
+                        },
+                        "children": [
+                          {
+                            "id": "refuseRemove",
+                            "kind": "outcome",
+                            "label": "Refuse: trial login or owner login",
+                            "outcome": "error",
+                            "symbol": "json(error, 400)",
+                            "edgeLabel": "not removable",
+                            "source": {
+                              "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                              "line": 121,
+                              "endLine": 121
+                            },
+                            "children": [],
+                            "hash": "337f6106fa9bd9dd"
+                          },
+                          {
+                            "id": "deleteLogin",
+                            "kind": "step",
+                            "label": "Delete the sign-in account and everything under it",
+                            "symbol": "auth.admin.deleteUser",
+                            "layer": "auth",
+                            "edgeLabel": "ok",
+                            "source": {
+                              "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                              "line": 122,
+                              "endLine": 122
+                            },
+                            "children": [
+                              {
+                                "id": "removeFailed",
+                                "kind": "outcome",
+                                "label": "Refuse: could not remove the login",
+                                "outcome": "error",
+                                "symbol": "json(error, 400)",
+                                "edgeLabel": "service refused",
+                                "source": {
+                                  "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                                  "line": 123,
+                                  "endLine": 123
+                                },
+                                "children": [],
+                                "hash": "883d276735b56c76"
+                              },
+                              {
+                                "id": "removeDone",
+                                "kind": "outcome",
+                                "label": "Return ok",
+                                "outcome": "ok",
+                                "symbol": "json({ ok: true })",
+                                "edgeLabel": "removed",
+                                "source": {
+                                  "file": "supabase/functions/fitcheq-admin-users/index.ts",
+                                  "line": 123,
+                                  "endLine": 123
+                                },
+                                "children": [],
+                                "hash": "883d276735b56c76"
+                              }
+                            ],
+                            "hash": "98ebbd1999acb7d4"
+                          }
+                        ],
+                        "hash": "106a1b9f2ddf66a4"
+                      }
+                    ],
+                    "hash": "74219e21afdcc535"
+                  }
+                ],
+                "hash": "96a1462cf37798c6"
+              }
+            ],
+            "hash": "76073a39a83674ad"
+          }
+        ],
+        "hash": "6b15e0141923979f"
+      }
+    }
+  ]
+}

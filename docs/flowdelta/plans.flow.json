@@ -1,0 +1,2052 @@
+{
+  "schemaVersion": 1,
+  "generator": {
+    "name": "hand-mapped",
+    "version": "0.0.0"
+  },
+  "project": "Fitcheq",
+  "flows": [
+    {
+      "id": "plans/saveDay.owner",
+      "label": "Save a member’s day (owner)",
+      "feature": "Workouts & diet plans",
+      "actor": "Owner",
+      "description": "Staff write a member’s meals and workout for one day and save. The member sees it straight away. Meals left empty are deleted; a workout with no title is removed.",
+      "trigger": {
+        "type": "tap",
+        "text": "Save today"
+      },
+      "touches": [
+        "Member",
+        "Meal",
+        "Workout"
+      ],
+      "root": {
+        "id": "saveDayEntry",
+        "kind": "entry",
+        "label": "Tap “Save” on the day",
+        "symbol": "DayEditor → save",
+        "source": {
+          "file": "native/src/screens/staff/member/PlanTab.tsx",
+          "line": 196,
+          "endLine": 196
+        },
+        "children": [
+          {
+            "id": "checkDayNumbers",
+            "kind": "step",
+            "label": "Check calories and protein are whole numbers",
+            "symbol": "save",
+            "layer": "client",
+            "source": {
+              "file": "native/src/screens/staff/member/PlanTab.tsx",
+              "line": 115,
+              "endLine": 116
+            },
+            "children": [
+              {
+                "id": "showDayProblem",
+                "kind": "outcome",
+                "label": "Show what is wrong",
+                "outcome": "error",
+                "edgeLabel": "not whole numbers",
+                "source": {
+                  "file": "native/src/screens/staff/member/PlanTab.tsx",
+                  "line": 116,
+                  "endLine": 116
+                },
+                "children": [],
+                "hash": "b8e28463d38e43c8"
+              },
+              {
+                "id": "saveMeals",
+                "kind": "step",
+                "label": "Write the meals that have text and delete the emptied ones",
+                "symbol": "saveDay (meals)",
+                "layer": "api",
+                "edgeLabel": "ok",
+                "source": {
+                  "file": "native/src/data/memberPlan.ts",
+                  "line": 13,
+                  "endLine": 21
+                },
+                "children": [
+                  {
+                    "id": "saveDayWorkout",
+                    "kind": "step",
+                    "label": "Create, change or remove the day’s workout",
+                    "symbol": "saveDay (workout)",
+                    "layer": "api",
+                    "source": {
+                      "file": "native/src/data/memberPlan.ts",
+                      "line": 19,
+                      "endLine": 25
+                    },
+                    "children": [
+                      {
+                        "id": "showSaveDayError",
+                        "kind": "outcome",
+                        "label": "Show the error message",
+                        "outcome": "error",
+                        "edgeLabel": "refused or failed",
+                        "source": {
+                          "file": "native/src/screens/staff/member/PlanTab.tsx",
+                          "line": 120,
+                          "endLine": 120
+                        },
+                        "children": [],
+                        "hash": "44c74f5adfcab71f"
+                      },
+                      {
+                        "id": "daySaved",
+                        "kind": "outcome",
+                        "label": "Say the member sees it now and reload",
+                        "outcome": "ok",
+                        "edgeLabel": "saved",
+                        "source": {
+                          "file": "native/src/screens/staff/member/PlanTab.tsx",
+                          "line": 120,
+                          "endLine": 120
+                        },
+                        "children": [],
+                        "hash": "44c74f5adfcab71f"
+                      }
+                    ],
+                    "hash": "8681bcaf13b241e9"
+                  }
+                ],
+                "hash": "733117b75bb295c2"
+              }
+            ],
+            "hash": "a32889022a3063b0"
+          }
+        ],
+        "hash": "145678401eaef98b"
+      }
+    },
+    {
+      "id": "plans/saveDay.trainer",
+      "label": "Save a member’s day (trainer)",
+      "feature": "Workouts & diet plans",
+      "actor": "Trainer",
+      "description": "Staff write a member’s meals and workout for one day and save. The member sees it straight away. Meals left empty are deleted; a workout with no title is removed.",
+      "trigger": {
+        "type": "tap",
+        "text": "Save today"
+      },
+      "touches": [
+        "Member",
+        "Meal",
+        "Workout"
+      ],
+      "root": {
+        "id": "saveDayEntry",
+        "kind": "entry",
+        "label": "Tap “Save” on the day",
+        "symbol": "DayEditor → save",
+        "source": {
+          "file": "native/src/screens/staff/member/PlanTab.tsx",
+          "line": 196,
+          "endLine": 196
+        },
+        "children": [
+          {
+            "id": "checkDayNumbers",
+            "kind": "step",
+            "label": "Check calories and protein are whole numbers",
+            "symbol": "save",
+            "layer": "client",
+            "source": {
+              "file": "native/src/screens/staff/member/PlanTab.tsx",
+              "line": 115,
+              "endLine": 116
+            },
+            "children": [
+              {
+                "id": "showDayProblem",
+                "kind": "outcome",
+                "label": "Show what is wrong",
+                "outcome": "error",
+                "edgeLabel": "not whole numbers",
+                "source": {
+                  "file": "native/src/screens/staff/member/PlanTab.tsx",
+                  "line": 116,
+                  "endLine": 116
+                },
+                "children": [],
+                "hash": "b8e28463d38e43c8"
+              },
+              {
+                "id": "saveMeals",
+                "kind": "step",
+                "label": "Write the meals that have text and delete the emptied ones",
+                "symbol": "saveDay (meals)",
+                "layer": "api",
+                "edgeLabel": "ok",
+                "source": {
+                  "file": "native/src/data/memberPlan.ts",
+                  "line": 13,
+                  "endLine": 21
+                },
+                "children": [
+                  {
+                    "id": "saveDayWorkout",
+                    "kind": "step",
+                    "label": "Create, change or remove the day’s workout",
+                    "symbol": "saveDay (workout)",
+                    "layer": "api",
+                    "source": {
+                      "file": "native/src/data/memberPlan.ts",
+                      "line": 19,
+                      "endLine": 25
+                    },
+                    "children": [
+                      {
+                        "id": "showSaveDayError",
+                        "kind": "outcome",
+                        "label": "Show the error message",
+                        "outcome": "error",
+                        "edgeLabel": "refused or failed",
+                        "source": {
+                          "file": "native/src/screens/staff/member/PlanTab.tsx",
+                          "line": 120,
+                          "endLine": 120
+                        },
+                        "children": [],
+                        "hash": "44c74f5adfcab71f"
+                      },
+                      {
+                        "id": "daySaved",
+                        "kind": "outcome",
+                        "label": "Say the member sees it now and reload",
+                        "outcome": "ok",
+                        "edgeLabel": "saved",
+                        "source": {
+                          "file": "native/src/screens/staff/member/PlanTab.tsx",
+                          "line": 120,
+                          "endLine": 120
+                        },
+                        "children": [],
+                        "hash": "44c74f5adfcab71f"
+                      }
+                    ],
+                    "hash": "8681bcaf13b241e9"
+                  }
+                ],
+                "hash": "733117b75bb295c2"
+              }
+            ],
+            "hash": "a32889022a3063b0"
+          }
+        ],
+        "hash": "145678401eaef98b"
+      }
+    },
+    {
+      "id": "plans/copyDay.owner",
+      "label": "Copy a day to other days (owner)",
+      "feature": "Workouts & diet plans",
+      "actor": "Owner",
+      "description": "Staff copy a day’s meals and/or workout onto other days. Meals on the chosen days are replaced; workouts already marked done or skipped are kept.",
+      "trigger": {
+        "type": "tap",
+        "text": "Copy to other days"
+      },
+      "touches": [
+        "Member",
+        "Meal",
+        "Workout"
+      ],
+      "root": {
+        "id": "copyEntry",
+        "kind": "entry",
+        "label": "Tap “Copy to other days”",
+        "symbol": "DayEditor → onCopy",
+        "source": {
+          "file": "native/src/screens/staff/member/PlanTab.tsx",
+          "line": 197,
+          "endLine": 197
+        },
+        "children": [
+          {
+            "id": "openCopyForm",
+            "kind": "step",
+            "label": "Open the form: this day’s meals and workout, and the next days to pick from",
+            "symbol": "CopyDaySheet",
+            "layer": "ui",
+            "source": {
+              "file": "native/src/sheets/CopyDaySheet.tsx",
+              "line": 14,
+              "endLine": 19
+            },
+            "children": [
+              {
+                "id": "checkCopyChoice",
+                "kind": "step",
+                "label": "Check at least one day and one thing to copy are chosen",
+                "symbol": "copy",
+                "layer": "client",
+                "edgeLabel": "tap “Copy”",
+                "source": {
+                  "file": "native/src/sheets/CopyDaySheet.tsx",
+                  "line": 21,
+                  "endLine": 24
+                },
+                "children": [
+                  {
+                    "id": "showCopyProblem",
+                    "kind": "outcome",
+                    "label": "Show what is wrong",
+                    "outcome": "error",
+                    "edgeLabel": "nothing chosen",
+                    "source": {
+                      "file": "native/src/sheets/CopyDaySheet.tsx",
+                      "line": 23,
+                      "endLine": 24
+                    },
+                    "children": [],
+                    "hash": "3d274a4ec508b945"
+                  },
+                  {
+                    "id": "copyDayCall",
+                    "kind": "step",
+                    "label": "Replace the chosen days’ meals and unmarked workouts with the copies",
+                    "symbol": "copyDay",
+                    "layer": "api",
+                    "edgeLabel": "ok",
+                    "source": {
+                      "file": "native/src/data/memberPlan.ts",
+                      "line": 45,
+                      "endLine": 52
+                    },
+                    "children": [
+                      {
+                        "id": "showCopyError",
+                        "kind": "outcome",
+                        "label": "Show the error message",
+                        "outcome": "error",
+                        "edgeLabel": "refused or failed",
+                        "source": {
+                          "file": "native/src/sheets/CopyDaySheet.tsx",
+                          "line": 29,
+                          "endLine": 29
+                        },
+                        "children": [],
+                        "hash": "70d51cf1a31ed210"
+                      },
+                      {
+                        "id": "dayCopied",
+                        "kind": "outcome",
+                        "label": "Close the form, say how many days it was copied to, reload",
+                        "outcome": "ok",
+                        "edgeLabel": "copied",
+                        "source": {
+                          "file": "native/src/sheets/CopyDaySheet.tsx",
+                          "line": 28,
+                          "endLine": 28
+                        },
+                        "children": [],
+                        "hash": "a309d8d7f51a7055"
+                      }
+                    ],
+                    "hash": "66cc1049effb1224"
+                  }
+                ],
+                "hash": "c81fa5913251fac1"
+              }
+            ],
+            "hash": "23b0926402fa17ef"
+          }
+        ],
+        "hash": "2dd403e285394805"
+      }
+    },
+    {
+      "id": "plans/copyDay.trainer",
+      "label": "Copy a day to other days (trainer)",
+      "feature": "Workouts & diet plans",
+      "actor": "Trainer",
+      "description": "Staff copy a day’s meals and/or workout onto other days. Meals on the chosen days are replaced; workouts already marked done or skipped are kept.",
+      "trigger": {
+        "type": "tap",
+        "text": "Copy to other days"
+      },
+      "touches": [
+        "Member",
+        "Meal",
+        "Workout"
+      ],
+      "root": {
+        "id": "copyEntry",
+        "kind": "entry",
+        "label": "Tap “Copy to other days”",
+        "symbol": "DayEditor → onCopy",
+        "source": {
+          "file": "native/src/screens/staff/member/PlanTab.tsx",
+          "line": 197,
+          "endLine": 197
+        },
+        "children": [
+          {
+            "id": "openCopyForm",
+            "kind": "step",
+            "label": "Open the form: this day’s meals and workout, and the next days to pick from",
+            "symbol": "CopyDaySheet",
+            "layer": "ui",
+            "source": {
+              "file": "native/src/sheets/CopyDaySheet.tsx",
+              "line": 14,
+              "endLine": 19
+            },
+            "children": [
+              {
+                "id": "checkCopyChoice",
+                "kind": "step",
+                "label": "Check at least one day and one thing to copy are chosen",
+                "symbol": "copy",
+                "layer": "client",
+                "edgeLabel": "tap “Copy”",
+                "source": {
+                  "file": "native/src/sheets/CopyDaySheet.tsx",
+                  "line": 21,
+                  "endLine": 24
+                },
+                "children": [
+                  {
+                    "id": "showCopyProblem",
+                    "kind": "outcome",
+                    "label": "Show what is wrong",
+                    "outcome": "error",
+                    "edgeLabel": "nothing chosen",
+                    "source": {
+                      "file": "native/src/sheets/CopyDaySheet.tsx",
+                      "line": 23,
+                      "endLine": 24
+                    },
+                    "children": [],
+                    "hash": "3d274a4ec508b945"
+                  },
+                  {
+                    "id": "copyDayCall",
+                    "kind": "step",
+                    "label": "Replace the chosen days’ meals and unmarked workouts with the copies",
+                    "symbol": "copyDay",
+                    "layer": "api",
+                    "edgeLabel": "ok",
+                    "source": {
+                      "file": "native/src/data/memberPlan.ts",
+                      "line": 45,
+                      "endLine": 52
+                    },
+                    "children": [
+                      {
+                        "id": "showCopyError",
+                        "kind": "outcome",
+                        "label": "Show the error message",
+                        "outcome": "error",
+                        "edgeLabel": "refused or failed",
+                        "source": {
+                          "file": "native/src/sheets/CopyDaySheet.tsx",
+                          "line": 29,
+                          "endLine": 29
+                        },
+                        "children": [],
+                        "hash": "70d51cf1a31ed210"
+                      },
+                      {
+                        "id": "dayCopied",
+                        "kind": "outcome",
+                        "label": "Close the form, say how many days it was copied to, reload",
+                        "outcome": "ok",
+                        "edgeLabel": "copied",
+                        "source": {
+                          "file": "native/src/sheets/CopyDaySheet.tsx",
+                          "line": 28,
+                          "endLine": 28
+                        },
+                        "children": [],
+                        "hash": "a309d8d7f51a7055"
+                      }
+                    ],
+                    "hash": "66cc1049effb1224"
+                  }
+                ],
+                "hash": "c81fa5913251fac1"
+              }
+            ],
+            "hash": "23b0926402fa17ef"
+          }
+        ],
+        "hash": "2dd403e285394805"
+      }
+    },
+    {
+      "id": "plans/fillFromTemplate.owner",
+      "label": "Fill a day or a week from a template (owner)",
+      "feature": "Workouts & diet plans",
+      "actor": "Owner",
+      "description": "Staff start a member’s meals from the gym’s diet template: either fill the day on screen (to edit and then save) or save a week straight away, leaving days that already have meals alone.",
+      "trigger": {
+        "type": "tap",
+        "text": "Fill from template"
+      },
+      "touches": [
+        "Member",
+        "Meal",
+        "Template"
+      ],
+      "root": {
+        "id": "fillEntry",
+        "kind": "entry",
+        "label": "Tap “Fill from template”",
+        "symbol": "DayEditor → onFill",
+        "source": {
+          "file": "native/src/screens/staff/member/PlanTab.tsx",
+          "line": 159,
+          "endLine": 159
+        },
+        "children": [
+          {
+            "id": "openFillForm",
+            "kind": "step",
+            "label": "Open the form: pick the diet type and one day or seven",
+            "symbol": "FillSheet",
+            "layer": "ui",
+            "source": {
+              "file": "native/src/sheets/FillSheet.tsx",
+              "line": 26,
+              "endLine": 28
+            },
+            "children": [
+              {
+                "id": "fillDayOnScreen",
+                "kind": "step",
+                "label": "Find the week’s template and fill this day on screen",
+                "symbol": "pickPlan",
+                "layer": "business",
+                "edgeLabel": "one day",
+                "source": {
+                  "file": "native/src/sheets/FillSheet.tsx",
+                  "line": 31,
+                  "endLine": 36
+                },
+                "children": [
+                  {
+                    "id": "showNoTemplate",
+                    "kind": "outcome",
+                    "label": "Say there is no template yet",
+                    "outcome": "error",
+                    "edgeLabel": "no template",
+                    "source": {
+                      "file": "native/src/sheets/FillSheet.tsx",
+                      "line": 33,
+                      "endLine": 33
+                    },
+                    "children": [],
+                    "hash": "4825ef7c7ecda237"
+                  },
+                  {
+                    "id": "dayFilledOnScreen",
+                    "kind": "outcome",
+                    "label": "The day is filled; edit it, then press Save",
+                    "outcome": "ok",
+                    "edgeLabel": "filled",
+                    "source": {
+                      "file": "native/src/sheets/FillSheet.tsx",
+                      "line": 36,
+                      "endLine": 36
+                    },
+                    "children": [],
+                    "hash": "f2bda5cdc8eeef20"
+                  }
+                ],
+                "hash": "cc89b4d8b4dfabb9"
+              },
+              {
+                "id": "fillWeekCall",
+                "kind": "step",
+                "label": "Save meals for the next 7 days, skipping days that already have meals",
+                "symbol": "fillWeek",
+                "layer": "api",
+                "edgeLabel": "seven days",
+                "source": {
+                  "file": "native/src/data/memberPlan.ts",
+                  "line": 59,
+                  "endLine": 65
+                },
+                "children": [
+                  {
+                    "id": "showFillError",
+                    "kind": "outcome",
+                    "label": "Show the error message",
+                    "outcome": "error",
+                    "edgeLabel": "refused or failed",
+                    "source": {
+                      "file": "native/src/sheets/FillSheet.tsx",
+                      "line": 42,
+                      "endLine": 42
+                    },
+                    "children": [],
+                    "hash": "70d51cf1a31ed210"
+                  },
+                  {
+                    "id": "weekFilled",
+                    "kind": "outcome",
+                    "label": "Close the form and say how many days got meals, reload",
+                    "outcome": "ok",
+                    "edgeLabel": "saved",
+                    "source": {
+                      "file": "native/src/sheets/FillSheet.tsx",
+                      "line": 41,
+                      "endLine": 41
+                    },
+                    "children": [],
+                    "hash": "087593e11d50ec7a"
+                  }
+                ],
+                "hash": "3ddb58d0281a37e8"
+              }
+            ],
+            "hash": "0a3c9404d231cfe0"
+          }
+        ],
+        "hash": "99f2565c0ac196eb"
+      }
+    },
+    {
+      "id": "plans/fillFromTemplate.trainer",
+      "label": "Fill a day or a week from a template (trainer)",
+      "feature": "Workouts & diet plans",
+      "actor": "Trainer",
+      "description": "Staff start a member’s meals from the gym’s diet template: either fill the day on screen (to edit and then save) or save a week straight away, leaving days that already have meals alone.",
+      "trigger": {
+        "type": "tap",
+        "text": "Fill from template"
+      },
+      "touches": [
+        "Member",
+        "Meal",
+        "Template"
+      ],
+      "root": {
+        "id": "fillEntry",
+        "kind": "entry",
+        "label": "Tap “Fill from template”",
+        "symbol": "DayEditor → onFill",
+        "source": {
+          "file": "native/src/screens/staff/member/PlanTab.tsx",
+          "line": 159,
+          "endLine": 159
+        },
+        "children": [
+          {
+            "id": "openFillForm",
+            "kind": "step",
+            "label": "Open the form: pick the diet type and one day or seven",
+            "symbol": "FillSheet",
+            "layer": "ui",
+            "source": {
+              "file": "native/src/sheets/FillSheet.tsx",
+              "line": 26,
+              "endLine": 28
+            },
+            "children": [
+              {
+                "id": "fillDayOnScreen",
+                "kind": "step",
+                "label": "Find the week’s template and fill this day on screen",
+                "symbol": "pickPlan",
+                "layer": "business",
+                "edgeLabel": "one day",
+                "source": {
+                  "file": "native/src/sheets/FillSheet.tsx",
+                  "line": 31,
+                  "endLine": 36
+                },
+                "children": [
+                  {
+                    "id": "showNoTemplate",
+                    "kind": "outcome",
+                    "label": "Say there is no template yet",
+                    "outcome": "error",
+                    "edgeLabel": "no template",
+                    "source": {
+                      "file": "native/src/sheets/FillSheet.tsx",
+                      "line": 33,
+                      "endLine": 33
+                    },
+                    "children": [],
+                    "hash": "4825ef7c7ecda237"
+                  },
+                  {
+                    "id": "dayFilledOnScreen",
+                    "kind": "outcome",
+                    "label": "The day is filled; edit it, then press Save",
+                    "outcome": "ok",
+                    "edgeLabel": "filled",
+                    "source": {
+                      "file": "native/src/sheets/FillSheet.tsx",
+                      "line": 36,
+                      "endLine": 36
+                    },
+                    "children": [],
+                    "hash": "f2bda5cdc8eeef20"
+                  }
+                ],
+                "hash": "cc89b4d8b4dfabb9"
+              },
+              {
+                "id": "fillWeekCall",
+                "kind": "step",
+                "label": "Save meals for the next 7 days, skipping days that already have meals",
+                "symbol": "fillWeek",
+                "layer": "api",
+                "edgeLabel": "seven days",
+                "source": {
+                  "file": "native/src/data/memberPlan.ts",
+                  "line": 59,
+                  "endLine": 65
+                },
+                "children": [
+                  {
+                    "id": "showFillError",
+                    "kind": "outcome",
+                    "label": "Show the error message",
+                    "outcome": "error",
+                    "edgeLabel": "refused or failed",
+                    "source": {
+                      "file": "native/src/sheets/FillSheet.tsx",
+                      "line": 42,
+                      "endLine": 42
+                    },
+                    "children": [],
+                    "hash": "70d51cf1a31ed210"
+                  },
+                  {
+                    "id": "weekFilled",
+                    "kind": "outcome",
+                    "label": "Close the form and say how many days got meals, reload",
+                    "outcome": "ok",
+                    "edgeLabel": "saved",
+                    "source": {
+                      "file": "native/src/sheets/FillSheet.tsx",
+                      "line": 41,
+                      "endLine": 41
+                    },
+                    "children": [],
+                    "hash": "087593e11d50ec7a"
+                  }
+                ],
+                "hash": "3ddb58d0281a37e8"
+              }
+            ],
+            "hash": "0a3c9404d231cfe0"
+          }
+        ],
+        "hash": "99f2565c0ac196eb"
+      }
+    },
+    {
+      "id": "plans/markMeal.owner",
+      "label": "Tick a member’s meal for them (owner)",
+      "feature": "Workouts & diet plans",
+      "actor": "Owner",
+      "description": "Staff mark a meal on a member’s day as had, skipped or cleared, for days up to today. Each tap moves to the next state: had, then skipped, then cleared.",
+      "trigger": {
+        "type": "tap",
+        "text": "Had / Skipped / Not marked"
+      },
+      "touches": [
+        "Member",
+        "Meal"
+      ],
+      "root": {
+        "id": "tickEntry",
+        "kind": "entry",
+        "label": "Tap the meal’s status button",
+        "symbol": "DayEditor → tick",
+        "source": {
+          "file": "native/src/screens/staff/member/PlanTab.tsx",
+          "line": 140,
+          "endLine": 140
+        },
+        "children": [
+          {
+            "id": "nextMealState",
+            "kind": "step",
+            "label": "Work out the next state",
+            "symbol": "nextMealStatus",
+            "layer": "business",
+            "source": {
+              "file": "native/src/data/memberPlan.ts",
+              "line": 29,
+              "endLine": 29
+            },
+            "children": [
+              {
+                "id": "markMealCall",
+                "kind": "step",
+                "label": "Save the mark, or clear it",
+                "symbol": "markMeal",
+                "layer": "api",
+                "source": {
+                  "file": "native/src/data/memberPlan.ts",
+                  "line": 30,
+                  "endLine": 32
+                },
+                "children": [
+                  {
+                    "id": "showTickError",
+                    "kind": "outcome",
+                    "label": "Show the error message",
+                    "outcome": "error",
+                    "edgeLabel": "refused or failed",
+                    "source": {
+                      "file": "native/src/screens/staff/member/PlanTab.tsx",
+                      "line": 124,
+                      "endLine": 124
+                    },
+                    "children": [],
+                    "hash": "6c105f9682d17d5c"
+                  },
+                  {
+                    "id": "mealTicked",
+                    "kind": "outcome",
+                    "label": "The meal shows its new state at once",
+                    "outcome": "ok",
+                    "edgeLabel": "marked",
+                    "source": {
+                      "file": "native/src/screens/staff/member/PlanTab.tsx",
+                      "line": 124,
+                      "endLine": 124
+                    },
+                    "children": [],
+                    "hash": "6c105f9682d17d5c"
+                  }
+                ],
+                "hash": "27661ab3ddc76a75"
+              }
+            ],
+            "hash": "cd6ac4ae357917ba"
+          }
+        ],
+        "hash": "b16d93ad694376a6"
+      }
+    },
+    {
+      "id": "plans/markMeal.trainer",
+      "label": "Tick a member’s meal for them (trainer)",
+      "feature": "Workouts & diet plans",
+      "actor": "Trainer",
+      "description": "Staff mark a meal on a member’s day as had, skipped or cleared, for days up to today. Each tap moves to the next state: had, then skipped, then cleared.",
+      "trigger": {
+        "type": "tap",
+        "text": "Had / Skipped / Not marked"
+      },
+      "touches": [
+        "Member",
+        "Meal"
+      ],
+      "root": {
+        "id": "tickEntry",
+        "kind": "entry",
+        "label": "Tap the meal’s status button",
+        "symbol": "DayEditor → tick",
+        "source": {
+          "file": "native/src/screens/staff/member/PlanTab.tsx",
+          "line": 140,
+          "endLine": 140
+        },
+        "children": [
+          {
+            "id": "nextMealState",
+            "kind": "step",
+            "label": "Work out the next state",
+            "symbol": "nextMealStatus",
+            "layer": "business",
+            "source": {
+              "file": "native/src/data/memberPlan.ts",
+              "line": 29,
+              "endLine": 29
+            },
+            "children": [
+              {
+                "id": "markMealCall",
+                "kind": "step",
+                "label": "Save the mark, or clear it",
+                "symbol": "markMeal",
+                "layer": "api",
+                "source": {
+                  "file": "native/src/data/memberPlan.ts",
+                  "line": 30,
+                  "endLine": 32
+                },
+                "children": [
+                  {
+                    "id": "showTickError",
+                    "kind": "outcome",
+                    "label": "Show the error message",
+                    "outcome": "error",
+                    "edgeLabel": "refused or failed",
+                    "source": {
+                      "file": "native/src/screens/staff/member/PlanTab.tsx",
+                      "line": 124,
+                      "endLine": 124
+                    },
+                    "children": [],
+                    "hash": "6c105f9682d17d5c"
+                  },
+                  {
+                    "id": "mealTicked",
+                    "kind": "outcome",
+                    "label": "The meal shows its new state at once",
+                    "outcome": "ok",
+                    "edgeLabel": "marked",
+                    "source": {
+                      "file": "native/src/screens/staff/member/PlanTab.tsx",
+                      "line": 124,
+                      "endLine": 124
+                    },
+                    "children": [],
+                    "hash": "6c105f9682d17d5c"
+                  }
+                ],
+                "hash": "27661ab3ddc76a75"
+              }
+            ],
+            "hash": "cd6ac4ae357917ba"
+          }
+        ],
+        "hash": "b16d93ad694376a6"
+      }
+    },
+    {
+      "id": "plans/markWorkout.owner",
+      "label": "Mark a member’s workout for them (owner)",
+      "feature": "Workouts & diet plans",
+      "actor": "Owner",
+      "description": "Staff mark a member’s workout as done or skipped. Pressing the state that is already set clears it back to assigned.",
+      "trigger": {
+        "type": "tap",
+        "text": "Done / Skipped"
+      },
+      "touches": [
+        "Member",
+        "Workout"
+      ],
+      "root": {
+        "id": "markWorkoutEntry",
+        "kind": "entry",
+        "label": "Tap “Done” or “Skipped”",
+        "symbol": "DayEditor → mark",
+        "source": {
+          "file": "native/src/screens/staff/member/PlanTab.tsx",
+          "line": 168,
+          "endLine": 168
+        },
+        "children": [
+          {
+            "id": "markWorkoutCall",
+            "kind": "step",
+            "label": "Save the new state (or clear it)",
+            "symbol": "markWorkout",
+            "layer": "api",
+            "source": {
+              "file": "native/src/data/memberPlan.ts",
+              "line": 37,
+              "endLine": 40
+            },
+            "children": [
+              {
+                "id": "showMarkError",
+                "kind": "outcome",
+                "label": "Show the error message",
+                "outcome": "error",
+                "edgeLabel": "refused or failed",
+                "source": {
+                  "file": "native/src/screens/staff/member/PlanTab.tsx",
+                  "line": 126,
+                  "endLine": 127
+                },
+                "children": [],
+                "hash": "80f24a2bbc060542"
+              },
+              {
+                "id": "workoutMarked",
+                "kind": "outcome",
+                "label": "Say Marked done, Marked skipped or Cleared, and reload",
+                "outcome": "ok",
+                "edgeLabel": "marked",
+                "source": {
+                  "file": "native/src/screens/staff/member/PlanTab.tsx",
+                  "line": 127,
+                  "endLine": 127
+                },
+                "children": [],
+                "hash": "c74aeaaf51d42989"
+              }
+            ],
+            "hash": "600edcf692caeb05"
+          }
+        ],
+        "hash": "c0e0367dd52a304b"
+      }
+    },
+    {
+      "id": "plans/markWorkout.trainer",
+      "label": "Mark a member’s workout for them (trainer)",
+      "feature": "Workouts & diet plans",
+      "actor": "Trainer",
+      "description": "Staff mark a member’s workout as done or skipped. Pressing the state that is already set clears it back to assigned.",
+      "trigger": {
+        "type": "tap",
+        "text": "Done / Skipped"
+      },
+      "touches": [
+        "Member",
+        "Workout"
+      ],
+      "root": {
+        "id": "markWorkoutEntry",
+        "kind": "entry",
+        "label": "Tap “Done” or “Skipped”",
+        "symbol": "DayEditor → mark",
+        "source": {
+          "file": "native/src/screens/staff/member/PlanTab.tsx",
+          "line": 168,
+          "endLine": 168
+        },
+        "children": [
+          {
+            "id": "markWorkoutCall",
+            "kind": "step",
+            "label": "Save the new state (or clear it)",
+            "symbol": "markWorkout",
+            "layer": "api",
+            "source": {
+              "file": "native/src/data/memberPlan.ts",
+              "line": 37,
+              "endLine": 40
+            },
+            "children": [
+              {
+                "id": "showMarkError",
+                "kind": "outcome",
+                "label": "Show the error message",
+                "outcome": "error",
+                "edgeLabel": "refused or failed",
+                "source": {
+                  "file": "native/src/screens/staff/member/PlanTab.tsx",
+                  "line": 126,
+                  "endLine": 127
+                },
+                "children": [],
+                "hash": "80f24a2bbc060542"
+              },
+              {
+                "id": "workoutMarked",
+                "kind": "outcome",
+                "label": "Say Marked done, Marked skipped or Cleared, and reload",
+                "outcome": "ok",
+                "edgeLabel": "marked",
+                "source": {
+                  "file": "native/src/screens/staff/member/PlanTab.tsx",
+                  "line": 127,
+                  "endLine": 127
+                },
+                "children": [],
+                "hash": "c74aeaaf51d42989"
+              }
+            ],
+            "hash": "600edcf692caeb05"
+          }
+        ],
+        "hash": "c0e0367dd52a304b"
+      }
+    },
+    {
+      "id": "plans/removeExtraWorkout.owner",
+      "label": "Remove a workout from a day (owner)",
+      "feature": "Workouts & diet plans",
+      "actor": "Owner",
+      "description": "Staff remove one of the extra workouts assigned to a member on a day.",
+      "trigger": {
+        "type": "tap",
+        "text": "Remove"
+      },
+      "touches": [
+        "Member",
+        "Workout"
+      ],
+      "root": {
+        "id": "dropExtraEntry",
+        "kind": "entry",
+        "label": "Tap “Remove” on a workout",
+        "symbol": "DayEditor → dropExtra",
+        "source": {
+          "file": "native/src/screens/staff/member/PlanTab.tsx",
+          "line": 190,
+          "endLine": 190
+        },
+        "children": [
+          {
+            "id": "removeAssignmentCall",
+            "kind": "step",
+            "label": "Delete the assignment",
+            "symbol": "removeAssignment",
+            "layer": "api",
+            "source": {
+              "file": "native/src/data/memberPlan.ts",
+              "line": 42,
+              "endLine": 42
+            },
+            "children": [
+              {
+                "id": "showDropError",
+                "kind": "outcome",
+                "label": "Show the error message",
+                "outcome": "error",
+                "edgeLabel": "refused or failed",
+                "source": {
+                  "file": "native/src/screens/staff/member/PlanTab.tsx",
+                  "line": 129,
+                  "endLine": 129
+                },
+                "children": [],
+                "hash": "05151444256b0c0c"
+              },
+              {
+                "id": "extraRemoved",
+                "kind": "outcome",
+                "label": "Say Removed and reload",
+                "outcome": "ok",
+                "edgeLabel": "removed",
+                "source": {
+                  "file": "native/src/screens/staff/member/PlanTab.tsx",
+                  "line": 129,
+                  "endLine": 129
+                },
+                "children": [],
+                "hash": "05151444256b0c0c"
+              }
+            ],
+            "hash": "af1f75d962194557"
+          }
+        ],
+        "hash": "a04cc5dbf434288c"
+      }
+    },
+    {
+      "id": "plans/removeExtraWorkout.trainer",
+      "label": "Remove a workout from a day (trainer)",
+      "feature": "Workouts & diet plans",
+      "actor": "Trainer",
+      "description": "Staff remove one of the extra workouts assigned to a member on a day.",
+      "trigger": {
+        "type": "tap",
+        "text": "Remove"
+      },
+      "touches": [
+        "Member",
+        "Workout"
+      ],
+      "root": {
+        "id": "dropExtraEntry",
+        "kind": "entry",
+        "label": "Tap “Remove” on a workout",
+        "symbol": "DayEditor → dropExtra",
+        "source": {
+          "file": "native/src/screens/staff/member/PlanTab.tsx",
+          "line": 190,
+          "endLine": 190
+        },
+        "children": [
+          {
+            "id": "removeAssignmentCall",
+            "kind": "step",
+            "label": "Delete the assignment",
+            "symbol": "removeAssignment",
+            "layer": "api",
+            "source": {
+              "file": "native/src/data/memberPlan.ts",
+              "line": 42,
+              "endLine": 42
+            },
+            "children": [
+              {
+                "id": "showDropError",
+                "kind": "outcome",
+                "label": "Show the error message",
+                "outcome": "error",
+                "edgeLabel": "refused or failed",
+                "source": {
+                  "file": "native/src/screens/staff/member/PlanTab.tsx",
+                  "line": 129,
+                  "endLine": 129
+                },
+                "children": [],
+                "hash": "05151444256b0c0c"
+              },
+              {
+                "id": "extraRemoved",
+                "kind": "outcome",
+                "label": "Say Removed and reload",
+                "outcome": "ok",
+                "edgeLabel": "removed",
+                "source": {
+                  "file": "native/src/screens/staff/member/PlanTab.tsx",
+                  "line": 129,
+                  "endLine": 129
+                },
+                "children": [],
+                "hash": "05151444256b0c0c"
+              }
+            ],
+            "hash": "af1f75d962194557"
+          }
+        ],
+        "hash": "a04cc5dbf434288c"
+      }
+    },
+    {
+      "id": "plans/saveTemplate.owner",
+      "label": "Save a week’s diet template (owner)",
+      "feature": "Workouts & diet plans",
+      "actor": "Owner",
+      "description": "Staff write a week of meals (seven days, five meals) for veg or non-veg and save it as the gym’s template. Saving replaces that week’s template.",
+      "trigger": {
+        "type": "tap",
+        "text": "Save template"
+      },
+      "touches": [
+        "Template",
+        "Meal"
+      ],
+      "root": {
+        "id": "templateEntry",
+        "kind": "entry",
+        "label": "Tap “Save template”",
+        "symbol": "Editor → save",
+        "source": {
+          "file": "native/src/screens/staff/TemplatesScreen.tsx",
+          "line": 69,
+          "endLine": 69
+        },
+        "children": [
+          {
+            "id": "collectTemplateRows",
+            "kind": "step",
+            "label": "Collect the filled cells into rows",
+            "symbol": "save",
+            "layer": "client",
+            "source": {
+              "file": "native/src/screens/staff/TemplatesScreen.tsx",
+              "line": 45,
+              "endLine": 48
+            },
+            "children": [
+              {
+                "id": "showEmptyTemplate",
+                "kind": "outcome",
+                "label": "Say to add at least one meal",
+                "outcome": "error",
+                "edgeLabel": "no meals",
+                "source": {
+                  "file": "native/src/screens/staff/TemplatesScreen.tsx",
+                  "line": 48,
+                  "endLine": 48
+                },
+                "children": [],
+                "hash": "1765c17866db4540"
+              },
+              {
+                "id": "saveTemplateCall",
+                "kind": "step",
+                "label": "Replace the week’s template with these meals",
+                "symbol": "saveTemplate",
+                "layer": "api",
+                "edgeLabel": "ok",
+                "source": {
+                  "file": "native/src/data/settings.ts",
+                  "line": 59,
+                  "endLine": 62
+                },
+                "children": [
+                  {
+                    "id": "showTemplateError",
+                    "kind": "outcome",
+                    "label": "Show the error message",
+                    "outcome": "error",
+                    "edgeLabel": "refused or failed",
+                    "source": {
+                      "file": "native/src/screens/staff/TemplatesScreen.tsx",
+                      "line": 50,
+                      "endLine": 50
+                    },
+                    "children": [],
+                    "hash": "505bb61ac7b58ca4"
+                  },
+                  {
+                    "id": "templateSaved",
+                    "kind": "outcome",
+                    "label": "Say Template saved and reload it",
+                    "outcome": "ok",
+                    "edgeLabel": "saved",
+                    "source": {
+                      "file": "native/src/screens/staff/TemplatesScreen.tsx",
+                      "line": 50,
+                      "endLine": 50
+                    },
+                    "children": [],
+                    "hash": "505bb61ac7b58ca4"
+                  }
+                ],
+                "hash": "aee3d0d0392215eb"
+              }
+            ],
+            "hash": "3d843b902f0ad1be"
+          }
+        ],
+        "hash": "d2f94390c4026bb9"
+      }
+    },
+    {
+      "id": "plans/saveTemplate.trainer",
+      "label": "Save a week’s diet template (trainer)",
+      "feature": "Workouts & diet plans",
+      "actor": "Trainer",
+      "description": "Staff write a week of meals (seven days, five meals) for veg or non-veg and save it as the gym’s template. Saving replaces that week’s template.",
+      "trigger": {
+        "type": "tap",
+        "text": "Save template"
+      },
+      "touches": [
+        "Template",
+        "Meal"
+      ],
+      "root": {
+        "id": "templateEntry",
+        "kind": "entry",
+        "label": "Tap “Save template”",
+        "symbol": "Editor → save",
+        "source": {
+          "file": "native/src/screens/staff/TemplatesScreen.tsx",
+          "line": 69,
+          "endLine": 69
+        },
+        "children": [
+          {
+            "id": "collectTemplateRows",
+            "kind": "step",
+            "label": "Collect the filled cells into rows",
+            "symbol": "save",
+            "layer": "client",
+            "source": {
+              "file": "native/src/screens/staff/TemplatesScreen.tsx",
+              "line": 45,
+              "endLine": 48
+            },
+            "children": [
+              {
+                "id": "showEmptyTemplate",
+                "kind": "outcome",
+                "label": "Say to add at least one meal",
+                "outcome": "error",
+                "edgeLabel": "no meals",
+                "source": {
+                  "file": "native/src/screens/staff/TemplatesScreen.tsx",
+                  "line": 48,
+                  "endLine": 48
+                },
+                "children": [],
+                "hash": "1765c17866db4540"
+              },
+              {
+                "id": "saveTemplateCall",
+                "kind": "step",
+                "label": "Replace the week’s template with these meals",
+                "symbol": "saveTemplate",
+                "layer": "api",
+                "edgeLabel": "ok",
+                "source": {
+                  "file": "native/src/data/settings.ts",
+                  "line": 59,
+                  "endLine": 62
+                },
+                "children": [
+                  {
+                    "id": "showTemplateError",
+                    "kind": "outcome",
+                    "label": "Show the error message",
+                    "outcome": "error",
+                    "edgeLabel": "refused or failed",
+                    "source": {
+                      "file": "native/src/screens/staff/TemplatesScreen.tsx",
+                      "line": 50,
+                      "endLine": 50
+                    },
+                    "children": [],
+                    "hash": "505bb61ac7b58ca4"
+                  },
+                  {
+                    "id": "templateSaved",
+                    "kind": "outcome",
+                    "label": "Say Template saved and reload it",
+                    "outcome": "ok",
+                    "edgeLabel": "saved",
+                    "source": {
+                      "file": "native/src/screens/staff/TemplatesScreen.tsx",
+                      "line": 50,
+                      "endLine": 50
+                    },
+                    "children": [],
+                    "hash": "505bb61ac7b58ca4"
+                  }
+                ],
+                "hash": "aee3d0d0392215eb"
+              }
+            ],
+            "hash": "3d843b902f0ad1be"
+          }
+        ],
+        "hash": "d2f94390c4026bb9"
+      }
+    },
+    {
+      "id": "plans/copyLastWeek.owner",
+      "label": "Copy last week’s template (owner)",
+      "feature": "Workouts & diet plans",
+      "actor": "Owner",
+      "description": "Staff fill the editor from the previous week’s template, to check and then save.",
+      "trigger": {
+        "type": "tap",
+        "text": "Copy last week"
+      },
+      "touches": [
+        "Template",
+        "Meal"
+      ],
+      "root": {
+        "id": "copyPrevEntry",
+        "kind": "entry",
+        "label": "Tap “Copy last week”",
+        "symbol": "Editor → copyPrev",
+        "source": {
+          "file": "native/src/screens/staff/TemplatesScreen.tsx",
+          "line": 68,
+          "endLine": 68
+        },
+        "children": [
+          {
+            "id": "loadPreviousTemplate",
+            "kind": "step",
+            "label": "Load the week before’s template",
+            "symbol": "loadTemplate",
+            "layer": "api",
+            "source": {
+              "file": "native/src/screens/staff/TemplatesScreen.tsx",
+              "line": 53,
+              "endLine": 55
+            },
+            "children": [
+              {
+                "id": "showNoPreviousTemplate",
+                "kind": "outcome",
+                "label": "Say there is no template to copy",
+                "outcome": "error",
+                "edgeLabel": "none",
+                "source": {
+                  "file": "native/src/screens/staff/TemplatesScreen.tsx",
+                  "line": 56,
+                  "endLine": 56
+                },
+                "children": [],
+                "hash": "00f171ec4a87ca28"
+              },
+              {
+                "id": "previousCopied",
+                "kind": "outcome",
+                "label": "The cells are filled; check them, then press Save",
+                "outcome": "ok",
+                "edgeLabel": "copied",
+                "source": {
+                  "file": "native/src/screens/staff/TemplatesScreen.tsx",
+                  "line": 58,
+                  "endLine": 58
+                },
+                "children": [],
+                "hash": "6ec25d1e5eb3e346"
+              }
+            ],
+            "hash": "a6af9b9237cb5997"
+          }
+        ],
+        "hash": "8c6fd8d74e342c78"
+      }
+    },
+    {
+      "id": "plans/copyLastWeek.trainer",
+      "label": "Copy last week’s template (trainer)",
+      "feature": "Workouts & diet plans",
+      "actor": "Trainer",
+      "description": "Staff fill the editor from the previous week’s template, to check and then save.",
+      "trigger": {
+        "type": "tap",
+        "text": "Copy last week"
+      },
+      "touches": [
+        "Template",
+        "Meal"
+      ],
+      "root": {
+        "id": "copyPrevEntry",
+        "kind": "entry",
+        "label": "Tap “Copy last week”",
+        "symbol": "Editor → copyPrev",
+        "source": {
+          "file": "native/src/screens/staff/TemplatesScreen.tsx",
+          "line": 68,
+          "endLine": 68
+        },
+        "children": [
+          {
+            "id": "loadPreviousTemplate",
+            "kind": "step",
+            "label": "Load the week before’s template",
+            "symbol": "loadTemplate",
+            "layer": "api",
+            "source": {
+              "file": "native/src/screens/staff/TemplatesScreen.tsx",
+              "line": 53,
+              "endLine": 55
+            },
+            "children": [
+              {
+                "id": "showNoPreviousTemplate",
+                "kind": "outcome",
+                "label": "Say there is no template to copy",
+                "outcome": "error",
+                "edgeLabel": "none",
+                "source": {
+                  "file": "native/src/screens/staff/TemplatesScreen.tsx",
+                  "line": 56,
+                  "endLine": 56
+                },
+                "children": [],
+                "hash": "00f171ec4a87ca28"
+              },
+              {
+                "id": "previousCopied",
+                "kind": "outcome",
+                "label": "The cells are filled; check them, then press Save",
+                "outcome": "ok",
+                "edgeLabel": "copied",
+                "source": {
+                  "file": "native/src/screens/staff/TemplatesScreen.tsx",
+                  "line": 58,
+                  "endLine": 58
+                },
+                "children": [],
+                "hash": "6ec25d1e5eb3e346"
+              }
+            ],
+            "hash": "a6af9b9237cb5997"
+          }
+        ],
+        "hash": "8c6fd8d74e342c78"
+      }
+    },
+    {
+      "id": "plans/pasteTemplate.owner",
+      "label": "Paste a template from a spreadsheet (owner)",
+      "feature": "Workouts & diet plans",
+      "actor": "Owner",
+      "description": "Staff paste rows of “day, meal, items, kcal” from a spreadsheet to fill the template grid, to check and then save.",
+      "trigger": {
+        "type": "tap",
+        "text": "Paste from sheet"
+      },
+      "touches": [
+        "Template",
+        "Meal"
+      ],
+      "root": {
+        "id": "pasteEntry",
+        "kind": "entry",
+        "label": "Tap “Paste from sheet”",
+        "symbol": "Editor → setPaste",
+        "source": {
+          "file": "native/src/screens/staff/TemplatesScreen.tsx",
+          "line": 67,
+          "endLine": 67
+        },
+        "children": [
+          {
+            "id": "parsePastedRows",
+            "kind": "step",
+            "label": "Read the pasted rows",
+            "symbol": "parsePaste",
+            "layer": "business",
+            "edgeLabel": "tap “Fill the template”",
+            "source": {
+              "file": "native/src/sheets/PasteSheet.tsx",
+              "line": 13,
+              "endLine": 14
+            },
+            "children": [
+              {
+                "id": "showNoRows",
+                "kind": "outcome",
+                "label": "Say no rows matched the format",
+                "outcome": "error",
+                "edgeLabel": "no rows",
+                "source": {
+                  "file": "native/src/sheets/PasteSheet.tsx",
+                  "line": 17,
+                  "endLine": 17
+                },
+                "children": [],
+                "hash": "5f24abebd6f17b8a"
+              },
+              {
+                "id": "rowsFilled",
+                "kind": "outcome",
+                "label": "Fill the grid and say how many meals; press Save",
+                "outcome": "ok",
+                "edgeLabel": "filled",
+                "source": {
+                  "file": "native/src/sheets/PasteSheet.tsx",
+                  "line": 15,
+                  "endLine": 15
+                },
+                "children": [],
+                "hash": "3d728133545ccce8"
+              }
+            ],
+            "hash": "012c7a617a2d11f5"
+          }
+        ],
+        "hash": "48fb1ccca2b5f335"
+      }
+    },
+    {
+      "id": "plans/pasteTemplate.trainer",
+      "label": "Paste a template from a spreadsheet (trainer)",
+      "feature": "Workouts & diet plans",
+      "actor": "Trainer",
+      "description": "Staff paste rows of “day, meal, items, kcal” from a spreadsheet to fill the template grid, to check and then save.",
+      "trigger": {
+        "type": "tap",
+        "text": "Paste from sheet"
+      },
+      "touches": [
+        "Template",
+        "Meal"
+      ],
+      "root": {
+        "id": "pasteEntry",
+        "kind": "entry",
+        "label": "Tap “Paste from sheet”",
+        "symbol": "Editor → setPaste",
+        "source": {
+          "file": "native/src/screens/staff/TemplatesScreen.tsx",
+          "line": 67,
+          "endLine": 67
+        },
+        "children": [
+          {
+            "id": "parsePastedRows",
+            "kind": "step",
+            "label": "Read the pasted rows",
+            "symbol": "parsePaste",
+            "layer": "business",
+            "edgeLabel": "tap “Fill the template”",
+            "source": {
+              "file": "native/src/sheets/PasteSheet.tsx",
+              "line": 13,
+              "endLine": 14
+            },
+            "children": [
+              {
+                "id": "showNoRows",
+                "kind": "outcome",
+                "label": "Say no rows matched the format",
+                "outcome": "error",
+                "edgeLabel": "no rows",
+                "source": {
+                  "file": "native/src/sheets/PasteSheet.tsx",
+                  "line": 17,
+                  "endLine": 17
+                },
+                "children": [],
+                "hash": "5f24abebd6f17b8a"
+              },
+              {
+                "id": "rowsFilled",
+                "kind": "outcome",
+                "label": "Fill the grid and say how many meals; press Save",
+                "outcome": "ok",
+                "edgeLabel": "filled",
+                "source": {
+                  "file": "native/src/sheets/PasteSheet.tsx",
+                  "line": 15,
+                  "endLine": 15
+                },
+                "children": [],
+                "hash": "3d728133545ccce8"
+              }
+            ],
+            "hash": "012c7a617a2d11f5"
+          }
+        ],
+        "hash": "48fb1ccca2b5f335"
+      }
+    },
+    {
+      "id": "plans/saveWorkout.owner",
+      "label": "Save a workout in the library (owner)",
+      "feature": "Workouts & diet plans",
+      "actor": "Owner",
+      "description": "Staff add a workout to the gym’s library, or edit one. Exercises are one per line, “name | sets”. Staff pick library workouts when planning a member’s day.",
+      "trigger": {
+        "type": "tap",
+        "text": "New workout"
+      },
+      "touches": [
+        "Workout"
+      ],
+      "root": {
+        "id": "workoutEntry",
+        "kind": "entry",
+        "label": "Tap “New workout” (or “Edit”)",
+        "symbol": "WorkoutsScreen → setOpen",
+        "source": {
+          "file": "native/src/screens/staff/WorkoutsScreen.tsx",
+          "line": 27,
+          "endLine": 27
+        },
+        "children": [
+          {
+            "id": "checkWorkoutForm",
+            "kind": "step",
+            "label": "Check the name and minutes",
+            "symbol": "save",
+            "layer": "client",
+            "edgeLabel": "tap “Save workout”",
+            "source": {
+              "file": "native/src/sheets/WorkoutSheet.tsx",
+              "line": 19,
+              "endLine": 22
+            },
+            "children": [
+              {
+                "id": "showWorkoutProblem",
+                "kind": "outcome",
+                "label": "Show what is wrong",
+                "outcome": "error",
+                "edgeLabel": "something is wrong",
+                "source": {
+                  "file": "native/src/sheets/WorkoutSheet.tsx",
+                  "line": 20,
+                  "endLine": 20
+                },
+                "children": [],
+                "hash": "535aeeb74d24baf9"
+              },
+              {
+                "id": "saveWorkoutCall",
+                "kind": "step",
+                "label": "Save the workout",
+                "symbol": "saveWorkout",
+                "layer": "api",
+                "edgeLabel": "ok",
+                "source": {
+                  "file": "native/src/data/settings.ts",
+                  "line": 66,
+                  "endLine": 68
+                },
+                "children": [
+                  {
+                    "id": "showWorkoutError",
+                    "kind": "outcome",
+                    "label": "Show the error message",
+                    "outcome": "error",
+                    "edgeLabel": "refused or failed",
+                    "source": {
+                      "file": "native/src/sheets/WorkoutSheet.tsx",
+                      "line": 24,
+                      "endLine": 24
+                    },
+                    "children": [],
+                    "hash": "42237670730da9fb"
+                  },
+                  {
+                    "id": "workoutSaved",
+                    "kind": "outcome",
+                    "label": "Close the form, say Workout saved, reload the library",
+                    "outcome": "ok",
+                    "edgeLabel": "saved",
+                    "source": {
+                      "file": "native/src/sheets/WorkoutSheet.tsx",
+                      "line": 24,
+                      "endLine": 24
+                    },
+                    "children": [],
+                    "hash": "42237670730da9fb"
+                  }
+                ],
+                "hash": "7ec1be552c9f82f5"
+              }
+            ],
+            "hash": "d858c4e3eb710596"
+          }
+        ],
+        "hash": "032a5648efcfb9d4"
+      }
+    },
+    {
+      "id": "plans/saveWorkout.trainer",
+      "label": "Save a workout in the library (trainer)",
+      "feature": "Workouts & diet plans",
+      "actor": "Trainer",
+      "description": "Staff add a workout to the gym’s library, or edit one. Exercises are one per line, “name | sets”. Staff pick library workouts when planning a member’s day.",
+      "trigger": {
+        "type": "tap",
+        "text": "New workout"
+      },
+      "touches": [
+        "Workout"
+      ],
+      "root": {
+        "id": "workoutEntry",
+        "kind": "entry",
+        "label": "Tap “New workout” (or “Edit”)",
+        "symbol": "WorkoutsScreen → setOpen",
+        "source": {
+          "file": "native/src/screens/staff/WorkoutsScreen.tsx",
+          "line": 27,
+          "endLine": 27
+        },
+        "children": [
+          {
+            "id": "checkWorkoutForm",
+            "kind": "step",
+            "label": "Check the name and minutes",
+            "symbol": "save",
+            "layer": "client",
+            "edgeLabel": "tap “Save workout”",
+            "source": {
+              "file": "native/src/sheets/WorkoutSheet.tsx",
+              "line": 19,
+              "endLine": 22
+            },
+            "children": [
+              {
+                "id": "showWorkoutProblem",
+                "kind": "outcome",
+                "label": "Show what is wrong",
+                "outcome": "error",
+                "edgeLabel": "something is wrong",
+                "source": {
+                  "file": "native/src/sheets/WorkoutSheet.tsx",
+                  "line": 20,
+                  "endLine": 20
+                },
+                "children": [],
+                "hash": "535aeeb74d24baf9"
+              },
+              {
+                "id": "saveWorkoutCall",
+                "kind": "step",
+                "label": "Save the workout",
+                "symbol": "saveWorkout",
+                "layer": "api",
+                "edgeLabel": "ok",
+                "source": {
+                  "file": "native/src/data/settings.ts",
+                  "line": 66,
+                  "endLine": 68
+                },
+                "children": [
+                  {
+                    "id": "showWorkoutError",
+                    "kind": "outcome",
+                    "label": "Show the error message",
+                    "outcome": "error",
+                    "edgeLabel": "refused or failed",
+                    "source": {
+                      "file": "native/src/sheets/WorkoutSheet.tsx",
+                      "line": 24,
+                      "endLine": 24
+                    },
+                    "children": [],
+                    "hash": "42237670730da9fb"
+                  },
+                  {
+                    "id": "workoutSaved",
+                    "kind": "outcome",
+                    "label": "Close the form, say Workout saved, reload the library",
+                    "outcome": "ok",
+                    "edgeLabel": "saved",
+                    "source": {
+                      "file": "native/src/sheets/WorkoutSheet.tsx",
+                      "line": 24,
+                      "endLine": 24
+                    },
+                    "children": [],
+                    "hash": "42237670730da9fb"
+                  }
+                ],
+                "hash": "7ec1be552c9f82f5"
+              }
+            ],
+            "hash": "d858c4e3eb710596"
+          }
+        ],
+        "hash": "032a5648efcfb9d4"
+      }
+    },
+    {
+      "id": "plans/deleteWorkout.owner",
+      "label": "Delete a workout from the library (owner)",
+      "feature": "Workouts & diet plans",
+      "actor": "Owner",
+      "description": "Staff delete a workout from the gym’s library.",
+      "trigger": {
+        "type": "tap",
+        "text": "Delete"
+      },
+      "touches": [
+        "Workout"
+      ],
+      "root": {
+        "id": "deleteWorkoutEntry",
+        "kind": "entry",
+        "label": "Tap “Delete” on a workout",
+        "symbol": "WorkoutsScreen → remove",
+        "source": {
+          "file": "native/src/screens/staff/WorkoutsScreen.tsx",
+          "line": 44,
+          "endLine": 44
+        },
+        "children": [
+          {
+            "id": "deleteWorkoutCall",
+            "kind": "step",
+            "label": "Delete the workout",
+            "symbol": "deleteWorkout",
+            "layer": "api",
+            "source": {
+              "file": "native/src/data/settings.ts",
+              "line": 70,
+              "endLine": 70
+            },
+            "children": [
+              {
+                "id": "showDeleteWorkoutError",
+                "kind": "outcome",
+                "label": "Show the error message",
+                "outcome": "error",
+                "edgeLabel": "refused or failed",
+                "source": {
+                  "file": "native/src/screens/staff/WorkoutsScreen.tsx",
+                  "line": 21,
+                  "endLine": 21
+                },
+                "children": [],
+                "hash": "dc01023d75b45493"
+              },
+              {
+                "id": "workoutDeleted",
+                "kind": "outcome",
+                "label": "Say Deleted and reload the library",
+                "outcome": "ok",
+                "edgeLabel": "deleted",
+                "source": {
+                  "file": "native/src/screens/staff/WorkoutsScreen.tsx",
+                  "line": 21,
+                  "endLine": 21
+                },
+                "children": [],
+                "hash": "dc01023d75b45493"
+              }
+            ],
+            "hash": "5b28ff5580285e32"
+          }
+        ],
+        "hash": "0befc361d5b8c7d7"
+      }
+    },
+    {
+      "id": "plans/deleteWorkout.trainer",
+      "label": "Delete a workout from the library (trainer)",
+      "feature": "Workouts & diet plans",
+      "actor": "Trainer",
+      "description": "Staff delete a workout from the gym’s library.",
+      "trigger": {
+        "type": "tap",
+        "text": "Delete"
+      },
+      "touches": [
+        "Workout"
+      ],
+      "root": {
+        "id": "deleteWorkoutEntry",
+        "kind": "entry",
+        "label": "Tap “Delete” on a workout",
+        "symbol": "WorkoutsScreen → remove",
+        "source": {
+          "file": "native/src/screens/staff/WorkoutsScreen.tsx",
+          "line": 44,
+          "endLine": 44
+        },
+        "children": [
+          {
+            "id": "deleteWorkoutCall",
+            "kind": "step",
+            "label": "Delete the workout",
+            "symbol": "deleteWorkout",
+            "layer": "api",
+            "source": {
+              "file": "native/src/data/settings.ts",
+              "line": 70,
+              "endLine": 70
+            },
+            "children": [
+              {
+                "id": "showDeleteWorkoutError",
+                "kind": "outcome",
+                "label": "Show the error message",
+                "outcome": "error",
+                "edgeLabel": "refused or failed",
+                "source": {
+                  "file": "native/src/screens/staff/WorkoutsScreen.tsx",
+                  "line": 21,
+                  "endLine": 21
+                },
+                "children": [],
+                "hash": "dc01023d75b45493"
+              },
+              {
+                "id": "workoutDeleted",
+                "kind": "outcome",
+                "label": "Say Deleted and reload the library",
+                "outcome": "ok",
+                "edgeLabel": "deleted",
+                "source": {
+                  "file": "native/src/screens/staff/WorkoutsScreen.tsx",
+                  "line": 21,
+                  "endLine": 21
+                },
+                "children": [],
+                "hash": "dc01023d75b45493"
+              }
+            ],
+            "hash": "5b28ff5580285e32"
+          }
+        ],
+        "hash": "0befc361d5b8c7d7"
+      }
+    }
+  ]
+}

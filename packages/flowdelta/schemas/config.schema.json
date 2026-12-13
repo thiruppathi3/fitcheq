@@ -54,6 +54,10 @@
       "default": "docs/flowdelta",
       "description": "Where the committed maps live: <name>.flow.json and its page <name>.map.html. Committed on purpose, so nobody has to regenerate them; `check` fails when they fall behind the code."
     },
+    "overviewPage": {
+      "type": "string",
+      "description": "Optional. A repo-relative path for one page that shows every committed flow together, grouped as application > actor > feature > flow, for example \"app-flow.html\". Committed like the maps; `check` fails when it is missing or out of date and `sync` writes it."
+    },
     "scratchDir": {
       "type": "string",
       "default": ".flowdelta",

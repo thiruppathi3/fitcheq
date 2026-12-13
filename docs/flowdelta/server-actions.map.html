@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fitcheq · flow map</title>
+<style>:root{--bd:#dadce0;--mut:#5f6368;--ink:#202124;--bg:#fff;--soft:#f8f9fa}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:var(--bg);height:100vh;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100vh}
+header{padding:10px 16px;border-bottom:1px solid var(--bd);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header h1{font-size:15px;margin:0}
+.crumb{font-size:12.5px;color:var(--mut)} .crumb b{color:var(--ink)}
+.spacer{flex:1}
+button,select{font:inherit;font-size:12.5px;border:1px solid var(--bd);background:#fff;border-radius:6px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover{background:var(--soft)} button.on{background:#e8f0fe;border-color:#1a73e8;color:#174ea6}
+button:focus-visible,select:focus-visible{outline:2px solid #1a73e8;outline-offset:1px}
+.seg{display:inline-flex}.seg button{border-radius:0}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}
+.main{flex:1;display:flex;min-height:0}
+.panes{flex:1;display:flex;flex-direction:column;min-width:0}
+.pane{flex:1;min-height:0;overflow:auto;border-bottom:1px solid var(--bd);position:relative;background:#fcfcfd}
+.pane .tag{position:sticky;left:0;top:0;display:inline-block;z-index:2;font-size:11px;font-weight:700;letter-spacing:.07em;color:var(--mut);background:#ffffffd9;padding:4px 10px;border-radius:0 0 6px 0}
+.pane svg{display:block}
+.node{cursor:pointer}.node:hover rect.box{filter:brightness(.97)}
+aside{width:420px;border-left:1px solid var(--bd);padding:14px;overflow:auto;font-size:13px}
+aside h2{font-size:14px;margin:0 0 4px} aside .k{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;margin-top:12px}
+aside code{font-size:12px;background:var(--soft);padding:1px 5px;border-radius:4px;word-break:break-all}
+.bad{color:#c5221f}.ok{color:#1e8e3e}
+footer{border-top:1px solid var(--bd);padding:8px 16px;font-size:12.5px;background:var(--soft)}
+.dev{display:inline-block;margin:3px 6px 3px 0;padding:3px 9px;border:1px solid var(--bd);border-radius:14px;background:#fff;cursor:pointer}
+.dev.cur{outline:2px solid #1a73e8}
+.legend span{margin-right:12px;font-size:12px}
+.hint{color:var(--mut);font-size:12px}
+aside h2.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;word-break:break-all}
+aside pre{background:#f6f8fa;border:1px solid var(--bd);border-radius:6px;padding:8px 10px;overflow:auto;max-height:260px;margin:4px 0;font-size:11.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:12px;margin:2px 0 4px}
+.legend b{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-left:4px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px}
+.dot{display:inline-flex;width:15px;height:15px;border-radius:50%;color:#fff;font-size:10px;font-style:normal;font-weight:800;align-items:center;justify-content:center}
+.sh{display:inline-block;width:24px;height:14px;border:2px solid #5f6368;background:#fff;vertical-align:middle}
+.sh.rect{border-radius:5px;border-left:6px solid #1565c0}.sh.pill{border-radius:8px}.sh.dark{background:#263238;border-color:#263238}
+.sh.okc{background:#e6f4ea;border-color:#1e8e3e}.sh.errc{background:#fce8e6;border-color:#d93025}
+.sh.hex{background:#e0f7fa;border-color:#00838f;clip-path:polygon(15% 0,85% 0,100% 50%,85% 100%,15% 100%,0 50%);border:0;box-shadow:inset 0 0 0 2px #00838f}
+.tog{cursor:pointer}.tog:hover circle{stroke:#1a73e8}
+ul.next{list-style:none;padding:0;margin:4px 0}ul.next li{margin:4px 0}
+ul.next a,aside a{color:#1a56c4;text-decoration:none}ul.next a:hover,aside a:hover{text-decoration:underline}
+ul.next i{color:var(--mut);font-style:normal}
+.node.sel .box{filter:drop-shadow(0 2px 6px rgba(26,115,232,.35))}
+.legend .ring{display:inline-block;width:22px;height:13px;border-radius:7px;background:#fff}
+.legend .ring.no{border:2px dashed #d93025}
+.legend .mut{color:var(--mut)}
+.legend .area{display:inline-block;width:22px;height:13px;border-radius:5px;background:#fff4cc;border:1.5px dashed #f2b600}
+</style></head>
+<body><div id="app"></div>
+<script id="flowdelta-data" type="application/json">{"head":{"schemaVersion":1,"generator":{"name":"hand-mapped","version":"0.0.0"},"project":"Fitcheq","flows":[{"id":"server/resetPasswordOnServer","label":"Reset a password (server)","feature":"Sign in & account","actor":"System","description":"The owner-only admin function sets a new password for a person in the same gym. Shared trial logins keep theirs.","trigger":{"type":"action","text":"reset_password"},"touches":["Member","Trainer"],"root":{"id":"resetReq","kind":"entry","label":"reset_password request","symbol":"reset_password","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":78,"endLine":78},"children":[{"id":"checkCaller","kind":"step","label":"Check the caller is the signed-in owner","symbol":"Deno.serve (owner check)","layer":"auth","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":21,"endLine":25},"children":[{"id":"refuseNotOwner","kind":"outcome","label":"Refuse: sign in again / only the owner","outcome":"error","symbol":"json(error, 401/403)","edgeLabel":"not the owner","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":23,"endLine":25},"children":[],"hash":"4afa2ee7a319194c"},{"id":"checkResetLength","kind":"step","label":"Check the password length","symbol":"reset_password (password check)","layer":"business","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":80,"endLine":80},"children":[{"id":"refuseShort","kind":"outcome","label":"Refuse: at least 8 characters","outcome":"error","symbol":"json(error, 400)","edgeLabel":"too short","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":80,"endLine":80},"children":[],"hash":"baf7858c9a71bc02"},{"id":"resetSameGym","kind":"step","label":"Check the person is in the owner’s gym","symbol":"sameGym","layer":"auth","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":81,"endLine":81},"children":[{"id":"resetSameGymRefuse","kind":"outcome","label":"Refuse: not found","outcome":"error","symbol":"json(error, 404)","edgeLabel":"another gym","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":81,"endLine":81},"children":[],"hash":"74219e21afdcc535"},{"id":"resetNotTrial","kind":"step","label":"Check it is not a shared trial login","symbol":"isTrial","layer":"business","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":82,"endLine":82},"children":[{"id":"refuseTrial","kind":"outcome","label":"Refuse: trial logins keep their password","outcome":"error","symbol":"json(error, 400)","edgeLabel":"trial login","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":82,"endLine":82},"children":[],"hash":"276f07832c8db27d"},{"id":"setNewPassword","kind":"step","label":"Set the new password","symbol":"auth.admin.updateUserById","layer":"auth","edgeLabel":"ok","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":83,"endLine":83},"children":[{"id":"resetFailed","kind":"outcome","label":"Refuse: could not reset the password","outcome":"error","symbol":"json(error, 400)","edgeLabel":"service refused","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":84,"endLine":84},"children":[],"hash":"f18434f32a69c54c"},{"id":"resetDone","kind":"outcome","label":"Return ok","outcome":"ok","symbol":"json({ ok: true })","edgeLabel":"reset","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":84,"endLine":84},"children":[],"hash":"f18434f32a69c54c"}],"hash":"226f318803780a19"}],"hash":"276f07832c8db27d"}],"hash":"74219e21afdcc535"}],"hash":"baf7858c9a71bc02"}],"hash":"76073a39a83674ad"}],"hash":"c7b36515012583cf"}},{"id":"server/setActiveOnServer","label":"Switch a login on or off (server)","feature":"People","actor":"System","description":"The owner-only admin function marks a profile active or inactive and bans or unbans the sign-in account, so a switched-off person cannot sign in but keeps all their history.","trigger":{"type":"action","text":"set_active"},"touches":["Member","Trainer"],"root":{"id":"activeReq","kind":"entry","label":"set_active request","symbol":"set_active","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":87,"endLine":87},"children":[{"id":"checkCaller","kind":"step","label":"Check the caller is the signed-in owner","symbol":"Deno.serve (owner check)","layer":"auth","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":21,"endLine":25},"children":[{"id":"refuseNotOwner","kind":"outcome","label":"Refuse: sign in again / only the owner","outcome":"error","symbol":"json(error, 401/403)","edgeLabel":"not the owner","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":23,"endLine":25},"children":[],"hash":"4afa2ee7a319194c"},{"id":"checkNotSelf","kind":"step","label":"Check it is not the owner’s own login","symbol":"set_active (self check)","layer":"business","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":88,"endLine":88},"children":[{"id":"refuseSelf","kind":"outcome","label":"Refuse: cannot switch off your own login","outcome":"error","symbol":"json(error, 400)","edgeLabel":"own login","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":88,"endLine":88},"children":[],"hash":"8701ba4d508e3003"},{"id":"activeSameGym","kind":"step","label":"Check the person is in the owner’s gym","symbol":"sameGym","layer":"auth","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":89,"endLine":89},"children":[{"id":"activeSameGymRefuse","kind":"outcome","label":"Refuse: not found","outcome":"error","symbol":"json(error, 404)","edgeLabel":"another gym","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":89,"endLine":89},"children":[],"hash":"74219e21afdcc535"},{"id":"activeNotTrial","kind":"step","label":"Check it is not a shared trial login","symbol":"isTrial","layer":"business","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":90,"endLine":90},"children":[{"id":"refuseTrialOff","kind":"outcome","label":"Refuse: trial logins stay on","outcome":"error","symbol":"json(error, 400)","edgeLabel":"trial login","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":90,"endLine":90},"children":[],"hash":"3deff0fde981c277"},{"id":"saveActive","kind":"step","label":"Save active or inactive on the profile","symbol":"fq_profiles.update","layer":"db","edgeLabel":"ok","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":92,"endLine":92},"children":[{"id":"banOrUnban","kind":"step","label":"Ban or unban the sign-in account","symbol":"auth.admin.updateUserById","layer":"auth","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":93,"endLine":93},"children":[{"id":"activeDone","kind":"outcome","label":"Return ok","outcome":"ok","symbol":"json({ ok: true })","edgeLabel":"done","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":93,"endLine":94},"children":[],"hash":"8f6e0e5a03883f19"}],"hash":"a8058768bf92a5dd"}],"hash":"ffbd63666e720f4f"}],"hash":"3deff0fde981c277"}],"hash":"74219e21afdcc535"}],"hash":"8701ba4d508e3003"}],"hash":"76073a39a83674ad"}],"hash":"4979d09f7320ac37"}},{"id":"server/updateUserOnServer","label":"Change a name or mobile number (server)","feature":"People","actor":"System","description":"The owner-only admin function changes a person’s name and mobile number. The number is also their login, so a new number changes the sign-in account too.","trigger":{"type":"action","text":"update_user"},"touches":["Member","Trainer"],"root":{"id":"updateReq","kind":"entry","label":"update_user request","symbol":"update_user","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":98,"endLine":98},"children":[{"id":"checkCaller","kind":"step","label":"Check the caller is the signed-in owner","symbol":"Deno.serve (owner check)","layer":"auth","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":21,"endLine":25},"children":[{"id":"refuseNotOwner","kind":"outcome","label":"Refuse: sign in again / only the owner","outcome":"error","symbol":"json(error, 401/403)","edgeLabel":"not the owner","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":23,"endLine":25},"children":[],"hash":"4afa2ee7a319194c"},{"id":"updateSameGym","kind":"step","label":"Check the person is in the owner’s gym","symbol":"sameGym","layer":"auth","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":99,"endLine":99},"children":[{"id":"updateSameGymRefuse","kind":"outcome","label":"Refuse: not found","outcome":"error","symbol":"json(error, 404)","edgeLabel":"another gym","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":99,"endLine":99},"children":[],"hash":"74219e21afdcc535"},{"id":"checkNameAndNumber","kind":"step","label":"Check the name and the 10-digit number","symbol":"update_user (checks)","layer":"business","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":101,"endLine":103},"children":[{"id":"refuseBadNameOrNumber","kind":"outcome","label":"Refuse: say what is wrong","outcome":"error","symbol":"json(error, 400)","edgeLabel":"missing or wrong","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":102,"endLine":103},"children":[],"hash":"bf4558c7a3dd761e"},{"id":"checkNumberChange","kind":"step","label":"If the number changed, check it is free and not a trial login","symbol":"isTrial + number lookup","layer":"business","edgeLabel":"ok","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":104,"endLine":107},"children":[{"id":"refuseNumber","kind":"outcome","label":"Refuse: trial login or number already used","outcome":"error","symbol":"json(error, 400)","edgeLabel":"not allowed","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":105,"endLine":107},"children":[],"hash":"d69887e62ae52dca"},{"id":"changeLoginNumber","kind":"step","label":"Change the sign-in account’s number","symbol":"auth.admin.updateUserById","layer":"auth","edgeLabel":"number changed","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":108,"endLine":109},"children":[{"id":"refuseNumberChange","kind":"outcome","label":"Refuse: could not change the number","outcome":"error","symbol":"json(error, 400)","edgeLabel":"service refused","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":109,"endLine":109},"children":[],"hash":"4edc250e3886b766"},{"id":"saveNewProfile","kind":"step","label":"Save the name and number on the profile","symbol":"fq_profiles.update","layer":"db","edgeLabel":"ok","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":111,"endLine":112},"children":[{"id":"refuseSave","kind":"outcome","label":"Refuse: could not save","outcome":"error","symbol":"json(error, 400)","edgeLabel":"failed","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":112,"endLine":112},"children":[],"hash":"73e63e7d63bfab2e"},{"id":"updateDone","kind":"outcome","label":"Return ok","outcome":"ok","symbol":"json({ ok: true })","edgeLabel":"saved","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":112,"endLine":112},"children":[],"hash":"73e63e7d63bfab2e"}],"hash":"2abcb07f342568c6"}],"hash":"d38d3fc1d6adc5ff"}],"hash":"57548c2fc2865356"}],"hash":"20650b586c05ea5d"}],"hash":"74219e21afdcc535"}],"hash":"76073a39a83674ad"}],"hash":"fa0953a6493e58a6"}},{"id":"server/removeUserOnServer","label":"Remove a login (server)","feature":"People","actor":"System","description":"The owner-only admin function deletes a member’s or a trainer’s login for good. A trainer’s clients stay, with no trainer. The owner login and the shared trial logins cannot be removed.","trigger":{"type":"action","text":"remove_user"},"touches":["Member","Trainer"],"root":{"id":"removeReq","kind":"entry","label":"remove_user request","symbol":"remove_user","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":116,"endLine":116},"children":[{"id":"checkCaller","kind":"step","label":"Check the caller is the signed-in owner","symbol":"Deno.serve (owner check)","layer":"auth","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":21,"endLine":25},"children":[{"id":"refuseNotOwner","kind":"outcome","label":"Refuse: sign in again / only the owner","outcome":"error","symbol":"json(error, 401/403)","edgeLabel":"not the owner","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":23,"endLine":25},"children":[],"hash":"4afa2ee7a319194c"},{"id":"checkNotSelfRemove","kind":"step","label":"Check it is not the owner themselves","symbol":"remove_user (self check)","layer":"business","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":117,"endLine":117},"children":[{"id":"refuseRemoveSelf","kind":"outcome","label":"Refuse: cannot remove yourself","outcome":"error","symbol":"json(error, 400)","edgeLabel":"own login","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":117,"endLine":117},"children":[],"hash":"96a1462cf37798c6"},{"id":"removeSameGym","kind":"step","label":"Check the person is in the owner’s gym","symbol":"sameGym","layer":"auth","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":118,"endLine":118},"children":[{"id":"removeSameGymRefuse","kind":"outcome","label":"Refuse: not found","outcome":"error","symbol":"json(error, 404)","edgeLabel":"another gym","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":118,"endLine":118},"children":[],"hash":"74219e21afdcc535"},{"id":"checkRemovable","kind":"step","label":"Check it is not a trial login or the owner","symbol":"isTrial + role check","layer":"business","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":119,"endLine":121},"children":[{"id":"refuseRemove","kind":"outcome","label":"Refuse: trial login or owner login","outcome":"error","symbol":"json(error, 400)","edgeLabel":"not removable","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":121,"endLine":121},"children":[],"hash":"337f6106fa9bd9dd"},{"id":"deleteLogin","kind":"step","label":"Delete the sign-in account and everything under it","symbol":"auth.admin.deleteUser","layer":"auth","edgeLabel":"ok","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":122,"endLine":122},"children":[{"id":"removeFailed","kind":"outcome","label":"Refuse: could not remove the login","outcome":"error","symbol":"json(error, 400)","edgeLabel":"service refused","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":123,"endLine":123},"children":[],"hash":"883d276735b56c76"},{"id":"removeDone","kind":"outcome","label":"Return ok","outcome":"ok","symbol":"json({ ok: true })","edgeLabel":"removed","source":{"file":"supabase/functions/fitcheq-admin-users/index.ts","line":123,"endLine":123},"children":[],"hash":"883d276735b56c76"}],"hash":"98ebbd1999acb7d4"}],"hash":"106a1b9f2ddf66a4"}],"hash":"74219e21afdcc535"}],"hash":"96a1462cf37798c6"}],"hash":"76073a39a83674ad"}],"hash":"6b15e0141923979f"}}]},"base":null,"diff":null,"statuses":null,"focus":[],"snippets":{"head":{"server/resetPasswordOnServer":{"resetReq":{"from":78,"text":"if (body.action === \"reset_password\") {"},"checkCaller":{"from":21,"text":"const jwt = (req.headers.get(\"authorization\") ?? \"\").replace(/^Bearer\\s+/i, \"\");\nconst { data: who } = await service.auth.getUser(jwt);\nif (!who?.user) return json({ error: \"Please sign in again\" }, 401);\nconst { data: me } = await service.from(\"fq_profiles\").select(\"gym_id, role, active\").eq(\"id\", who.user.id).single();\nif (!me || me.role !== \"admin\" || !me.active) return json({ error: \"Only the gym owner can do this\" }, 403);"},"refuseNotOwner":{"from":23,"text":"if (!who?.user) return json({ error: \"Please sign in again\" }, 401);\nconst { data: me } = await service.from(\"fq_profiles\").select(\"gym_id, role, active\").eq(\"id\", who.user.id).single();\nif (!me || me.role !== \"admin\" || !me.active) return json({ error: \"Only the gym owner can do this\" }, 403);"},"checkResetLength":{"from":80,"text":"if (password.length \u003c 8) return json({ error: \"Password needs at least 8 characters\" }, 400);"},"refuseShort":{"from":80,"text":"if (password.length \u003c 8) return json({ error: \"Password needs at least 8 characters\" }, 400);"},"resetSameGym":{"from":81,"text":"if (!(await sameGym(body.user_id))) return json({ error: \"Not found\" }, 404);"},"resetSameGymRefuse":{"from":81,"text":"if (!(await sameGym(body.user_id))) return json({ error: \"Not found\" }, 404);"},"resetNotTrial":{"from":82,"text":"if (await isTrial(body.user_id)) return json({ error: \"Trial logins keep their password so everyone can use them\" }, 400);"},"refuseTrial":{"from":82,"text":"if (await isTrial(body.user_id)) return json({ error: \"Trial logins keep their password so everyone can use them\" }, 400);"},"setNewPassword":{"from":83,"text":"const { error } = await service.auth.admin.updateUserById(body.user_id, { password });"},"resetFailed":{"from":84,"text":"return error ? json({ error: \"Could not reset the password\" }, 400) : json({ ok: true });"},"resetDone":{"from":84,"text":"return error ? json({ error: \"Could not reset the password\" }, 400) : json({ ok: true });"}},"server/setActiveOnServer":{"activeReq":{"from":87,"text":"if (body.action === \"set_active\") {"},"checkCaller":{"from":21,"text":"const jwt = (req.headers.get(\"authorization\") ?? \"\").replace(/^Bearer\\s+/i, \"\");\nconst { data: who } = await service.auth.getUser(jwt);\nif (!who?.user) return json({ error: \"Please sign in again\" }, 401);\nconst { data: me } = await service.from(\"fq_profiles\").select(\"gym_id, role, active\").eq(\"id\", who.user.id).single();\nif (!me || me.role !== \"admin\" || !me.active) return json({ error: \"Only the gym owner can do this\" }, 403);"},"refuseNotOwner":{"from":23,"text":"if (!who?.user) return json({ error: \"Please sign in again\" }, 401);\nconst { data: me } = await service.from(\"fq_profiles\").select(\"gym_id, role, active\").eq(\"id\", who.user.id).single();\nif (!me || me.role !== \"admin\" || !me.active) return json({ error: \"Only the gym owner can do this\" }, 403);"},"checkNotSelf":{"from":88,"text":"if (body.user_id === who.user.id) return json({ error: \"You cannot switch off your own login\" }, 400);"},"refuseSelf":{"from":88,"text":"if (body.user_id === who.user.id) return json({ error: \"You cannot switch off your own login\" }, 400);"},"activeSameGym":{"from":89,"text":"if (!(await sameGym(body.user_id))) return json({ error: \"Not found\" }, 404);"},"activeSameGymRefuse":{"from":89,"text":"if (!(await sameGym(body.user_id))) return json({ error: \"Not found\" }, 404);"},"activeNotTrial":{"from":90,"text":"if (await isTrial(body.user_id)) return json({ error: \"Trial logins stay switched on during the trial\" }, 400);"},"refuseTrialOff":{"from":90,"text":"if (await isTrial(body.user_id)) return json({ error: \"Trial logins stay switched on during the trial\" }, 400);"},"saveActive":{"from":92,"text":"await service.from(\"fq_profiles\").update({ active }).eq(\"id\", body.user_id);"},"banOrUnban":{"from":93,"text":"await service.auth.admin.updateUserById(body.user_id, { ban_duration: active ? \"none\" : \"876000h\" });"},"activeDone":{"from":93,"text":"await service.auth.admin.updateUserById(body.user_id, { ban_duration: active ? \"none\" : \"876000h\" });\nreturn json({ ok: true });"}},"server/updateUserOnServer":{"updateReq":{"from":98,"text":"if (body.action === \"update_user\") {"},"checkCaller":{"from":21,"text":"const jwt = (req.headers.get(\"authorization\") ?? \"\").replace(/^Bearer\\s+/i, \"\");\nconst { data: who } = await service.auth.getUser(jwt);\nif (!who?.user) return json({ error: \"Please sign in again\" }, 401);\nconst { data: me } = await service.from(\"fq_profiles\").select(\"gym_id, role, active\").eq(\"id\", who.user.id).single();\nif (!me || me.role !== \"admin\" || !me.active) return json({ error: \"Only the gym owner can do this\" }, 403);"},"refuseNotOwner":{"from":23,"text":"if (!who?.user) return json({ error: \"Please sign in again\" }, 401);\nconst { data: me } = await service.from(\"fq_profiles\").select(\"gym_id, role, active\").eq(\"id\", who.user.id).single();\nif (!me || me.role !== \"admin\" || !me.active) return json({ error: \"Only the gym owner can do this\" }, 403);"},"updateSameGym":{"from":99,"text":"if (!(await sameGym(body.user_id))) return json({ error: \"Not found\" }, 404);"},"updateSameGymRefuse":{"from":99,"text":"if (!(await sameGym(body.user_id))) return json({ error: \"Not found\" }, 404);"},"checkNameAndNumber":{"from":101,"text":"const name = String(body.full_name ?? cur?.full_name ?? \"\").trim(), phone = phone10(body.phone ?? cur?.phone);\nif (!name) return json({ error: \"Enter a name\" }, 400);\nif (phone.length !== 10) return json({ error: \"Enter a 10-digit mobile number\" }, 400);"},"refuseBadNameOrNumber":{"from":102,"text":"if (!name) return json({ error: \"Enter a name\" }, 400);\nif (phone.length !== 10) return json({ error: \"Enter a 10-digit mobile number\" }, 400);"},"checkNumberChange":{"from":104,"text":"if (phone !== cur?.phone) {\n  if (await isTrial(body.user_id)) return json({ error: \"Trial logins keep their mobile number\" }, 400);\n  const { data: taken } = await service.from(\"fq_profiles\").select(\"id\").eq(\"phone\", phone).maybeSingle();\n  if (taken) return json({ error: \"This mobile number already has a login\" }, 400);"},"refuseNumber":{"from":105,"text":"if (await isTrial(body.user_id)) return json({ error: \"Trial logins keep their mobile number\" }, 400);\nconst { data: taken } = await service.from(\"fq_profiles\").select(\"id\").eq(\"phone\", phone).maybeSingle();\nif (taken) return json({ error: \"This mobile number already has a login\" }, 400);"},"changeLoginNumber":{"from":108,"text":"const { error } = await service.auth.admin.updateUserById(body.user_id, { email: `${phone}@${LOGIN_DOMAIN}`, email_confirm: true, user_metadata: { full_name: name, phone } });\nif (error) return json({ error: \"Could not change the mobile number\" }, 400);"},"refuseNumberChange":{"from":109,"text":"if (error) return json({ error: \"Could not change the mobile number\" }, 400);"},"saveNewProfile":{"from":111,"text":"const { error } = await service.from(\"fq_profiles\").update({ full_name: name, phone }).eq(\"id\", body.user_id);\nreturn error ? json({ error: \"Could not save\" }, 400) : json({ ok: true });"},"refuseSave":{"from":112,"text":"return error ? json({ error: \"Could not save\" }, 400) : json({ ok: true });"},"updateDone":{"from":112,"text":"return error ? json({ error: \"Could not save\" }, 400) : json({ ok: true });"}},"server/removeUserOnServer":{"removeReq":{"from":116,"text":"if (body.action === \"remove_user\") {"},"checkCaller":{"from":21,"text":"const jwt = (req.headers.get(\"authorization\") ?? \"\").replace(/^Bearer\\s+/i, \"\");\nconst { data: who } = await service.auth.getUser(jwt);\nif (!who?.user) return json({ error: \"Please sign in again\" }, 401);\nconst { data: me } = await service.from(\"fq_profiles\").select(\"gym_id, role, active\").eq(\"id\", who.user.id).single();\nif (!me || me.role !== \"admin\" || !me.active) return json({ error: \"Only the gym owner can do this\" }, 403);"},"refuseNotOwner":{"from":23,"text":"if (!who?.user) return json({ error: \"Please sign in again\" }, 401);\nconst { data: me } = await service.from(\"fq_profiles\").select(\"gym_id, role, active\").eq(\"id\", who.user.id).single();\nif (!me || me.role !== \"admin\" || !me.active) return json({ error: \"Only the gym owner can do this\" }, 403);"},"checkNotSelfRemove":{"from":117,"text":"if (body.user_id === who.user.id) return json({ error: \"You cannot remove yourself\" }, 400);"},"refuseRemoveSelf":{"from":117,"text":"if (body.user_id === who.user.id) return json({ error: \"You cannot remove yourself\" }, 400);"},"removeSameGym":{"from":118,"text":"if (!(await sameGym(body.user_id))) return json({ error: \"Not found\" }, 404);"},"removeSameGymRefuse":{"from":118,"text":"if (!(await sameGym(body.user_id))) return json({ error: \"Not found\" }, 404);"},"checkRemovable":{"from":119,"text":"if (await isTrial(body.user_id)) return json({ error: \"Trial logins can’t be removed during the trial\" }, 400);\nconst { data: target } = await service.from(\"fq_profiles\").select(\"role\").eq(\"id\", body.user_id).single();\nif (target?.role === \"admin\") return json({ error: \"The owner login can’t be removed here\" }, 400);"},"refuseRemove":{"from":121,"text":"if (target?.role === \"admin\") return json({ error: \"The owner login can’t be removed here\" }, 400);"},"deleteLogin":{"from":122,"text":"const { error } = await service.auth.admin.deleteUser(body.user_id);"},"removeFailed":{"from":123,"text":"return error ? json({ error: \"Could not remove the login\" }, 400) : json({ ok: true });"},"removeDone":{"from":123,"text":"return error ? json({ error: \"Could not remove the login\" }, 400) : json({ ok: true });"}}},"base":{}},"title":"Fitcheq"}</script>
+<script>(function () {
+  const D = JSON.parse(document.getElementById('flowdelta-data').textContent);
+  const NW = 252, NH = 54, GX = 100, GY = 16, PAD = 26, TOP = 34;
+  const LAYER = { ui: '#0f9d58', client: '#7e57c2', auth: '#ef6c00', business: '#1565c0', api: '#b8860b', db: '#546e7a' };
+  const STATUS = { added: ['#e6f4ea', '#1e8e3e', '+'], removed: ['#fce8e6', '#d93025', '−'], changed: ['#fff3cd', '#b06000', '✎'], moved: ['#e3efff', '#1a73e8', '↔'], ancestor: ['#f3e8fd', '#7b1fa2', '•'] };
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const clip = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
+  const hasDiff = !!D.diff;
+  const st = { flow: 0, view: hasDiff ? 'diff' : 'map', expanded: new Set(), selected: null, dev: -1 };
+
+  const OV = D.overview || null;   // overview mode: every flow in one tree, application > actor > feature > flow > steps
+  let flows = D.head.flows;
+  const curFlow = () => flows[st.flow];
+  const baseFlow = () => (D.base ? D.base.flows.find((f) => f.id === curFlow().id) : null);
+  const statusMaps = () => (D.statuses && D.statuses[curFlow().id]) || { base: {}, head: {} };
+  const deviations = () => (hasDiff ? (D.diff.flows.find((f) => f.flowId === curFlow().id)?.deviations ?? []) : []);
+  const walk = (n, f, parent) => { f(n, parent); n.children.forEach((c) => walk(c, f, n)); };
+  const count = (n) => 1 + n.children.reduce((a, c) => a + count(c), 0);
+  const parentsOf = (root) => { const m = new Map(); walk(root, (n, p) => m.set(n.id, p || null)); return m; };
+  const find = (id) => { let hit = null; for (const r of [curFlow().root, baseFlow()?.root].filter(Boolean)) walk(r, (n) => { if (n.id === id && !hit) hit = n; }); return hit; };
+  const allIds = () => { const s = new Set(); for (const r of [curFlow().root, baseFlow()?.root].filter(Boolean)) walk(r, (n) => s.add(n.id)); return s; };
+
+  function display(root, own) {
+    const out = {};
+    (function w(n) { const below = n.children.map(w).some(Boolean); const s = own[n.id] || 'same'; out[n.id] = s === 'same' && below ? 'ancestor' : s; return s !== 'same' || below; })(root);
+    return out;
+  }
+  const diffView = () => hasDiff && st.view === 'diff';
+
+  // map view: everything open. diff view: only the changed area open, unchanged siblings closed.
+  function defaultExpanded() {
+    if (OV) { const set = new Set(); walk(curFlow().root, (n) => { if (n.kind === 'group') set.add(n.id); }); return set; }   // actors and features open, flows closed
+    if (!diffView()) return allIds();
+    const set = new Set(), f = curFlow(), b = baseFlow(), maps = statusMaps();
+    const trees = [[f.root, display(f.root, maps.head)]];
+    if (b) trees.push([b.root, display(b.root, maps.base)]);
+    for (const [root, disp] of trees) walk(root, (n) => { if (disp[n.id] && disp[n.id] !== 'same') set.add(n.id); });
+    if (!set.size) set.add(f.root.id);
+    return set;
+  }
+
+  function layout(root) {
+    const nodes = []; let y = 0;
+    (function place(n, d) {
+      const open = st.expanded.has(n.id) && n.children.length;
+      const item = { n, d, open, hidden: n.children.length && !open ? count(n) - 1 : 0, kids: [] };
+      nodes.push(item);
+      if (open) { n.children.forEach((c) => item.kids.push(place(c, d + 1))); item.y = (item.kids[0].y + item.kids.at(-1).y) / 2; }
+      else { item.y = y; y += NH + GY; }
+      return item;
+    })(root, 0);
+    return nodes;
+  }
+
+  // One synthetic flow whose tree is the whole application. Node ids are prefixed with the flow id so they stay unique; `orig` and `flowId` find the code snippet again.
+  function overviewFlow() {
+    const all = D.head.flows, ids = new Set(all.map((f) => f.id));
+    const clone = (n, f) => ({ ...n, id: f.id + '::' + n.id, orig: n.id, flowId: f.id, jump: n.linksTo && ids.has(n.linksTo) ? 'flow::' + n.linksTo : undefined, children: n.children.map((c) => clone(c, f)) });
+    const inOrder = (known, found) => [...known.filter((x) => found.includes(x)), ...found.filter((x) => !known.includes(x))];
+    const group = (id, label, level, children) => ({ id, kind: 'group', level, label, chip: level, children });
+    const flowNode = (f) => ({ ...clone(f.root, f), id: 'flow::' + f.id, symbol: undefined, label: f.label.replace(new RegExp(' \\(' + f.actor.toLowerCase() + '\\)$', 'i'), ''), description: f.description, trigger: f.trigger, touches: f.touches, chip: 'flow', flowNode: true });
+    const actors = inOrder(OV.actors || [], [...new Set(all.map((f) => f.actor))]);
+    const root = group('app', D.head.project || D.title, 'application', actors.map((a) => {
+      const own = all.filter((f) => f.actor === a);
+      return group('actor::' + a, a, 'actor', inOrder(OV.features || [], [...new Set(own.map((f) => f.feature))]).map((ft) => group('feature::' + a + '::' + ft, ft, 'feature', own.filter((f) => f.feature === ft).map(flowNode))));
+    }));
+    return { id: 'overview', label: 'Whole application', actor: '', feature: '', trigger: { type: '', text: '' }, root, total: all.length, actors: actors.length };
+  }
+
+  const ICON = {
+    play: (x, y, c) => `<path d="M${x},${y} L${x + 9},${y + 5.5} L${x},${y + 11} Z" fill="${c}"/>`,
+    check: (x, y, c) => `<path d="M${x},${y + 6} L${x + 4},${y + 10} L${x + 11},${y + 1}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
+    cross: (x, y, c) => `<path d="M${x},${y} L${x + 10},${y + 10} M${x + 10},${y} L${x},${y + 10}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>`,
+    out: (x, y, c) => `<path d="M${x},${y + 11} L${x + 10},${y + 1} M${x + 3},${y} H${x + 11} V${y + 8}" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`,
+  };
+
+  function nodeShape(n, x, y, fill, stroke, sw, uid) {
+    if (n.kind === 'portal') {
+      const cut = 16;
+      return `<polygon class="box" points="${x + cut},${y} ${x + NW - cut},${y} ${x + NW},${y + NH / 2} ${x + NW - cut},${y + NH} ${x + cut},${y + NH} ${x},${y + NH / 2}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+    }
+    if (n.kind === 'entry' || n.kind === 'outcome' || n.kind === 'group') return `<rect class="box" x="${x}" y="${y}" width="${NW}" height="${NH}" rx="${NH / 2}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+    const bar = LAYER[n.layer] || '#9aa0a6';
+    return `<clipPath id="${uid}"><rect x="${x}" y="${y}" width="${NW}" height="${NH}" rx="9"/></clipPath>`
+      + `<rect class="box" x="${x}" y="${y}" width="${NW}" height="${NH}" rx="9" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`
+      + `<rect x="${x}" y="${y}" width="10" height="${NH}" fill="${bar}" clip-path="url(#${uid})"/>`;
+  }
+
+  // untested nodes get a dashed red outline just outside the node, in the node's shape. Tested and unknown nodes stay plain: only the gaps stand out
+  const UNTESTED = '#d93025';
+  function testRing(n, x, y) {
+    if (n.testReach !== false) return '';
+    const p = 4.5, dash = 'stroke-width="2" stroke-dasharray="6 4" stroke-linecap="round" stroke-linejoin="round"';
+    if (n.kind === 'portal') { const cut = 16; return `<polygon class="testring" aria-hidden="true" points="${x + cut},${y - p} ${x + NW - cut},${y - p} ${x + NW + p},${y + NH / 2} ${x + NW - cut},${y + NH + p} ${x + cut},${y + NH + p} ${x - p},${y + NH / 2}" fill="none" stroke="${UNTESTED}" ${dash}/>`; }
+    const rx = n.kind === 'entry' || n.kind === 'outcome' ? NH / 2 + p : 9 + p;
+    return `<rect class="testring" aria-hidden="true" x="${x - p}" y="${y - p}" width="${NW + 2 * p}" height="${NH + 2 * p}" rx="${rx}" fill="none" stroke="${UNTESTED}" ${dash}/>`;
+  }
+
+  function paneSvg(root, disp, side) {
+    const nodes = layout(root), byId = new Map(nodes.map((p) => [p.n.id, p]));
+    const dv = diffView(), parents = parentsOf(root);
+    const pathIds = new Set(); for (let c = st.selected && parents.has(st.selected) ? st.selected : null; c; c = parents.get(c)?.id) pathIds.add(c);
+    const nextIds = new Set((st.selected && byId.get(st.selected)?.open ? byId.get(st.selected).n.children.map((c) => c.id) : []));
+    const W = (Math.max(...nodes.map((p) => p.d)) + 1) * (NW + GX) + PAD * 2, H = Math.max(...nodes.map((p) => p.y)) + NH + PAD + TOP;
+    const X = (d) => PAD + d * (NW + GX), Y = (v) => v + TOP;
+    let s = `<svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="${side} flow map">`;
+    // changed area: a soft shaded region behind each cluster of connected changed steps
+    if (dv) {
+      const changed = (id) => { const k = disp[id] || 'same'; return k !== 'same' && k !== 'ancestor'; };
+      const group = new Map(); nodes.forEach((q) => { if (changed(q.n.id)) group.set(q.n.id, q.n.id); });
+      const root0 = (id) => { while (group.get(id) !== id) id = group.get(id); return id; };
+      nodes.forEach((q) => q.kids.forEach((c) => { if (changed(q.n.id) && changed(c.n.id)) group.set(root0(c.n.id), root0(q.n.id)); }));
+      const boxes = new Map();
+      nodes.forEach((q) => {
+        if (!changed(q.n.id)) return;
+        const g = root0(q.n.id), b = boxes.get(g) || { x1: 1e9, y1: 1e9, x2: -1e9, y2: -1e9 };
+        b.x1 = Math.min(b.x1, X(q.d)); b.y1 = Math.min(b.y1, Y(q.y)); b.x2 = Math.max(b.x2, X(q.d) + NW); b.y2 = Math.max(b.y2, Y(q.y) + NH);
+        boxes.set(g, b);
+      });
+      boxes.forEach((b) => {
+        s += `<rect class="area" x="${b.x1 - 20}" y="${b.y1 - 24}" width="${b.x2 - b.x1 + 52}" height="${b.y2 - b.y1 + 46}" rx="18" fill="#fff4cc" fill-opacity=".75" stroke="#f2b600" stroke-opacity=".7" stroke-width="1.5" stroke-dasharray="7 5"/>`
+          + `<text x="${b.x1 - 8}" y="${b.y1 - 9}" font-size="10.5" font-weight="700" letter-spacing=".06em" fill="#9a6b00">CHANGED AREA</text>`;
+      });
+    }
+    nodes.forEach((p) => p.kids.forEach((c) => {
+      const x1 = X(p.d) + NW, y1 = Y(p.y) + NH / 2, x2 = X(c.d), y2 = Y(c.y) + NH / 2, mx = (x1 + x2) / 2;
+      const status = disp[c.n.id] || 'same', hot = dv && status !== 'same';
+      const onPath = pathIds.has(c.n.id) && pathIds.has(p.n.id), isNext = p.n.id === st.selected;
+      const col = onPath || isNext ? '#1a73e8' : hot ? STATUS[status][1] : '#b9bdc3';
+      const w = onPath ? 4 : isNext ? 3.2 : hot ? 3.6 : 2;
+      s += `<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" fill="none" stroke="${col}" stroke-width="${w}"${status === 'removed' ? ' stroke-dasharray="6 4"' : isNext && !onPath ? ' stroke-dasharray="2 5" stroke-linecap="round"' : ''}/>`;
+      if (c.n.edgeLabel) { const lx = mx, ly = (y1 + y2) / 2 - 6, t = clip(c.n.edgeLabel, 26); s += `<text x="${lx}" y="${ly}" font-size="11" text-anchor="middle" fill="#555" stroke="#fcfcfd" stroke-width="4" paint-order="stroke">${esc(t)}</text>`; }
+    }));
+    nodes.forEach((p, i) => {
+      const n = p.n, status = dv ? (disp[n.id] || 'same') : 'same', sel = st.selected === n.id;
+      const x = X(p.d), y = Y(p.y), layerCol = LAYER[n.layer] || '#9aa0a6';
+      const isEntry = n.kind === 'entry', isOk = n.kind === 'outcome' && n.outcome !== 'error', isErr = n.kind === 'outcome' && n.outcome === 'error', isPortal = n.kind === 'portal';
+      let fill = '#fff', stroke = '#9aa0a6', ink = '#202124', icon = '';
+      if (isEntry) { fill = '#263238'; stroke = '#263238'; ink = '#fff'; icon = ICON.play(x + 20, y + NH / 2 - 5.5, '#fff'); }
+      else if (isOk) { fill = '#e6f4ea'; stroke = '#1e8e3e'; icon = ICON.check(x + 20, y + NH / 2 - 5.5, '#1e8e3e'); }
+      else if (isErr) { fill = '#fce8e6'; stroke = '#d93025'; icon = ICON.cross(x + 20, y + NH / 2 - 5, '#d93025'); }
+      else if (isPortal) { fill = '#e0f7fa'; stroke = '#00838f'; icon = ICON.out(x + 24, y + NH / 2 - 5.5, '#00838f'); }
+      else if (n.kind === 'group') { const app = n.level === 'application'; fill = app ? '#263238' : n.level === 'actor' ? '#e8eaf0' : '#f1f3f4'; stroke = app ? '#263238' : n.level === 'actor' ? '#5c6bc0' : '#9aa0a6'; ink = app ? '#fff' : '#202124'; }
+      else { fill = layerCol + '14'; stroke = layerCol; }
+      if (n.flowNode) { fill = '#fff'; stroke = '#263238'; ink = '#202124'; icon = ICON.play(x + 20, y + NH / 2 - 5.5, '#263238'); }
+      if (dv && status !== 'same' && status !== 'ancestor') {
+        fill = STATUS[status][0]; stroke = STATUS[status][1];
+        if (isEntry) { ink = '#202124'; icon = ICON.play(x + 20, y + NH / 2 - 5.5, '#202124'); }   // the dark start pill turns light, so its text and icon go dark
+      }
+      const sw = sel ? 3.5 : dv && status !== 'same' && status !== 'ancestor' ? 3 : 2;
+      s += `<g class="node${sel ? ' sel' : ''}"${dv && (status === 'same') ? ' opacity=".72"' : ''} data-id="${esc(n.id)}" tabindex="0" role="button" aria-label="${esc(n.symbol || n.label)}${p.hidden ? ', ' + p.hidden + ' hidden steps' : ''}">`;
+      s += `<title>${esc(n.symbol ? n.symbol + ': ' : '')}${esc(n.label)}${n.description ? ' — ' + esc(n.description) : ''}</title>`;
+      s += testRing(n, x, y);
+      if (sel) s += `<rect x="${x - 10}" y="${y - 10}" width="${NW + 20}" height="${NH + 20}" rx="${n.kind === 'step' ? 19 : NH / 2 + 10}" fill="none" stroke="#1a73e8" stroke-opacity=".35" stroke-width="5"/>`;
+      s += nodeShape(n, x, y, fill, sel ? '#1a73e8' : stroke, sw, `${side}-${i}`);
+      const tx = x + (n.kind === 'step' || n.kind === 'group' ? 22 : 42), name = n.symbol || n.label, mono = n.symbol ? ' font-family="ui-monospace,SFMono-Regular,Menlo,monospace"' : '';
+      const room = n.kind === 'step' || n.kind === 'group' ? 27 : n.flowNode ? 25 : 22;
+      s += icon + `<text x="${tx}" y="${y + 22}" font-size="${n.symbol ? 12.5 : 13}" font-weight="700"${mono} fill="${ink}">${esc(clip(name, room - (n.children.length && !n.flowNode ? 3 : 0)))}</text>`;
+      // second line: layer / kind chip, then test note
+      const chipText = n.chip || n.layer || (isEntry ? 'start' : isPortal ? 'goes to flow' : isErr ? 'error' : isOk ? 'done' : n.kind);
+      const chipCol = n.kind === 'group' ? '#78909c' : n.flowNode ? '#546e7a' : n.layer ? layerCol : isEntry ? '#90a4ae' : isErr ? '#d93025' : isOk ? '#1e8e3e' : isPortal ? '#00838f' : '#757575';
+      const cw = chipText.length * 6.1 + 14;
+      s += `<rect x="${tx}" y="${y + 29}" width="${cw}" height="16" rx="8" fill="${chipCol}"/><text x="${tx + cw / 2}" y="${y + 40.5}" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">${esc(chipText)}</text>`;
+      if (n.testReach === false) s += `<text x="${tx + cw + 7}" y="${y + 40.5}" font-size="10.5" font-weight="700" fill="#c5221f">no test</text>`;
+      else if (n.testReach === true && n.kind === 'step') s += `<text x="${tx + cw + 7}" y="${y + 40.5}" font-size="10.5" fill="#6b7280">tested</text>`;
+      s += '</g>';
+      if (dv && status !== 'same') s += `<g class="badge"><circle cx="${x + 2}" cy="${y + 2}" r="11" fill="${STATUS[status][1]}" stroke="#fff" stroke-width="2"/><text x="${x + 2}" y="${y + 6.5}" font-size="13" font-weight="800" fill="#fff" text-anchor="middle">${STATUS[status][2]}</text></g>`;
+      // expand / collapse control, on the right edge of the node
+      if (n.children.length) {
+        const cx = x + NW, cy = y + NH / 2;
+        s += `<g class="tog" data-toggle="${esc(n.id)}" role="button" tabindex="0" aria-label="${p.open ? 'Collapse' : 'Expand'} ${esc(n.symbol || n.label)}"><title>${p.open ? 'Collapse the steps after this one' : 'Show the ${p.hidden} steps after this one'.replace('${p.hidden}', p.hidden)}</title>`
+          + (p.open ? `<circle cx="${cx}" cy="${cy}" r="11" fill="#fff" stroke="#5f6368" stroke-width="2"/><path d="M${cx - 5},${cy} H${cx + 5}" stroke="#3c4043" stroke-width="2.4" stroke-linecap="round"/>`
+            : `<circle cx="${cx}" cy="${cy}" r="12.5" fill="#3c4043" stroke="#fff" stroke-width="2"/><text x="${cx}" y="${cy + 4.5}" font-size="12" font-weight="800" fill="#fff" text-anchor="middle">${p.hidden}</text>`) + '</g>';
+      }
+    });
+    return s + '</svg>';
+  }
+
+  const legendHtml = () => {
+    const layers = Object.entries(LAYER).map(([k, v]) => `<span><i class="sw" style="background:${v}"></i>${k}</span>`).join('');
+    const shapes = OV ? `<span><i class="sh pill dark"></i>application</span><span><i class="sh pill"></i>actor, feature, flow</span><span><i class="sh rect"></i>step</span><span><i class="sh hex"></i>another flow</span><span><i class="sh pill okc"></i>done</span><span><i class="sh pill errc"></i>error</span>` : `<span><i class="sh pill dark"></i>start</span><span><i class="sh rect"></i>step</span><span><i class="sh hex"></i>another flow</span><span><i class="sh pill okc"></i>done</span><span><i class="sh pill errc"></i>error</span>`;
+    const stat = diffView() ? '<span><i class="area"></i>changed area</span>' + Object.entries(STATUS).map(([k, v]) => `<span><i class="dot" style="background:${v[1]}">${v[2]}</i>${k}</span>`).join('') : '';
+    const tests = '<span><i class="ring no"></i>no test</span><span class="mut">no outline: tested, or not known</span>';
+    return `<div class="legend"><b>Layer</b> ${layers}<b>Shape</b> ${shapes}<b>Tests</b> ${tests}${stat ? '<b>Change</b> ' + stat : ''}</div>`;
+  };
+
+  function render() {
+    const keep = {}; document.querySelectorAll('.pane').forEach((p) => { keep[p.id] = [p.scrollLeft, p.scrollTop]; });
+    const f = curFlow(), b = baseFlow(), maps = statusMaps(), dv = diffView();
+    const dispHead = display(f.root, maps.head), dispBase = b ? display(b.root, maps.base) : {};
+    const devs = deviations(), sum = hasDiff ? D.diff.flows.find((x) => x.flowId === f.id)?.counts : null;
+    const sel = st.selected ? find(st.selected) : null;
+    app.innerHTML = `
+      <header>
+        <h1>${esc(D.title)}</h1>
+        ${flows.length > 1 ? `<select id="flowSel" aria-label="Flow">${flows.map((x, i) => `<option value="${i}"${i === st.flow ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select>` : ''}
+        ${OV ? `<span class="crumb"><b>Whole application</b> · ${f.total} flows for ${f.actors} actors · click a flow to open its steps</span>`
+          : `<span class="crumb">${esc(f.actor)} › ${esc(f.feature)} › <b>${esc(f.label)}</b> · trigger: ${esc(f.trigger.type)} “${esc(f.trigger.text)}”${f.touches ? ' · touches ' + esc(f.touches.join(', ')) : ''}</span>`}
+        <span class="spacer"></span>
+        ${hasDiff ? `<span class="seg"><button id="vMap" class="${dv ? '' : 'on'}">Map</button><button id="vDiff" class="${dv ? 'on' : ''}">Diff</button></span>` : ''}
+        ${dv ? '<button id="bFocus" title="Open only the changed area">Focus changes</button>' : ''}
+        ${OV ? '<button id="bReset" title="Actors and features open, flows closed">Show flows</button>' : ''}<button id="bAll">Expand all</button><button id="bNone">Collapse all</button>
+      </header>
+      <div class="main">
+        <div class="panes">
+          ${dv ? `<div class="pane" id="paneBase"><span class="tag">BEFORE · ${esc(D.diff.base.ref)}</span>${b ? paneSvg(b.root, dispBase, 'before') : '<p class="hint" style="padding:30px">This flow does not exist before.</p>'}</div>
+          <div class="pane" id="paneHead"><span class="tag">AFTER · ${esc(D.diff.head.ref)}</span>${paneSvg(f.root, dispHead, 'after')}</div>`
+          : `<div class="pane" id="paneHead"><span class="tag">${hasDiff ? 'AFTER · ' + esc(D.diff.head.ref) : 'FLOW MAP'}</span>${paneSvg(f.root, dispHead, 'flow')}</div>`}
+        </div>
+        <aside>${sidePanel(sel, dispHead, dispBase)}</aside>
+      </div>
+      <footer>
+        ${hasDiff && dv ? `<b>${sum.added} added · ${sum.removed} removed · ${sum.changed} changed · ${sum.moved} moved · ${sum.unchanged} unchanged</b>
+          &nbsp; <button id="dPrev" title="previous change (k)">◀</button><button id="dNext" title="next change (j)">▶</button><br>
+          ${devs.length ? devs.map((d, i) => `<span class="dev${i === st.dev ? ' cur' : ''}" data-dev="${i}">${i + 1}. ${esc(d.pathLabels.slice(-3).join(' › '))} — ${d.change}${d.testReach === false ? ' <span class="bad">· no test</span>' : ''}</span>`).join('') : '<span class="hint">No differences in this flow.</span>'}<br>` : ''}
+        ${legendHtml()}
+        <span class="hint">Click a step to follow the flow to what comes next · use the ⊖ / number button on a step to collapse or expand it · arrow keys move along the flow${dv ? ' · j / k jump between changes' : ''}</span>
+      </footer>`;
+    document.querySelectorAll('.pane').forEach((p) => { if (keep[p.id]) p.scrollTo(keep[p.id][0], keep[p.id][1]); });
+    wire();
+  }
+
+  const snip = (side, n) => ((D.snippets && D.snippets[side] && D.snippets[side][n.flowId || curFlow().id]) || {})[n.orig || n.id];
+  const code = (x) => (x ? `<pre><code>${esc(x.text)}</code></pre><div class="hint">from line ${x.from}</div>` : '');
+  const nameOf = (n) => n.symbol || n.label;
+  function sidePanel(n, dispHead, dispBase) {
+    if (!n) return `<p class="hint">Click a step to see what it does, the code behind it, and where the flow goes next.</p>`;
+    const d = deviations().find((x) => x.path.at(-1) === n.id);
+    const status = dispHead[n.id] || dispBase[n.id] || 'same';
+    const after = snip('head', n), before = hasDiff ? snip('base', n) : null, same = after && before && after.text === before.text;
+    const parent = [...parentsOf(curFlow().root).get(n.id) ? [parentsOf(curFlow().root).get(n.id)] : []][0];
+    const next = n.children.map((c) => `<li><a href="#" data-go="${esc(c.id)}">${c.edgeLabel ? `<i>${esc(c.edgeLabel)}</i> → ` : '→ '}<code>${esc(nameOf(c))}</code></a></li>`).join('');
+    return `<h2 class="${n.symbol ? 'mono' : ''}">${esc(nameOf(n))}</h2>
+      ${n.symbol ? `<div><b>${esc(n.label)}</b></div>` : ''}
+      <div class="hint">${esc(n.kind === 'group' ? n.level + ' · ' + (count(n) - 1) + ' nodes below' : n.flowNode ? 'flow' : n.kind)}${n.layer ? ' · layer: ' + esc(n.layer) : ''}${diffView() ? ' · ' + status : ''}</div>
+      ${n.description ? `<div class="k">What it does</div>${esc(n.description)}` : ''}
+      <div class="k">Flow</div>
+      ${parent ? `<div>from <a href="#" data-go="${esc(parent.id)}"><code>${esc(nameOf(parent))}</code></a></div>` : '<div class="hint">this is where the flow starts</div>'}
+      ${n.children.length ? `<ul class="next">${next}</ul>` : '<div class="hint">the flow ends here</div>'}
+      ${n.trigger ? `<div class="k">Starts when</div>${esc(n.trigger.type)} “${esc(n.trigger.text)}”${n.touches && n.touches.length ? '<br><span class="hint">touches ' + esc(n.touches.join(', ')) + '</span>' : ''}` : ''}
+      ${n.source ? `<div class="k">Where</div><code>${esc(n.source.file)}:${n.source.line}${n.source.endLine ? '–' + n.source.endLine : ''}</code>` : ''}
+      ${n.kind === 'group' ? '' : `<div class="k">Tests</div>${n.testReach === true ? '<span class="ok">a test reaches this step</span>' : n.testReach === false ? '<span class="bad">no test reaches this step</span>' : 'unknown'}`}
+      ${n.linksTo ? `<div class="k">Goes to flow</div>${n.jump ? `<a href="#" data-jump="${esc(n.jump)}">Open <code>${esc(n.linksTo)}</code> ▸</a>` : `<code>${esc(n.linksTo)}</code>`}` : ''}
+      ${d ? `<div class="k">Change</div>${esc(d.change)}${d.before ? `<br>before: <code>${esc(d.before.file)}:${d.before.line}</code> <code>${esc(d.before.hash.slice(0, 8))}</code>` : ''}${d.after ? `<br>after: <code>${esc(d.after.file)}:${d.after.line}</code> <code>${esc(d.after.hash.slice(0, 8))}</code>` : ''}` : ''}
+      ${hasDiff && before && after && !same ? `<div class="k">Code before</div>${code(before)}<div class="k">Code after</div>${code(after)}`
+        : after || before ? `<div class="k">Code</div>${code(after || before)}` : n.kind === 'group' ? '' : `<div class="k">Code</div><span class="hint">No snippet: the file or lines are not available here.</span>`}`;
+  }
+
+  // bring a node, and the steps that follow it, into view in every pane
+  function reveal(id, withNext) {
+    document.querySelectorAll('.pane').forEach((pane) => {
+      const els = [...pane.querySelectorAll('.node')].filter((e) => e.dataset.id === id || (withNext && nextOf(id).includes(e.dataset.id)));
+      if (!els.length) return;
+      const rs = els.map((e) => e.getBoundingClientRect()), c = pane.getBoundingClientRect();
+      const left = Math.min(...rs.map((r) => r.left)), right = Math.max(...rs.map((r) => r.right)), top = Math.min(...rs.map((r) => r.top)), bottom = Math.max(...rs.map((r) => r.bottom));
+      const dx = left < c.left + 30 || right > c.right - 330 ? (left + right) / 2 - (c.left + c.width / 2) : 0;
+      const dy = top < c.top + 30 || bottom > c.bottom - 20 ? (top + bottom) / 2 - (c.top + c.height / 2) : 0;
+      if (dx || dy) pane.scrollTo({ left: pane.scrollLeft + dx, top: pane.scrollTop + dy, behavior: 'smooth' });
+    });
+  }
+  const nextOf = (id) => { const n = find(id); return n && st.expanded.has(id) ? n.children.map((c) => c.id) : []; };
+
+  // overview mode: opening a flow shows all of its steps at once, not one level at a time
+  const openWhole = (id) => { const n = find(id); if (OV && n && n.kind !== 'group' && !st.expanded.has(id)) walk(n, (x) => st.expanded.add(x.id)); };
+  function go(id) { // select a step and show where the flow goes from it
+    openWhole(id);
+    const parents = parentsOf(curFlow().root);
+    for (let c = parents.get(id); c; c = parents.get(c.id)) st.expanded.add(c.id);
+    st.selected = id; render(); reveal(id, true);
+  }
+  function toggle(id) {
+    if (st.expanded.has(id)) st.expanded.delete(id); else { openWhole(id); st.expanded.add(id); }
+    render(); reveal(id, true);
+  }
+  function focusDeviation(i) {
+    const devs = deviations(); if (!devs.length) return;
+    st.dev = (i + devs.length) % devs.length;
+    const d = devs[st.dev], id = d.path.at(-1);
+    d.path.forEach((p) => st.expanded.add(p));
+    st.selected = id; render(); reveal(id, false);
+    document.querySelectorAll('.pane').forEach((pane) => { const el = [...pane.querySelectorAll('.node')].find((e) => e.dataset.id === id); if (el) el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' }); });
+  }
+  function setView(v) { st.view = v; st.expanded = defaultExpanded(); st.selected = null; render(); }
+
+  function wire() {
+    const $ = (q) => document.querySelector(q);
+    const sel = $('#flowSel'); if (sel) sel.onchange = () => { st.flow = +sel.value; st.expanded = defaultExpanded(); st.selected = null; st.dev = -1; render(); };
+    if ($('#vMap')) { $('#vMap').onclick = () => setView('map'); $('#vDiff').onclick = () => setView('diff'); }
+    if ($('#bFocus')) $('#bFocus').onclick = () => { st.expanded = defaultExpanded(); st.selected = null; render(); const d = deviations()[0]; if (d) reveal(d.path.at(-1), false); };
+    if ($('#bReset')) $('#bReset').onclick = () => { st.expanded = defaultExpanded(); st.selected = null; render(); };
+    $('#bAll').onclick = () => { st.expanded = allIds(); render(); };
+    $('#bNone').onclick = () => { st.expanded = new Set([curFlow().root.id]); render(); };
+    if ($('#dPrev')) { $('#dPrev').onclick = () => focusDeviation(st.dev - 1); $('#dNext').onclick = () => focusDeviation(st.dev + 1); }
+    document.querySelectorAll('[data-dev]').forEach((e) => { e.onclick = () => focusDeviation(+e.dataset.dev); });
+    document.querySelectorAll('[data-go]').forEach((e) => { e.onclick = (ev) => { ev.preventDefault(); go(e.dataset.go); }; });
+    document.querySelectorAll('[data-jump]').forEach((e) => { e.onclick = (ev) => { ev.preventDefault(); st.expanded.add(e.dataset.jump); go(e.dataset.jump); }; });
+    document.querySelectorAll('.tog').forEach((e) => {
+      e.onclick = (ev) => { ev.stopPropagation(); toggle(e.dataset.toggle); };
+      e.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); toggle(e.dataset.toggle); } };
+    });
+    document.querySelectorAll('.node').forEach((e) => {
+      e.onclick = () => go(e.dataset.id);
+      e.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(e.dataset.id); } };
+    });
+  }
+
+  document.addEventListener('keydown', (ev) => {
+    if (ev.target.closest && ev.target.closest('select,input')) return;
+    if (ev.key === 'j') return focusDeviation(st.dev + 1);
+    if (ev.key === 'k') return focusDeviation(st.dev - 1);
+    if (!st.selected || !['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown'].includes(ev.key)) return;
+    ev.preventDefault();
+    const n = find(st.selected), parents = parentsOf(curFlow().root), parent = parents.get(st.selected);
+    if (ev.key === 'ArrowRight') { if (n.children.length) { st.expanded.add(n.id); go(n.children[0].id); } }
+    else if (ev.key === 'ArrowLeft') { if (parent) go(parent.id); }
+    else if (parent) { const i = parent.children.findIndex((c) => c.id === n.id), t = parent.children[i + (ev.key === 'ArrowDown' ? 1 : -1)]; if (t) go(t.id); }
+  });
+
+  if (OV) flows = [overviewFlow()];
+  st.expanded = defaultExpanded();
+  render();
+  const first = deviations()[0];
+  if (first && diffView()) setTimeout(() => { st.dev = 0; st.selected = first.path.at(-1); render(); reveal(first.path.at(-1), false); }, 0);
+})();
+</script>
+</body></html>

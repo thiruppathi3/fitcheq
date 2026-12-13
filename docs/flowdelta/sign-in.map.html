@@ -61,7 +61,9 @@ ul.next i{color:var(--mut);font-style:normal}
   const hasDiff = !!D.diff;
   const st = { flow: 0, view: hasDiff ? 'diff' : 'map', expanded: new Set(), selected: null, dev: -1 };
 
-  const flows = D.head.flows, curFlow = () => flows[st.flow];
+  const OV = D.overview || null;   // overview mode: every flow in one tree, application > actor > feature > flow > steps
+  let flows = D.head.flows;
+  const curFlow = () => flows[st.flow];
   const baseFlow = () => (D.base ? D.base.flows.find((f) => f.id === curFlow().id) : null);
   const statusMaps = () => (D.statuses && D.statuses[curFlow().id]) || { base: {}, head: {} };
   const deviations = () => (hasDiff ? (D.diff.flows.find((f) => f.flowId === curFlow().id)?.deviations ?? []) : []);
@@ -80,6 +82,7 @@ ul.next i{color:var(--mut);font-style:normal}
 
   // map view: everything open. diff view: only the changed area open, unchanged siblings closed.
   function defaultExpanded() {
+    if (OV) { const set = new Set(); walk(curFlow().root, (n) => { if (n.kind === 'group') set.add(n.id); }); return set; }   // actors and features open, flows closed
     if (!diffView()) return allIds();
     const set = new Set(), f = curFlow(), b = baseFlow(), maps = statusMaps();
     const trees = [[f.root, display(f.root, maps.head)]];
@@ -102,6 +105,21 @@ ul.next i{color:var(--mut);font-style:normal}
     return nodes;
   }
 
+  // One synthetic flow whose tree is the whole application. Node ids are prefixed with the flow id so they stay unique; `orig` and `flowId` find the code snippet again.
+  function overviewFlow() {
+    const all = D.head.flows, ids = new Set(all.map((f) => f.id));
+    const clone = (n, f) => ({ ...n, id: f.id + '::' + n.id, orig: n.id, flowId: f.id, jump: n.linksTo && ids.has(n.linksTo) ? 'flow::' + n.linksTo : undefined, children: n.children.map((c) => clone(c, f)) });
+    const inOrder = (known, found) => [...known.filter((x) => found.includes(x)), ...found.filter((x) => !known.includes(x))];
+    const group = (id, label, level, children) => ({ id, kind: 'group', level, label, chip: level, children });
+    const flowNode = (f) => ({ ...clone(f.root, f), id: 'flow::' + f.id, symbol: undefined, label: f.label.replace(new RegExp(' \\(' + f.actor.toLowerCase() + '\\)$', 'i'), ''), description: f.description, trigger: f.trigger, touches: f.touches, chip: 'flow', flowNode: true });
+    const actors = inOrder(OV.actors || [], [...new Set(all.map((f) => f.actor))]);
+    const root = group('app', D.head.project || D.title, 'application', actors.map((a) => {
+      const own = all.filter((f) => f.actor === a);
+      return group('actor::' + a, a, 'actor', inOrder(OV.features || [], [...new Set(own.map((f) => f.feature))]).map((ft) => group('feature::' + a + '::' + ft, ft, 'feature', own.filter((f) => f.feature === ft).map(flowNode))));
+    }));
+    return { id: 'overview', label: 'Whole application', actor: '', feature: '', trigger: { type: '', text: '' }, root, total: all.length, actors: actors.length };
+  }
+
   const ICON = {
     play: (x, y, c) => `<path d="M${x},${y} L${x + 9},${y + 5.5} L${x},${y + 11} Z" fill="${c}"/>`,
     check: (x, y, c) => `<path d="M${x},${y + 6} L${x + 4},${y + 10} L${x + 11},${y + 1}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
@@ -114,7 +132,7 @@ ul.next i{color:var(--mut);font-style:normal}
       const cut = 16;
       return `<polygon class="box" points="${x + cut},${y} ${x + NW - cut},${y} ${x + NW},${y + NH / 2} ${x + NW - cut},${y + NH} ${x + cut},${y + NH} ${x},${y + NH / 2}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`;
     }
-    if (n.kind === 'entry' || n.kind === 'outcome') return `<rect class="box" x="${x}" y="${y}" width="${NW}" height="${NH}" rx="${NH / 2}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+    if (n.kind === 'entry' || n.kind === 'outcome' || n.kind === 'group') return `<rect class="box" x="${x}" y="${y}" width="${NW}" height="${NH}" rx="${NH / 2}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
     const bar = LAYER[n.layer] || '#9aa0a6';
     return `<clipPath id="${uid}"><rect x="${x}" y="${y}" width="${NW}" height="${NH}" rx="9"/></clipPath>`
       + `<rect class="box" x="${x}" y="${y}" width="${NW}" height="${NH}" rx="9" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`
@@ -175,7 +193,9 @@ ul.next i{color:var(--mut);font-style:normal}
       else if (isOk) { fill = '#e6f4ea'; stroke = '#1e8e3e'; icon = ICON.check(x + 20, y + NH / 2 - 5.5, '#1e8e3e'); }
       else if (isErr) { fill = '#fce8e6'; stroke = '#d93025'; icon = ICON.cross(x + 20, y + NH / 2 - 5, '#d93025'); }
       else if (isPortal) { fill = '#e0f7fa'; stroke = '#00838f'; icon = ICON.out(x + 24, y + NH / 2 - 5.5, '#00838f'); }
+      else if (n.kind === 'group') { const app = n.level === 'application'; fill = app ? '#263238' : n.level === 'actor' ? '#e8eaf0' : '#f1f3f4'; stroke = app ? '#263238' : n.level === 'actor' ? '#5c6bc0' : '#9aa0a6'; ink = app ? '#fff' : '#202124'; }
       else { fill = layerCol + '14'; stroke = layerCol; }
+      if (n.flowNode) { fill = '#fff'; stroke = '#263238'; ink = '#202124'; icon = ICON.play(x + 20, y + NH / 2 - 5.5, '#263238'); }
       if (dv && status !== 'same' && status !== 'ancestor') {
         fill = STATUS[status][0]; stroke = STATUS[status][1];
         if (isEntry) { ink = '#202124'; icon = ICON.play(x + 20, y + NH / 2 - 5.5, '#202124'); }   // the dark start pill turns light, so its text and icon go dark
@@ -186,12 +206,12 @@ ul.next i{color:var(--mut);font-style:normal}
       s += testRing(n, x, y);
       if (sel) s += `<rect x="${x - 10}" y="${y - 10}" width="${NW + 20}" height="${NH + 20}" rx="${n.kind === 'step' ? 19 : NH / 2 + 10}" fill="none" stroke="#1a73e8" stroke-opacity=".35" stroke-width="5"/>`;
       s += nodeShape(n, x, y, fill, sel ? '#1a73e8' : stroke, sw, `${side}-${i}`);
-      const tx = x + (n.kind === 'step' ? 22 : 42), name = n.symbol || n.label, mono = n.symbol ? ' font-family="ui-monospace,SFMono-Regular,Menlo,monospace"' : '';
-      const room = n.kind === 'step' ? 27 : 22;
-      s += icon + `<text x="${tx}" y="${y + 22}" font-size="${n.symbol ? 12.5 : 13}" font-weight="700"${mono} fill="${ink}">${esc(clip(name, room - (n.children.length ? 3 : 0)))}</text>`;
+      const tx = x + (n.kind === 'step' || n.kind === 'group' ? 22 : 42), name = n.symbol || n.label, mono = n.symbol ? ' font-family="ui-monospace,SFMono-Regular,Menlo,monospace"' : '';
+      const room = n.kind === 'step' || n.kind === 'group' ? 27 : n.flowNode ? 25 : 22;
+      s += icon + `<text x="${tx}" y="${y + 22}" font-size="${n.symbol ? 12.5 : 13}" font-weight="700"${mono} fill="${ink}">${esc(clip(name, room - (n.children.length && !n.flowNode ? 3 : 0)))}</text>`;
       // second line: layer / kind chip, then test note
-      const chipText = n.layer || (isEntry ? 'start' : isPortal ? 'goes to flow' : isErr ? 'error' : isOk ? 'done' : n.kind);
-      const chipCol = n.layer ? layerCol : isEntry ? '#90a4ae' : isErr ? '#d93025' : isOk ? '#1e8e3e' : isPortal ? '#00838f' : '#757575';
+      const chipText = n.chip || n.layer || (isEntry ? 'start' : isPortal ? 'goes to flow' : isErr ? 'error' : isOk ? 'done' : n.kind);
+      const chipCol = n.kind === 'group' ? '#78909c' : n.flowNode ? '#546e7a' : n.layer ? layerCol : isEntry ? '#90a4ae' : isErr ? '#d93025' : isOk ? '#1e8e3e' : isPortal ? '#00838f' : '#757575';
       const cw = chipText.length * 6.1 + 14;
       s += `<rect x="${tx}" y="${y + 29}" width="${cw}" height="16" rx="8" fill="${chipCol}"/><text x="${tx + cw / 2}" y="${y + 40.5}" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">${esc(chipText)}</text>`;
       if (n.testReach === false) s += `<text x="${tx + cw + 7}" y="${y + 40.5}" font-size="10.5" font-weight="700" fill="#c5221f">no test</text>`;
@@ -211,7 +231,7 @@ ul.next i{color:var(--mut);font-style:normal}
 
   const legendHtml = () => {
     const layers = Object.entries(LAYER).map(([k, v]) => `<span><i class="sw" style="background:${v}"></i>${k}</span>`).join('');
-    const shapes = `<span><i class="sh pill dark"></i>start</span><span><i class="sh rect"></i>step</span><span><i class="sh hex"></i>another flow</span><span><i class="sh pill okc"></i>done</span><span><i class="sh pill errc"></i>error</span>`;
+    const shapes = OV ? `<span><i class="sh pill dark"></i>application</span><span><i class="sh pill"></i>actor, feature, flow</span><span><i class="sh rect"></i>step</span><span><i class="sh hex"></i>another flow</span><span><i class="sh pill okc"></i>done</span><span><i class="sh pill errc"></i>error</span>` : `<span><i class="sh pill dark"></i>start</span><span><i class="sh rect"></i>step</span><span><i class="sh hex"></i>another flow</span><span><i class="sh pill okc"></i>done</span><span><i class="sh pill errc"></i>error</span>`;
     const stat = diffView() ? '<span><i class="area"></i>changed area</span>' + Object.entries(STATUS).map(([k, v]) => `<span><i class="dot" style="background:${v[1]}">${v[2]}</i>${k}</span>`).join('') : '';
     const tests = '<span><i class="ring no"></i>no test</span><span class="mut">no outline: tested, or not known</span>';
     return `<div class="legend"><b>Layer</b> ${layers}<b>Shape</b> ${shapes}<b>Tests</b> ${tests}${stat ? '<b>Change</b> ' + stat : ''}</div>`;
@@ -227,11 +247,12 @@ ul.next i{color:var(--mut);font-style:normal}
       <header>
         <h1>${esc(D.title)}</h1>
         ${flows.length > 1 ? `<select id="flowSel" aria-label="Flow">${flows.map((x, i) => `<option value="${i}"${i === st.flow ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select>` : ''}
-        <span class="crumb">${esc(f.actor)} › ${esc(f.feature)} › <b>${esc(f.label)}</b> · trigger: ${esc(f.trigger.type)} “${esc(f.trigger.text)}”${f.touches ? ' · touches ' + esc(f.touches.join(', ')) : ''}</span>
+        ${OV ? `<span class="crumb"><b>Whole application</b> · ${f.total} flows for ${f.actors} actors · click a flow to open its steps</span>`
+          : `<span class="crumb">${esc(f.actor)} › ${esc(f.feature)} › <b>${esc(f.label)}</b> · trigger: ${esc(f.trigger.type)} “${esc(f.trigger.text)}”${f.touches ? ' · touches ' + esc(f.touches.join(', ')) : ''}</span>`}
         <span class="spacer"></span>
         ${hasDiff ? `<span class="seg"><button id="vMap" class="${dv ? '' : 'on'}">Map</button><button id="vDiff" class="${dv ? 'on' : ''}">Diff</button></span>` : ''}
         ${dv ? '<button id="bFocus" title="Open only the changed area">Focus changes</button>' : ''}
-        <button id="bAll">Expand all</button><button id="bNone">Collapse all</button>
+        ${OV ? '<button id="bReset" title="Actors and features open, flows closed">Show flows</button>' : ''}<button id="bAll">Expand all</button><button id="bNone">Collapse all</button>
       </header>
       <div class="main">
         <div class="panes">
@@ -252,7 +273,7 @@ ul.next i{color:var(--mut);font-style:normal}
     wire();
   }
 
-  const snip = (side, n) => ((D.snippets && D.snippets[side] && D.snippets[side][curFlow().id]) || {})[n.id];
+  const snip = (side, n) => ((D.snippets && D.snippets[side] && D.snippets[side][n.flowId || curFlow().id]) || {})[n.orig || n.id];
   const code = (x) => (x ? `<pre><code>${esc(x.text)}</code></pre><div class="hint">from line ${x.from}</div>` : '');
   const nameOf = (n) => n.symbol || n.label;
   function sidePanel(n, dispHead, dispBase) {
@@ -264,17 +285,18 @@ ul.next i{color:var(--mut);font-style:normal}
     const next = n.children.map((c) => `<li><a href="#" data-go="${esc(c.id)}">${c.edgeLabel ? `<i>${esc(c.edgeLabel)}</i> → ` : '→ '}<code>${esc(nameOf(c))}</code></a></li>`).join('');
     return `<h2 class="${n.symbol ? 'mono' : ''}">${esc(nameOf(n))}</h2>
       ${n.symbol ? `<div><b>${esc(n.label)}</b></div>` : ''}
-      <div class="hint">${esc(n.kind)}${n.layer ? ' · layer: ' + esc(n.layer) : ''}${diffView() ? ' · ' + status : ''}</div>
+      <div class="hint">${esc(n.kind === 'group' ? n.level + ' · ' + (count(n) - 1) + ' nodes below' : n.flowNode ? 'flow' : n.kind)}${n.layer ? ' · layer: ' + esc(n.layer) : ''}${diffView() ? ' · ' + status : ''}</div>
       ${n.description ? `<div class="k">What it does</div>${esc(n.description)}` : ''}
       <div class="k">Flow</div>
       ${parent ? `<div>from <a href="#" data-go="${esc(parent.id)}"><code>${esc(nameOf(parent))}</code></a></div>` : '<div class="hint">this is where the flow starts</div>'}
       ${n.children.length ? `<ul class="next">${next}</ul>` : '<div class="hint">the flow ends here</div>'}
-      <div class="k">Where</div><code>${esc(n.source.file)}:${n.source.line}${n.source.endLine ? '–' + n.source.endLine : ''}</code>
-      <div class="k">Tests</div>${n.testReach === true ? '<span class="ok">a test reaches this step</span>' : n.testReach === false ? '<span class="bad">no test reaches this step</span>' : 'unknown'}
-      ${n.linksTo ? `<div class="k">Goes to flow</div><code>${esc(n.linksTo)}</code>` : ''}
+      ${n.trigger ? `<div class="k">Starts when</div>${esc(n.trigger.type)} “${esc(n.trigger.text)}”${n.touches && n.touches.length ? '<br><span class="hint">touches ' + esc(n.touches.join(', ')) + '</span>' : ''}` : ''}
+      ${n.source ? `<div class="k">Where</div><code>${esc(n.source.file)}:${n.source.line}${n.source.endLine ? '–' + n.source.endLine : ''}</code>` : ''}
+      ${n.kind === 'group' ? '' : `<div class="k">Tests</div>${n.testReach === true ? '<span class="ok">a test reaches this step</span>' : n.testReach === false ? '<span class="bad">no test reaches this step</span>' : 'unknown'}`}
+      ${n.linksTo ? `<div class="k">Goes to flow</div>${n.jump ? `<a href="#" data-jump="${esc(n.jump)}">Open <code>${esc(n.linksTo)}</code> ▸</a>` : `<code>${esc(n.linksTo)}</code>`}` : ''}
       ${d ? `<div class="k">Change</div>${esc(d.change)}${d.before ? `<br>before: <code>${esc(d.before.file)}:${d.before.line}</code> <code>${esc(d.before.hash.slice(0, 8))}</code>` : ''}${d.after ? `<br>after: <code>${esc(d.after.file)}:${d.after.line}</code> <code>${esc(d.after.hash.slice(0, 8))}</code>` : ''}` : ''}
       ${hasDiff && before && after && !same ? `<div class="k">Code before</div>${code(before)}<div class="k">Code after</div>${code(after)}`
-        : after || before ? `<div class="k">Code</div>${code(after || before)}` : `<div class="k">Code</div><span class="hint">No snippet: the file or lines are not available here.</span>`}`;
+        : after || before ? `<div class="k">Code</div>${code(after || before)}` : n.kind === 'group' ? '' : `<div class="k">Code</div><span class="hint">No snippet: the file or lines are not available here.</span>`}`;
   }
 
   // bring a node, and the steps that follow it, into view in every pane
@@ -291,13 +313,16 @@ ul.next i{color:var(--mut);font-style:normal}
   }
   const nextOf = (id) => { const n = find(id); return n && st.expanded.has(id) ? n.children.map((c) => c.id) : []; };
 
+  // overview mode: opening a flow shows all of its steps at once, not one level at a time
+  const openWhole = (id) => { const n = find(id); if (OV && n && n.kind !== 'group' && !st.expanded.has(id)) walk(n, (x) => st.expanded.add(x.id)); };
   function go(id) { // select a step and show where the flow goes from it
+    openWhole(id);
     const parents = parentsOf(curFlow().root);
     for (let c = parents.get(id); c; c = parents.get(c.id)) st.expanded.add(c.id);
     st.selected = id; render(); reveal(id, true);
   }
   function toggle(id) {
-    if (st.expanded.has(id)) st.expanded.delete(id); else st.expanded.add(id);
+    if (st.expanded.has(id)) st.expanded.delete(id); else { openWhole(id); st.expanded.add(id); }
     render(); reveal(id, true);
   }
   function focusDeviation(i) {
@@ -315,11 +340,13 @@ ul.next i{color:var(--mut);font-style:normal}
     const sel = $('#flowSel'); if (sel) sel.onchange = () => { st.flow = +sel.value; st.expanded = defaultExpanded(); st.selected = null; st.dev = -1; render(); };
     if ($('#vMap')) { $('#vMap').onclick = () => setView('map'); $('#vDiff').onclick = () => setView('diff'); }
     if ($('#bFocus')) $('#bFocus').onclick = () => { st.expanded = defaultExpanded(); st.selected = null; render(); const d = deviations()[0]; if (d) reveal(d.path.at(-1), false); };
+    if ($('#bReset')) $('#bReset').onclick = () => { st.expanded = defaultExpanded(); st.selected = null; render(); };
     $('#bAll').onclick = () => { st.expanded = allIds(); render(); };
     $('#bNone').onclick = () => { st.expanded = new Set([curFlow().root.id]); render(); };
     if ($('#dPrev')) { $('#dPrev').onclick = () => focusDeviation(st.dev - 1); $('#dNext').onclick = () => focusDeviation(st.dev + 1); }
     document.querySelectorAll('[data-dev]').forEach((e) => { e.onclick = () => focusDeviation(+e.dataset.dev); });
     document.querySelectorAll('[data-go]').forEach((e) => { e.onclick = (ev) => { ev.preventDefault(); go(e.dataset.go); }; });
+    document.querySelectorAll('[data-jump]').forEach((e) => { e.onclick = (ev) => { ev.preventDefault(); st.expanded.add(e.dataset.jump); go(e.dataset.jump); }; });
     document.querySelectorAll('.tog').forEach((e) => {
       e.onclick = (ev) => { ev.stopPropagation(); toggle(e.dataset.toggle); };
       e.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); toggle(e.dataset.toggle); } };
@@ -342,6 +369,7 @@ ul.next i{color:var(--mut);font-style:normal}
     else if (parent) { const i = parent.children.findIndex((c) => c.id === n.id), t = parent.children[i + (ev.key === 'ArrowDown' ? 1 : -1)]; if (t) go(t.id); }
   });
 
+  if (OV) flows = [overviewFlow()];
   st.expanded = defaultExpanded();
   render();
   const first = deviations()[0];

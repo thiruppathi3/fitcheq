@@ -1,0 +1,302 @@
+{
+  "schemaVersion": 1,
+  "generator": {
+    "name": "hand-mapped",
+    "version": "0.0.0"
+  },
+  "project": "Fitcheq",
+  "flows": [
+    {
+      "id": "fees/saveFeePlan",
+      "label": "Save a fee plan",
+      "feature": "Fees & payments",
+      "actor": "Owner",
+      "description": "The owner adds a fee plan, or edits one (the Edit button opens the same form). Members see the active plans in their app.",
+      "trigger": {
+        "type": "tap",
+        "text": "Add plan"
+      },
+      "touches": [
+        "FeePlan"
+      ],
+      "root": {
+        "id": "planEntry",
+        "kind": "entry",
+        "label": "Tap “Add plan” (or “Edit” on a plan)",
+        "symbol": "FeesScreen → setOpen",
+        "source": {
+          "file": "native/src/screens/staff/FeesScreen.tsx",
+          "line": 32,
+          "endLine": 32
+        },
+        "children": [
+          {
+            "id": "openPlanForm",
+            "kind": "step",
+            "label": "Open the form",
+            "symbol": "FeeSheet",
+            "layer": "ui",
+            "source": {
+              "file": "native/src/sheets/FeeSheet.tsx",
+              "line": 13,
+              "endLine": 16
+            },
+            "children": [
+              {
+                "id": "checkPlan",
+                "kind": "step",
+                "label": "Check the name, months and fee",
+                "symbol": "save",
+                "layer": "client",
+                "edgeLabel": "tap “Save”",
+                "source": {
+                  "file": "native/src/sheets/FeeSheet.tsx",
+                  "line": 18,
+                  "endLine": 24
+                },
+                "children": [
+                  {
+                    "id": "showPlanProblem",
+                    "kind": "outcome",
+                    "label": "Show what is wrong",
+                    "outcome": "error",
+                    "edgeLabel": "something is wrong",
+                    "source": {
+                      "file": "native/src/sheets/FeeSheet.tsx",
+                      "line": 19,
+                      "endLine": 19
+                    },
+                    "children": [],
+                    "hash": "535aeeb74d24baf9"
+                  },
+                  {
+                    "id": "saveFeePlanCall",
+                    "kind": "step",
+                    "label": "Save the plan (the fee in paise)",
+                    "symbol": "saveFeePlan",
+                    "layer": "api",
+                    "edgeLabel": "ok",
+                    "source": {
+                      "file": "native/src/data/settings.ts",
+                      "line": 19,
+                      "endLine": 22
+                    },
+                    "children": [
+                      {
+                        "id": "showPlanError",
+                        "kind": "outcome",
+                        "label": "Show the error message",
+                        "outcome": "error",
+                        "edgeLabel": "refused or failed",
+                        "source": {
+                          "file": "native/src/sheets/FeeSheet.tsx",
+                          "line": 26,
+                          "endLine": 26
+                        },
+                        "children": [],
+                        "hash": "752f41281ce8d4f7"
+                      },
+                      {
+                        "id": "planSaved",
+                        "kind": "outcome",
+                        "label": "Close the form, say Fee plan saved, reload the list",
+                        "outcome": "ok",
+                        "edgeLabel": "saved",
+                        "source": {
+                          "file": "native/src/sheets/FeeSheet.tsx",
+                          "line": 26,
+                          "endLine": 26
+                        },
+                        "children": [],
+                        "hash": "752f41281ce8d4f7"
+                      }
+                    ],
+                    "hash": "9406c71190ed38fc"
+                  }
+                ],
+                "hash": "632a39ce50a94b1c"
+              }
+            ],
+            "hash": "f206b29dc86e8443"
+          }
+        ],
+        "hash": "f775c9ccde9180ab"
+      }
+    },
+    {
+      "id": "fees/deleteFeePlan",
+      "label": "Delete a fee plan",
+      "feature": "Fees & payments",
+      "actor": "Owner",
+      "description": "The owner deletes a fee plan. Members on it keep their current fee.",
+      "trigger": {
+        "type": "tap",
+        "text": "Delete"
+      },
+      "touches": [
+        "FeePlan",
+        "Member"
+      ],
+      "root": {
+        "id": "deletePlanEntry",
+        "kind": "entry",
+        "label": "Tap “Delete” on a plan",
+        "symbol": "FeeSheet → remove",
+        "source": {
+          "file": "native/src/sheets/FeeSheet.tsx",
+          "line": 40,
+          "endLine": 40
+        },
+        "children": [
+          {
+            "id": "deletePlanCall",
+            "kind": "step",
+            "label": "Delete the plan",
+            "symbol": "deleteFeePlan",
+            "layer": "api",
+            "source": {
+              "file": "native/src/data/settings.ts",
+              "line": 24,
+              "endLine": 24
+            },
+            "children": [
+              {
+                "id": "showDeletePlanError",
+                "kind": "outcome",
+                "label": "Show the error message",
+                "outcome": "error",
+                "edgeLabel": "refused or failed",
+                "source": {
+                  "file": "native/src/sheets/FeeSheet.tsx",
+                  "line": 28,
+                  "endLine": 29
+                },
+                "children": [],
+                "hash": "43cec6b0d598a16f"
+              },
+              {
+                "id": "planDeleted",
+                "kind": "outcome",
+                "label": "Close the form and say members keep their current fee",
+                "outcome": "ok",
+                "edgeLabel": "deleted",
+                "source": {
+                  "file": "native/src/sheets/FeeSheet.tsx",
+                  "line": 29,
+                  "endLine": 29
+                },
+                "children": [],
+                "hash": "733682184964057d"
+              }
+            ],
+            "hash": "20ae21f75f3c3e67"
+          }
+        ],
+        "hash": "149d5574891c33ca"
+      }
+    },
+    {
+      "id": "fees/sendPaymentReminder",
+      "label": "Send a payment reminder",
+      "feature": "Fees & payments",
+      "actor": "Owner",
+      "description": "The owner sends a member a reminder that their membership is due or overdue. It shows in the member’s app straight away and can also go on WhatsApp.",
+      "trigger": {
+        "type": "tap",
+        "text": "Payment reminder"
+      },
+      "touches": [
+        "Member",
+        "Payment"
+      ],
+      "root": {
+        "id": "reminderEntry",
+        "kind": "entry",
+        "label": "Tap “Payment reminder”",
+        "symbol": "MembershipTab → onRemind",
+        "source": {
+          "file": "native/src/screens/staff/member/MembershipTab.tsx",
+          "line": 20,
+          "endLine": 20
+        },
+        "children": [
+          {
+            "id": "writeReminder",
+            "kind": "step",
+            "label": "Work out whether it is due or overdue and write the message",
+            "symbol": "paidState",
+            "layer": "business",
+            "source": {
+              "file": "native/src/sheets/PaymentReminderSheet.tsx",
+              "line": 19,
+              "endLine": 20
+            },
+            "children": [
+              {
+                "id": "sendInApp",
+                "kind": "step",
+                "label": "Save the reminder in the member’s app",
+                "symbol": "sendPaymentNotice",
+                "layer": "api",
+                "edgeLabel": "tap “Send in app”",
+                "source": {
+                  "file": "native/src/data/memberDetail.ts",
+                  "line": 29,
+                  "endLine": 30
+                },
+                "children": [
+                  {
+                    "id": "showReminderError",
+                    "kind": "outcome",
+                    "label": "Show the error message",
+                    "outcome": "error",
+                    "edgeLabel": "refused or failed",
+                    "source": {
+                      "file": "native/src/sheets/PaymentReminderSheet.tsx",
+                      "line": 23,
+                      "endLine": 23
+                    },
+                    "children": [],
+                    "hash": "1f827ae410236cc8"
+                  },
+                  {
+                    "id": "reminderSent",
+                    "kind": "outcome",
+                    "label": "Close and say Reminder sent",
+                    "outcome": "ok",
+                    "edgeLabel": "sent",
+                    "source": {
+                      "file": "native/src/sheets/PaymentReminderSheet.tsx",
+                      "line": 23,
+                      "endLine": 23
+                    },
+                    "children": [],
+                    "hash": "1f827ae410236cc8"
+                  }
+                ],
+                "hash": "7d300e31b71a4c39"
+              },
+              {
+                "id": "reminderOnWhatsApp",
+                "kind": "outcome",
+                "label": "WhatsApp opens with the message",
+                "outcome": "ok",
+                "symbol": "waLink",
+                "edgeLabel": "tap “WhatsApp too”",
+                "source": {
+                  "file": "native/src/sheets/PaymentReminderSheet.tsx",
+                  "line": 31,
+                  "endLine": 31
+                },
+                "children": [],
+                "hash": "1cdec1c38b4e125f"
+              }
+            ],
+            "hash": "695ff5e63fd599c4"
+          }
+        ],
+        "hash": "4497d69ae84bc867"
+      }
+    }
+  ]
+}

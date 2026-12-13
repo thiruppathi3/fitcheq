@@ -1,0 +1,905 @@
+{
+  "schemaVersion": 1,
+  "generator": {
+    "name": "hand-mapped",
+    "version": "0.0.0"
+  },
+  "project": "Fitcheq",
+  "flows": [
+    {
+      "id": "sign-in-account/changePassword.owner",
+      "label": "Change password (owner)",
+      "feature": "Sign in & account",
+      "actor": "Owner",
+      "description": "A signed-in person changes their own password. The sample-data preview and the shared trial logins cannot change it.",
+      "trigger": {
+        "type": "tap",
+        "text": "Password"
+      },
+      "touches": [],
+      "root": {
+        "id": "changeEntry",
+        "kind": "entry",
+        "label": "Tap “Password” in the menu",
+        "symbol": "useChangePassword → start",
+        "source": {
+          "file": "native/src/screens/staff/StaffShell.tsx",
+          "line": 73,
+          "endLine": 73
+        },
+        "children": [
+          {
+            "id": "checkMayChange",
+            "kind": "step",
+            "label": "Check this login may change its password",
+            "symbol": "start",
+            "layer": "client",
+            "source": {
+              "file": "native/src/sheets/useChangePassword.tsx",
+              "line": 12,
+              "endLine": 15
+            },
+            "children": [
+              {
+                "id": "sayNotAllowed",
+                "kind": "outcome",
+                "label": "Say why it cannot be changed here",
+                "outcome": "error",
+                "edgeLabel": "sample data or trial login",
+                "source": {
+                  "file": "native/src/sheets/useChangePassword.tsx",
+                  "line": 13,
+                  "endLine": 14
+                },
+                "children": [],
+                "hash": "03f5544ca5b5818d"
+              },
+              {
+                "id": "openPasswordForm",
+                "kind": "step",
+                "label": "Open the form",
+                "symbol": "ChangePasswordSheet",
+                "layer": "ui",
+                "edgeLabel": "allowed",
+                "source": {
+                  "file": "native/src/sheets/ChangePasswordSheet.tsx",
+                  "line": 10,
+                  "endLine": 12
+                },
+                "children": [
+                  {
+                    "id": "checkNewPassword",
+                    "kind": "step",
+                    "label": "Check the new password",
+                    "symbol": "save",
+                    "layer": "client",
+                    "edgeLabel": "tap “Save password”",
+                    "source": {
+                      "file": "native/src/sheets/ChangePasswordSheet.tsx",
+                      "line": 14,
+                      "endLine": 16
+                    },
+                    "children": [
+                      {
+                        "id": "showPasswordProblem",
+                        "kind": "outcome",
+                        "label": "Show what is wrong",
+                        "outcome": "error",
+                        "edgeLabel": "too short or not the same",
+                        "source": {
+                          "file": "native/src/sheets/ChangePasswordSheet.tsx",
+                          "line": 15,
+                          "endLine": 16
+                        },
+                        "children": [],
+                        "hash": "eb9970406612aa7e"
+                      },
+                      {
+                        "id": "updatePassword",
+                        "kind": "step",
+                        "label": "Set the new password with the sign-in service",
+                        "symbol": "auth.updateUser",
+                        "layer": "auth",
+                        "edgeLabel": "ok",
+                        "source": {
+                          "file": "native/src/sheets/ChangePasswordSheet.tsx",
+                          "line": 18,
+                          "endLine": 18
+                        },
+                        "children": [
+                          {
+                            "id": "showPasswordError",
+                            "kind": "outcome",
+                            "label": "Show the error message",
+                            "outcome": "error",
+                            "edgeLabel": "refused or failed",
+                            "source": {
+                              "file": "native/src/sheets/ChangePasswordSheet.tsx",
+                              "line": 20,
+                              "endLine": 20
+                            },
+                            "children": [],
+                            "hash": "e0a087bd337cac70"
+                          },
+                          {
+                            "id": "passwordChanged",
+                            "kind": "outcome",
+                            "label": "Close the form and say the password is changed",
+                            "outcome": "ok",
+                            "edgeLabel": "changed",
+                            "source": {
+                              "file": "native/src/sheets/ChangePasswordSheet.tsx",
+                              "line": 21,
+                              "endLine": 21
+                            },
+                            "children": [],
+                            "hash": "45ca9201681e47e1"
+                          }
+                        ],
+                        "hash": "a230a5f462bd24f1"
+                      }
+                    ],
+                    "hash": "86d9a9217762793a"
+                  }
+                ],
+                "hash": "3bd01e3383ba2ddd"
+              }
+            ],
+            "hash": "2776106eda85831b"
+          }
+        ],
+        "hash": "18e5fcb76b36fb14"
+      }
+    },
+    {
+      "id": "sign-in-account/changePassword.trainer",
+      "label": "Change password (trainer)",
+      "feature": "Sign in & account",
+      "actor": "Trainer",
+      "description": "A signed-in person changes their own password. The sample-data preview and the shared trial logins cannot change it.",
+      "trigger": {
+        "type": "tap",
+        "text": "Password"
+      },
+      "touches": [],
+      "root": {
+        "id": "changeEntry",
+        "kind": "entry",
+        "label": "Tap “Password” in the menu",
+        "symbol": "useChangePassword → start",
+        "source": {
+          "file": "native/src/screens/staff/StaffShell.tsx",
+          "line": 73,
+          "endLine": 73
+        },
+        "children": [
+          {
+            "id": "checkMayChange",
+            "kind": "step",
+            "label": "Check this login may change its password",
+            "symbol": "start",
+            "layer": "client",
+            "source": {
+              "file": "native/src/sheets/useChangePassword.tsx",
+              "line": 12,
+              "endLine": 15
+            },
+            "children": [
+              {
+                "id": "sayNotAllowed",
+                "kind": "outcome",
+                "label": "Say why it cannot be changed here",
+                "outcome": "error",
+                "edgeLabel": "sample data or trial login",
+                "source": {
+                  "file": "native/src/sheets/useChangePassword.tsx",
+                  "line": 13,
+                  "endLine": 14
+                },
+                "children": [],
+                "hash": "03f5544ca5b5818d"
+              },
+              {
+                "id": "openPasswordForm",
+                "kind": "step",
+                "label": "Open the form",
+                "symbol": "ChangePasswordSheet",
+                "layer": "ui",
+                "edgeLabel": "allowed",
+                "source": {
+                  "file": "native/src/sheets/ChangePasswordSheet.tsx",
+                  "line": 10,
+                  "endLine": 12
+                },
+                "children": [
+                  {
+                    "id": "checkNewPassword",
+                    "kind": "step",
+                    "label": "Check the new password",
+                    "symbol": "save",
+                    "layer": "client",
+                    "edgeLabel": "tap “Save password”",
+                    "source": {
+                      "file": "native/src/sheets/ChangePasswordSheet.tsx",
+                      "line": 14,
+                      "endLine": 16
+                    },
+                    "children": [
+                      {
+                        "id": "showPasswordProblem",
+                        "kind": "outcome",
+                        "label": "Show what is wrong",
+                        "outcome": "error",
+                        "edgeLabel": "too short or not the same",
+                        "source": {
+                          "file": "native/src/sheets/ChangePasswordSheet.tsx",
+                          "line": 15,
+                          "endLine": 16
+                        },
+                        "children": [],
+                        "hash": "eb9970406612aa7e"
+                      },
+                      {
+                        "id": "updatePassword",
+                        "kind": "step",
+                        "label": "Set the new password with the sign-in service",
+                        "symbol": "auth.updateUser",
+                        "layer": "auth",
+                        "edgeLabel": "ok",
+                        "source": {
+                          "file": "native/src/sheets/ChangePasswordSheet.tsx",
+                          "line": 18,
+                          "endLine": 18
+                        },
+                        "children": [
+                          {
+                            "id": "showPasswordError",
+                            "kind": "outcome",
+                            "label": "Show the error message",
+                            "outcome": "error",
+                            "edgeLabel": "refused or failed",
+                            "source": {
+                              "file": "native/src/sheets/ChangePasswordSheet.tsx",
+                              "line": 20,
+                              "endLine": 20
+                            },
+                            "children": [],
+                            "hash": "e0a087bd337cac70"
+                          },
+                          {
+                            "id": "passwordChanged",
+                            "kind": "outcome",
+                            "label": "Close the form and say the password is changed",
+                            "outcome": "ok",
+                            "edgeLabel": "changed",
+                            "source": {
+                              "file": "native/src/sheets/ChangePasswordSheet.tsx",
+                              "line": 21,
+                              "endLine": 21
+                            },
+                            "children": [],
+                            "hash": "45ca9201681e47e1"
+                          }
+                        ],
+                        "hash": "a230a5f462bd24f1"
+                      }
+                    ],
+                    "hash": "86d9a9217762793a"
+                  }
+                ],
+                "hash": "3bd01e3383ba2ddd"
+              }
+            ],
+            "hash": "2776106eda85831b"
+          }
+        ],
+        "hash": "18e5fcb76b36fb14"
+      }
+    },
+    {
+      "id": "sign-in-account/changePassword.member",
+      "label": "Change password (member)",
+      "feature": "Sign in & account",
+      "actor": "Member",
+      "description": "A signed-in person changes their own password. The sample-data preview and the shared trial logins cannot change it.",
+      "trigger": {
+        "type": "tap",
+        "text": "Change password"
+      },
+      "touches": [],
+      "root": {
+        "id": "changeEntry",
+        "kind": "entry",
+        "label": "Tap “Change password”",
+        "symbol": "useChangePassword → start",
+        "source": {
+          "file": "native/src/screens/member/GymScreen.tsx",
+          "line": 136,
+          "endLine": 136
+        },
+        "children": [
+          {
+            "id": "checkMayChange",
+            "kind": "step",
+            "label": "Check this login may change its password",
+            "symbol": "start",
+            "layer": "client",
+            "source": {
+              "file": "native/src/sheets/useChangePassword.tsx",
+              "line": 12,
+              "endLine": 15
+            },
+            "children": [
+              {
+                "id": "sayNotAllowed",
+                "kind": "outcome",
+                "label": "Say why it cannot be changed here",
+                "outcome": "error",
+                "edgeLabel": "sample data or trial login",
+                "source": {
+                  "file": "native/src/sheets/useChangePassword.tsx",
+                  "line": 13,
+                  "endLine": 14
+                },
+                "children": [],
+                "hash": "03f5544ca5b5818d"
+              },
+              {
+                "id": "openPasswordForm",
+                "kind": "step",
+                "label": "Open the form",
+                "symbol": "ChangePasswordSheet",
+                "layer": "ui",
+                "edgeLabel": "allowed",
+                "source": {
+                  "file": "native/src/sheets/ChangePasswordSheet.tsx",
+                  "line": 10,
+                  "endLine": 12
+                },
+                "children": [
+                  {
+                    "id": "checkNewPassword",
+                    "kind": "step",
+                    "label": "Check the new password",
+                    "symbol": "save",
+                    "layer": "client",
+                    "edgeLabel": "tap “Save password”",
+                    "source": {
+                      "file": "native/src/sheets/ChangePasswordSheet.tsx",
+                      "line": 14,
+                      "endLine": 16
+                    },
+                    "children": [
+                      {
+                        "id": "showPasswordProblem",
+                        "kind": "outcome",
+                        "label": "Show what is wrong",
+                        "outcome": "error",
+                        "edgeLabel": "too short or not the same",
+                        "source": {
+                          "file": "native/src/sheets/ChangePasswordSheet.tsx",
+                          "line": 15,
+                          "endLine": 16
+                        },
+                        "children": [],
+                        "hash": "eb9970406612aa7e"
+                      },
+                      {
+                        "id": "updatePassword",
+                        "kind": "step",
+                        "label": "Set the new password with the sign-in service",
+                        "symbol": "auth.updateUser",
+                        "layer": "auth",
+                        "edgeLabel": "ok",
+                        "source": {
+                          "file": "native/src/sheets/ChangePasswordSheet.tsx",
+                          "line": 18,
+                          "endLine": 18
+                        },
+                        "children": [
+                          {
+                            "id": "showPasswordError",
+                            "kind": "outcome",
+                            "label": "Show the error message",
+                            "outcome": "error",
+                            "edgeLabel": "refused or failed",
+                            "source": {
+                              "file": "native/src/sheets/ChangePasswordSheet.tsx",
+                              "line": 20,
+                              "endLine": 20
+                            },
+                            "children": [],
+                            "hash": "e0a087bd337cac70"
+                          },
+                          {
+                            "id": "passwordChanged",
+                            "kind": "outcome",
+                            "label": "Close the form and say the password is changed",
+                            "outcome": "ok",
+                            "edgeLabel": "changed",
+                            "source": {
+                              "file": "native/src/sheets/ChangePasswordSheet.tsx",
+                              "line": 21,
+                              "endLine": 21
+                            },
+                            "children": [],
+                            "hash": "45ca9201681e47e1"
+                          }
+                        ],
+                        "hash": "a230a5f462bd24f1"
+                      }
+                    ],
+                    "hash": "86d9a9217762793a"
+                  }
+                ],
+                "hash": "3bd01e3383ba2ddd"
+              }
+            ],
+            "hash": "2776106eda85831b"
+          }
+        ],
+        "hash": "b74cb7b327f52b86"
+      }
+    },
+    {
+      "id": "sign-in-account/signOut.owner",
+      "label": "Sign out (owner)",
+      "feature": "Sign in & account",
+      "actor": "Owner",
+      "description": "A signed-in person ends their session and returns to the sign-in screen. In the sample-data preview nothing is signed out, the preview is just closed.",
+      "trigger": {
+        "type": "tap",
+        "text": "Sign out"
+      },
+      "touches": [],
+      "root": {
+        "id": "signOutEntry",
+        "kind": "entry",
+        "label": "Tap “Sign out”",
+        "symbol": "signOut",
+        "source": {
+          "file": "native/src/screens/staff/StaffShell.tsx",
+          "line": 73,
+          "endLine": 73
+        },
+        "children": [
+          {
+            "id": "endSession",
+            "kind": "step",
+            "label": "End the session",
+            "symbol": "signOut",
+            "layer": "auth",
+            "source": {
+              "file": "native/src/session/Session.tsx",
+              "line": 62,
+              "endLine": 64
+            },
+            "children": [
+              {
+                "id": "previewClosed",
+                "kind": "outcome",
+                "label": "Close the sample-data preview and show the sign-in screen",
+                "outcome": "ok",
+                "edgeLabel": "sample data",
+                "source": {
+                  "file": "native/src/session/Session.tsx",
+                  "line": 63,
+                  "endLine": 63
+                },
+                "children": [],
+                "hash": "6d9686d7171d7b64"
+              },
+              {
+                "id": "signedOut",
+                "kind": "outcome",
+                "label": "Show the sign-in screen",
+                "outcome": "ok",
+                "edgeLabel": "signed in for real",
+                "source": {
+                  "file": "native/src/session/Session.tsx",
+                  "line": 64,
+                  "endLine": 64
+                },
+                "children": [],
+                "hash": "ce060182c058ffce"
+              }
+            ],
+            "hash": "07c7cbdde62ab66f"
+          }
+        ],
+        "hash": "18e5fcb76b36fb14"
+      }
+    },
+    {
+      "id": "sign-in-account/signOut.trainer",
+      "label": "Sign out (trainer)",
+      "feature": "Sign in & account",
+      "actor": "Trainer",
+      "description": "A signed-in person ends their session and returns to the sign-in screen. In the sample-data preview nothing is signed out, the preview is just closed.",
+      "trigger": {
+        "type": "tap",
+        "text": "Sign out"
+      },
+      "touches": [],
+      "root": {
+        "id": "signOutEntry",
+        "kind": "entry",
+        "label": "Tap “Sign out”",
+        "symbol": "signOut",
+        "source": {
+          "file": "native/src/screens/staff/StaffShell.tsx",
+          "line": 73,
+          "endLine": 73
+        },
+        "children": [
+          {
+            "id": "endSession",
+            "kind": "step",
+            "label": "End the session",
+            "symbol": "signOut",
+            "layer": "auth",
+            "source": {
+              "file": "native/src/session/Session.tsx",
+              "line": 62,
+              "endLine": 64
+            },
+            "children": [
+              {
+                "id": "previewClosed",
+                "kind": "outcome",
+                "label": "Close the sample-data preview and show the sign-in screen",
+                "outcome": "ok",
+                "edgeLabel": "sample data",
+                "source": {
+                  "file": "native/src/session/Session.tsx",
+                  "line": 63,
+                  "endLine": 63
+                },
+                "children": [],
+                "hash": "6d9686d7171d7b64"
+              },
+              {
+                "id": "signedOut",
+                "kind": "outcome",
+                "label": "Show the sign-in screen",
+                "outcome": "ok",
+                "edgeLabel": "signed in for real",
+                "source": {
+                  "file": "native/src/session/Session.tsx",
+                  "line": 64,
+                  "endLine": 64
+                },
+                "children": [],
+                "hash": "ce060182c058ffce"
+              }
+            ],
+            "hash": "07c7cbdde62ab66f"
+          }
+        ],
+        "hash": "18e5fcb76b36fb14"
+      }
+    },
+    {
+      "id": "sign-in-account/signOut.member",
+      "label": "Sign out (member)",
+      "feature": "Sign in & account",
+      "actor": "Member",
+      "description": "A signed-in person ends their session and returns to the sign-in screen. In the sample-data preview nothing is signed out, the preview is just closed.",
+      "trigger": {
+        "type": "tap",
+        "text": "Sign out"
+      },
+      "touches": [],
+      "root": {
+        "id": "signOutEntry",
+        "kind": "entry",
+        "label": "Tap “Sign out”",
+        "symbol": "signOut",
+        "source": {
+          "file": "native/src/screens/member/GymScreen.tsx",
+          "line": 137,
+          "endLine": 137
+        },
+        "children": [
+          {
+            "id": "endSession",
+            "kind": "step",
+            "label": "End the session",
+            "symbol": "signOut",
+            "layer": "auth",
+            "source": {
+              "file": "native/src/session/Session.tsx",
+              "line": 62,
+              "endLine": 64
+            },
+            "children": [
+              {
+                "id": "previewClosed",
+                "kind": "outcome",
+                "label": "Close the sample-data preview and show the sign-in screen",
+                "outcome": "ok",
+                "edgeLabel": "sample data",
+                "source": {
+                  "file": "native/src/session/Session.tsx",
+                  "line": 63,
+                  "endLine": 63
+                },
+                "children": [],
+                "hash": "6d9686d7171d7b64"
+              },
+              {
+                "id": "signedOut",
+                "kind": "outcome",
+                "label": "Show the sign-in screen",
+                "outcome": "ok",
+                "edgeLabel": "signed in for real",
+                "source": {
+                  "file": "native/src/session/Session.tsx",
+                  "line": 64,
+                  "endLine": 64
+                },
+                "children": [],
+                "hash": "ce060182c058ffce"
+              }
+            ],
+            "hash": "07c7cbdde62ab66f"
+          }
+        ],
+        "hash": "4f613ea8936b9ba6"
+      }
+    },
+    {
+      "id": "sign-in-account/resetPassword",
+      "label": "Reset a password for someone",
+      "feature": "Sign in & account",
+      "actor": "Owner",
+      "description": "The owner sets a new temporary password for a member or a trainer who forgot theirs (there is no email recovery), then gets the login message to send.",
+      "trigger": {
+        "type": "tap",
+        "text": "Reset password"
+      },
+      "touches": [
+        "Member",
+        "Trainer"
+      ],
+      "root": {
+        "id": "resetEntry",
+        "kind": "entry",
+        "label": "Tap “Reset password” (on a member or a trainer)",
+        "symbol": "MembershipTab → onReset",
+        "source": {
+          "file": "native/src/screens/staff/member/MembershipTab.tsx",
+          "line": 26,
+          "endLine": 26
+        },
+        "children": [
+          {
+            "id": "openResetForm",
+            "kind": "step",
+            "label": "Open the form with a new temporary password",
+            "symbol": "ResetPasswordSheet",
+            "layer": "ui",
+            "source": {
+              "file": "native/src/sheets/ResetPasswordSheet.tsx",
+              "line": 11,
+              "endLine": 13
+            },
+            "children": [
+              {
+                "id": "checkResetPassword",
+                "kind": "step",
+                "label": "Check the password",
+                "symbol": "save",
+                "layer": "client",
+                "edgeLabel": "tap “Set password”",
+                "source": {
+                  "file": "native/src/sheets/ResetPasswordSheet.tsx",
+                  "line": 14,
+                  "endLine": 15
+                },
+                "children": [
+                  {
+                    "id": "showResetProblem",
+                    "kind": "outcome",
+                    "label": "Show what is wrong",
+                    "outcome": "error",
+                    "edgeLabel": "under 8 characters",
+                    "source": {
+                      "file": "native/src/sheets/ResetPasswordSheet.tsx",
+                      "line": 15,
+                      "endLine": 15
+                    },
+                    "children": [],
+                    "hash": "a6d06029ee4a0c20"
+                  },
+                  {
+                    "id": "askServerToReset",
+                    "kind": "step",
+                    "label": "Ask the server to set it",
+                    "symbol": "resetPassword",
+                    "layer": "api",
+                    "edgeLabel": "ok",
+                    "source": {
+                      "file": "native/src/data/memberDetail.ts",
+                      "line": 33,
+                      "endLine": 33
+                    },
+                    "children": [
+                      {
+                        "id": "resetOnServer",
+                        "kind": "portal",
+                        "label": "Server: reset the password",
+                        "linksTo": "server/resetPasswordOnServer",
+                        "symbol": "reset_password",
+                        "source": {
+                          "file": "native/src/data/memberDetail.ts",
+                          "line": 33,
+                          "endLine": 33
+                        },
+                        "children": [
+                          {
+                            "id": "showResetError",
+                            "kind": "outcome",
+                            "label": "Show the error message",
+                            "outcome": "error",
+                            "edgeLabel": "refused or failed",
+                            "source": {
+                              "file": "native/src/sheets/ResetPasswordSheet.tsx",
+                              "line": 17,
+                              "endLine": 17
+                            },
+                            "children": [],
+                            "hash": "d4e7e18ef29a3d69"
+                          },
+                          {
+                            "id": "showLoginMessage",
+                            "kind": "step",
+                            "label": "Close the form and show the login message",
+                            "symbol": "onDone → showCredentials",
+                            "layer": "ui",
+                            "edgeLabel": "reset",
+                            "source": {
+                              "file": "native/src/sheets/ResetPasswordSheet.tsx",
+                              "line": 17,
+                              "endLine": 17
+                            },
+                            "children": [
+                              {
+                                "id": "goShareLogin",
+                                "kind": "portal",
+                                "label": "Share the login message",
+                                "linksTo": "sign-in-account/shareLogin",
+                                "symbol": "showCredentials",
+                                "source": {
+                                  "file": "native/src/screens/staff/member/MemberPage.tsx",
+                                  "line": 91,
+                                  "endLine": 91
+                                },
+                                "children": [],
+                                "hash": "35754627b172216f"
+                              }
+                            ],
+                            "hash": "d4e7e18ef29a3d69"
+                          }
+                        ],
+                        "hash": "2114ec84c0d7c7cc"
+                      }
+                    ],
+                    "hash": "2114ec84c0d7c7cc"
+                  }
+                ],
+                "hash": "3c75fd68eb8ebbf6"
+              }
+            ],
+            "hash": "e7cc99798560a739"
+          }
+        ],
+        "hash": "50dcf17018e27ac1"
+      }
+    },
+    {
+      "id": "sign-in-account/shareLogin",
+      "label": "Share a login message",
+      "feature": "Sign in & account",
+      "actor": "Owner",
+      "description": "After a login is created or a password reset, the owner copies the ready-made message or sends it on WhatsApp. The password is shown only at this point.",
+      "trigger": {
+        "type": "tap",
+        "text": "Copy message / Send on WhatsApp"
+      },
+      "touches": [
+        "Member",
+        "Trainer"
+      ],
+      "root": {
+        "id": "shareEntry",
+        "kind": "entry",
+        "label": "The login message is shown",
+        "symbol": "CredentialsSheet",
+        "source": {
+          "file": "native/src/sheets/CredentialsSheet.tsx",
+          "line": 15,
+          "endLine": 17
+        },
+        "children": [
+          {
+            "id": "buildLoginMessage",
+            "kind": "step",
+            "label": "Write the message with the app link, mobile number and password",
+            "symbol": "loginMessage",
+            "layer": "business",
+            "source": {
+              "file": "native/src/sheets/CredentialsSheet.tsx",
+              "line": 12,
+              "endLine": 13
+            },
+            "children": [
+              {
+                "id": "copyMessage",
+                "kind": "step",
+                "label": "Copy the message",
+                "symbol": "copy",
+                "layer": "client",
+                "edgeLabel": "tap “Copy message”",
+                "source": {
+                  "file": "native/src/sheets/CredentialsSheet.tsx",
+                  "line": 19,
+                  "endLine": 19
+                },
+                "children": [
+                  {
+                    "id": "messageCopied",
+                    "kind": "outcome",
+                    "label": "The button says Copied",
+                    "outcome": "ok",
+                    "edgeLabel": "copied",
+                    "source": {
+                      "file": "native/src/sheets/CredentialsSheet.tsx",
+                      "line": 19,
+                      "endLine": 19
+                    },
+                    "children": [],
+                    "hash": "6efd3d6395f04a95"
+                  }
+                ],
+                "hash": "6efd3d6395f04a95"
+              },
+              {
+                "id": "openWhatsApp",
+                "kind": "step",
+                "label": "Open WhatsApp with the message",
+                "symbol": "waLink",
+                "layer": "client",
+                "edgeLabel": "tap “Send on WhatsApp”",
+                "source": {
+                  "file": "native/src/sheets/CredentialsSheet.tsx",
+                  "line": 26,
+                  "endLine": 26
+                },
+                "children": [
+                  {
+                    "id": "whatsAppOpens",
+                    "kind": "outcome",
+                    "label": "WhatsApp opens with the message ready to send",
+                    "outcome": "ok",
+                    "edgeLabel": "opened",
+                    "source": {
+                      "file": "native/src/sheets/CredentialsSheet.tsx",
+                      "line": 26,
+                      "endLine": 26
+                    },
+                    "children": [],
+                    "hash": "d800de35c8565e70"
+                  }
+                ],
+                "hash": "d800de35c8565e70"
+              }
+            ],
+            "hash": "ac8725923a55051c"
+          }
+        ],
+        "hash": "c29aaa87f082cf5a"
+      }
+    }
+  ]
+}

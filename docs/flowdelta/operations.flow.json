@@ -1,0 +1,332 @@
+{
+  "schemaVersion": 1,
+  "generator": {
+    "name": "hand-mapped",
+    "version": "0.0.0"
+  },
+  "project": "Fitcheq",
+  "flows": [
+    {
+      "id": "operations/onboardOwner",
+      "label": "Onboard a gym and its owner",
+      "feature": "Platform operations",
+      "actor": "Operator",
+      "description": "The operator creates a gym and its first owner login from the command line (staging or prod). Prod also needs the exact gym name typed again to confirm. The owner then adds trainers and members in the app.",
+      "trigger": {
+        "type": "command",
+        "text": "npm run onboard:owner"
+      },
+      "touches": [
+        "Gym"
+      ],
+      "root": {
+        "id": "onboardEntry",
+        "kind": "entry",
+        "label": "Run “npm run onboard:owner”",
+        "symbol": "onboard-owner.mjs",
+        "source": {
+          "file": "scripts/onboard-owner.mjs",
+          "line": 12,
+          "endLine": 12
+        },
+        "children": [
+          {
+            "id": "checkOnboardArguments",
+            "kind": "step",
+            "label": "Check the options, and the prod confirmation",
+            "symbol": "onboard-owner.mjs (arguments)",
+            "layer": "client",
+            "source": {
+              "file": "scripts/onboard-owner.mjs",
+              "line": 14,
+              "endLine": 21
+            },
+            "children": [
+              {
+                "id": "stopBadArguments",
+                "kind": "outcome",
+                "label": "Stop and say what is missing",
+                "outcome": "error",
+                "symbol": "stop",
+                "edgeLabel": "missing or not confirmed",
+                "source": {
+                  "file": "scripts/onboard-owner.mjs",
+                  "line": 13,
+                  "endLine": 13
+                },
+                "children": [],
+                "hash": "32fe04157a0e0c36"
+              },
+              {
+                "id": "validateOwnerInput",
+                "kind": "step",
+                "label": "Check the gym name, owner name, number and password",
+                "symbol": "validate",
+                "layer": "business",
+                "edgeLabel": "ok",
+                "source": {
+                  "file": "scripts/lib/onboard.mjs",
+                  "line": 15,
+                  "endLine": 22
+                },
+                "children": [
+                  {
+                    "id": "stopBadInput",
+                    "kind": "outcome",
+                    "label": "Stop and say what is wrong",
+                    "outcome": "error",
+                    "edgeLabel": "wrong",
+                    "source": {
+                      "file": "scripts/lib/onboard.mjs",
+                      "line": 17,
+                      "endLine": 19
+                    },
+                    "children": [],
+                    "hash": "765114390a0b9be7"
+                  },
+                  {
+                    "id": "checkNumberAndNameFree",
+                    "kind": "step",
+                    "label": "Check the number has no login and the gym name is free",
+                    "symbol": "onboardOwner (read-only checks)",
+                    "layer": "db",
+                    "edgeLabel": "ok",
+                    "source": {
+                      "file": "scripts/lib/onboard.mjs",
+                      "line": 31,
+                      "endLine": 37
+                    },
+                    "children": [
+                      {
+                        "id": "stopAlreadyUsed",
+                        "kind": "outcome",
+                        "label": "Stop: number or gym name already used",
+                        "outcome": "error",
+                        "edgeLabel": "already used",
+                        "source": {
+                          "file": "scripts/lib/onboard.mjs",
+                          "line": 35,
+                          "endLine": 37
+                        },
+                        "children": [],
+                        "hash": "202f1f862d20caf2"
+                      },
+                      {
+                        "id": "dryRunMessage",
+                        "kind": "outcome",
+                        "label": "Dry run: show the login message and write nothing",
+                        "outcome": "ok",
+                        "edgeLabel": "--dry-run",
+                        "source": {
+                          "file": "scripts/lib/onboard.mjs",
+                          "line": 39,
+                          "endLine": 39
+                        },
+                        "children": [],
+                        "hash": "ea77e96ecb9450e2"
+                      },
+                      {
+                        "id": "createOwnerLogin",
+                        "kind": "step",
+                        "label": "Create the owner’s sign-in account",
+                        "symbol": "auth.admin.createUser",
+                        "layer": "auth",
+                        "edgeLabel": "for real",
+                        "source": {
+                          "file": "scripts/lib/onboard.mjs",
+                          "line": 41,
+                          "endLine": 43
+                        },
+                        "children": [
+                          {
+                            "id": "stopLoginFailed",
+                            "kind": "outcome",
+                            "label": "Stop: could not create the login",
+                            "outcome": "error",
+                            "edgeLabel": "refused",
+                            "source": {
+                              "file": "scripts/lib/onboard.mjs",
+                              "line": 42,
+                              "endLine": 42
+                            },
+                            "children": [],
+                            "hash": "7ec1158608487c91"
+                          },
+                          {
+                            "id": "createGymAndProfile",
+                            "kind": "step",
+                            "label": "Create the gym and the owner’s profile",
+                            "symbol": "fq_gyms.insert + fq_profiles.insert",
+                            "layer": "db",
+                            "source": {
+                              "file": "scripts/lib/onboard.mjs",
+                              "line": 44,
+                              "endLine": 47
+                            },
+                            "children": [
+                              {
+                                "id": "undoAndStop",
+                                "kind": "outcome",
+                                "label": "Undo: delete the gym and the account, then stop",
+                                "outcome": "error",
+                                "edgeLabel": "a step failed",
+                                "source": {
+                                  "file": "scripts/lib/onboard.mjs",
+                                  "line": 49,
+                                  "endLine": 51
+                                },
+                                "children": [],
+                                "hash": "be747c474bf082bd"
+                              },
+                              {
+                                "id": "saveOwnerMessage",
+                                "kind": "step",
+                                "label": "Print the login message and keep a private copy",
+                                "symbol": ".secrets/<env>.owners/",
+                                "layer": "client",
+                                "edgeLabel": "created",
+                                "source": {
+                                  "file": "scripts/onboard-owner.mjs",
+                                  "line": 38,
+                                  "endLine": 42
+                                },
+                                "children": [
+                                  {
+                                    "id": "ownerOnboarded",
+                                    "kind": "outcome",
+                                    "label": "Give the owner the message",
+                                    "outcome": "ok",
+                                    "edgeLabel": "done",
+                                    "source": {
+                                      "file": "scripts/onboard-owner.mjs",
+                                      "line": 36,
+                                      "endLine": 36
+                                    },
+                                    "children": [],
+                                    "hash": "e302956bf34034b9"
+                                  }
+                                ],
+                                "hash": "4e5ef872bd4accdb"
+                              }
+                            ],
+                            "hash": "e312802b18cb66b0"
+                          }
+                        ],
+                        "hash": "419bd4397a822647"
+                      }
+                    ],
+                    "hash": "df2a07637d53009c"
+                  }
+                ],
+                "hash": "abde9b61364bdb34"
+              }
+            ],
+            "hash": "f5977ff56ed253d4"
+          }
+        ],
+        "hash": "fbfa5109fa66d97f"
+      }
+    },
+    {
+      "id": "operations/resetOwnerPassword",
+      "label": "Reset an owner’s password",
+      "feature": "Platform operations",
+      "actor": "Operator",
+      "description": "The operator sets a new password for an owner who forgot theirs (there is no email recovery). It works for owners only; an owner resets members’ and trainers’ passwords in the app.",
+      "trigger": {
+        "type": "command",
+        "text": "npm run onboard:owner -- --reset-owner-password"
+      },
+      "touches": [
+        "Gym"
+      ],
+      "root": {
+        "id": "resetOwnerEntry",
+        "kind": "entry",
+        "label": "Run “npm run onboard:owner -- --reset-owner-password”",
+        "symbol": "onboard-owner.mjs",
+        "source": {
+          "file": "scripts/onboard-owner.mjs",
+          "line": 18,
+          "endLine": 18
+        },
+        "children": [
+          {
+            "id": "lookUpOwner",
+            "kind": "step",
+            "label": "Find the login by its mobile number and check it is an owner",
+            "symbol": "resetOwnerPassword (checks)",
+            "layer": "db",
+            "source": {
+              "file": "scripts/lib/onboard.mjs",
+              "line": 57,
+              "endLine": 62
+            },
+            "children": [
+              {
+                "id": "stopNotAnOwner",
+                "kind": "outcome",
+                "label": "Stop: no login with that number, or not an owner, or password too short",
+                "outcome": "error",
+                "edgeLabel": "not allowed",
+                "source": {
+                  "file": "scripts/lib/onboard.mjs",
+                  "line": 59,
+                  "endLine": 62
+                },
+                "children": [],
+                "hash": "a517873f8f8eff64"
+              },
+              {
+                "id": "setOwnerPassword",
+                "kind": "step",
+                "label": "Set the new password",
+                "symbol": "auth.admin.updateUserById",
+                "layer": "auth",
+                "edgeLabel": "ok",
+                "source": {
+                  "file": "scripts/lib/onboard.mjs",
+                  "line": 63,
+                  "endLine": 63
+                },
+                "children": [
+                  {
+                    "id": "stopResetFailed",
+                    "kind": "outcome",
+                    "label": "Stop: could not reset the password",
+                    "outcome": "error",
+                    "edgeLabel": "refused",
+                    "source": {
+                      "file": "scripts/lib/onboard.mjs",
+                      "line": 64,
+                      "endLine": 64
+                    },
+                    "children": [],
+                    "hash": "4f0287010f0ee8c5"
+                  },
+                  {
+                    "id": "ownerPasswordShown",
+                    "kind": "outcome",
+                    "label": "Print the new password to give them privately",
+                    "outcome": "ok",
+                    "edgeLabel": "reset",
+                    "source": {
+                      "file": "scripts/onboard-owner.mjs",
+                      "line": 32,
+                      "endLine": 32
+                    },
+                    "children": [],
+                    "hash": "d0d29b5f09d3a185"
+                  }
+                ],
+                "hash": "7b3c101b0f190fa3"
+              }
+            ],
+            "hash": "d614a857bf79a5ad"
+          }
+        ],
+        "hash": "147fc921847db6ef"
+      }
+    }
+  ]
+}

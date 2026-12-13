@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { hashLines } from '../src/hash.mjs';
-import { checkMaps, syncMaps, mapPageName } from '../src/maps.mjs';
+import { checkMaps, syncMaps, mapPageName, overviewDoc, renderOverview } from '../src/maps.mjs';
 import { validate } from '../scripts/validate.mjs';
 
 const CODE = 'export function price() {\n  return 1;\n}\nexport function fee() {\n  return 2;\n}\n';
@@ -76,4 +76,48 @@ test('rendering is deterministic (same input, same bytes)', () => {
 test('an empty folder has nothing to check and passes', () => {
   const root = mkdtempSync(join(tmpdir(), 'flowdelta-empty-'));
   assert.equal(checkMaps(join(root, 'none'), root).ok, true);
+});
+
+// ---- the whole-application page ----
+const withOverview = (p) => ({ overviewPage: 'app-flow.html', actors: ['User'], features: ['X'], _p: p });
+const secondMap = (p, id = 'g') => {
+  const doc = JSON.parse(readFileSync(p.flowFile, 'utf8')); doc.flows[0].id = id; doc.flows[0].label = 'G'; doc.flows[0].feature = 'Y';
+  writeFileSync(join(p.dir, id + '.flow.json'), JSON.stringify(doc, null, 2) + '\n');
+};
+
+test('the overview joins every flow of every map, and refuses a flow id used twice', () => {
+  const p = project(); secondMap(p);
+  assert.deepEqual(overviewDoc(p.dir).flows.map((f) => f.id).sort(), ['f', 'g']);
+  secondMap(p, 'f');
+  assert.throws(() => overviewDoc(p.dir), /flow id "f" is in both/);
+});
+
+test('the overview page is only expected when the config names one, and sync writes it', () => {
+  const p = project(); syncMaps(p.dir, p.root);
+  assert.equal(checkMaps(p.dir, p.root).overview, null);
+  const config = withOverview(p);
+  assert.equal(checkMaps(p.dir, p.root, config).overview.status, 'missing');
+  assert.equal(checkMaps(p.dir, p.root, config).ok, false);
+  const changed = syncMaps(p.dir, p.root, { config });
+  assert.ok(changed.some((f) => f.endsWith('app-flow.html')));
+  assert.equal(checkMaps(p.dir, p.root, config).overview.status, 'ok');
+  assert.equal(checkMaps(p.dir, p.root, config).ok, true);
+});
+
+test('the overview page falls out of date when a map changes, and a duplicate id is reported', () => {
+  const p = project(), config = withOverview(p); syncMaps(p.dir, p.root, { config });
+  secondMap(p);
+  assert.equal(checkMaps(p.dir, p.root, config).overview.status, 'out of date');
+  secondMap(p, 'f');
+  const o = checkMaps(p.dir, p.root, config).overview;
+  assert.equal(o.status, 'error'); assert.match(o.error, /flow id "f"/);
+});
+
+test('the overview page carries the display order and a client script that parses', () => {
+  const p = project(); secondMap(p);
+  const html = renderOverview(overviewDoc(p.dir), p.root, { actors: ['User'], features: ['Y', 'X'] });
+  const data = JSON.parse(html.match(/<script id="flowdelta-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
+  assert.deepEqual(data.overview, { actors: ['User'], features: ['Y', 'X'] });
+  assert.equal(data.head.flows.length, 2);
+  assert.doesNotThrow(() => new Function(html.match(/<script>([\s\S]*)<\/script>\s*<\/body>/)[1]));
 });

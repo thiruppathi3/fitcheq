@@ -16,6 +16,35 @@ export function renderMap(doc, root) {
   return renderHtml({ head: doc, snippets: { head: collectSnippets(doc, fromDisk(root)), base: {} }, title: doc.project });
 }
 
+// ---- the whole-application page: every committed flow in one tree (application > actor > feature > flow > steps) ----
+export function overviewDoc(dir) {
+  const flows = [], where = new Map(); let project;
+  for (const file of findFlowFiles(dir)) {
+    const doc = JSON.parse(readFileSync(file, 'utf8'));
+    project ??= doc.project;
+    for (const f of doc.flows) {
+      if (where.has(f.id)) throw new Error(`the flow id "${f.id}" is in both ${where.get(f.id)} and ${file}; flow ids must be unique across the maps folder`);
+      where.set(f.id, file); flows.push(f);
+    }
+  }
+  return { schemaVersion: 1, generator: { name: 'flowdelta-overview', version: '0.0.0' }, project, flows };
+}
+
+export function renderOverview(doc, root, config = {}) {
+  return renderHtml({ head: doc, overview: { actors: config.actors ?? [], features: config.features ?? [] }, snippets: { head: collectSnippets(doc, fromDisk(root)), base: {} }, title: doc.project });
+}
+
+// is the committed overview page there and current? Only asked for when the config names a page (`overviewPage`).
+export function overviewStatus(dir, root, config) {
+  if (!config?.overviewPage || !findFlowFiles(dir).length) return null;
+  const page = join(root, config.overviewPage);
+  try {
+    const html = renderOverview(overviewDoc(dir), root, config);
+    if (!existsSync(page)) return { page, status: 'missing' };
+    return { page, status: readFileSync(page, 'utf8') === html ? 'ok' : 'out of date' };
+  } catch (e) { return { page, status: 'error', error: e.message }; }
+}
+
 function nodes(doc) {
   const out = [];
   for (const flow of doc.flows) (function walk(n) { out.push({ flowId: flow.id, n }); n.children.forEach(walk); })(flow.root);
@@ -37,7 +66,7 @@ export function staleNodes(doc, root) {
   return problems;
 }
 
-export function checkMaps(dir, root) {
+export function checkMaps(dir, root, config = null) {
   const files = findFlowFiles(dir), results = [];
   for (const file of files) {
     const doc = JSON.parse(readFileSync(file, 'utf8'));
@@ -48,11 +77,12 @@ export function checkMaps(dir, root) {
     else if (readFileSync(page, 'utf8') !== renderMap(doc, root)) pageStatus = 'out of date';
     results.push({ file, page, stale, pageStatus });
   }
-  return { files, results, ok: results.every((r) => !r.stale.length && r.pageStatus === 'ok') };
+  const overview = overviewStatus(dir, root, config);
+  return { files, results, overview, ok: results.every((r) => !r.stale.length && r.pageStatus === 'ok') && (!overview || overview.status === 'ok') };
 }
 
 // Re-render the pages. With acceptHashes, also record the current hash of every stale node (the person or agent has confirmed the map still describes the code).
-export function syncMaps(dir, root, { acceptHashes = false } = {}) {
+export function syncMaps(dir, root, { acceptHashes = false, config = null } = {}) {
   const changed = [];
   for (const file of findFlowFiles(dir)) {
     const doc = JSON.parse(readFileSync(file, 'utf8'));
@@ -67,6 +97,10 @@ export function syncMaps(dir, root, { acceptHashes = false } = {}) {
       if (touched) { writeFileSync(file, JSON.stringify(doc, null, 2) + '\n'); changed.push(file); }
     }
     const page = mapPageName(file), html = renderMap(doc, root);
+    if (!existsSync(page) || readFileSync(page, 'utf8') !== html) { writeFileSync(page, html); changed.push(page); }
+  }
+  if (config?.overviewPage && findFlowFiles(dir).length) {
+    const page = join(root, config.overviewPage), html = renderOverview(overviewDoc(dir), root, config);
     if (!existsSync(page) || readFileSync(page, 'utf8') !== html) { writeFileSync(page, html); changed.push(page); }
   }
   return changed;
