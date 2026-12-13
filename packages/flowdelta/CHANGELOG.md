@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Docs: `docs/VIEWER.md` explains actor, feature, flow, step, outcome, portal and layer, the shapes, the colour codes (layers, outcomes, tests, changes) and the controls; the README has a short glossary, an up-to-date status and integration steps.
 - The tool manages the maps folder: config `layout` (`by-feature`, the default, or `flat`). `sync` moves each map and its page into a folder named after its feature and prunes empty folders; `check` reports a misplaced map and the place it belongs.
 - Viewer: the side panel only exists while a step is selected (with a close button and Esc), so the map uses the full width otherwise.
 - Maps can be grouped in sub-folders of the maps folder (found recursively by check, sync, the extractor's hand-mapped links, the gap report and the overview). Coverage panel on the whole-application page follows "Show flow from here": for a chosen actor, feature or flow it lists the files those flows touch and the functions in them that no step covers.

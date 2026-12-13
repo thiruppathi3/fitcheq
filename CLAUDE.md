@@ -2,7 +2,7 @@
 
 ## Flow maps and the flowdelta paradigm
 
-New and changed features follow the flowdelta paradigm: small named steps, a short orchestrator on top, tags in doc comments. The guide is `packages/flowdelta/docs/PARADIGM.md`. Read it before writing or restructuring a feature.
+New and changed features follow the flowdelta paradigm: small named steps, a short orchestrator on top, tags in doc comments. The guide is `packages/flowdelta/docs/PARADIGM.md`. To read the pages (shapes, colours, controls, what actor/feature/flow/step mean): `packages/flowdelta/docs/VIEWER.md`. Read it before writing or restructuring a feature.
 
 - `npm run lint` in `native/` also runs the flowdelta rules (warnings): a `@step` over 30 lines, 4 parameters or depth 3, and a vague name such as `handle…` on a `@step` or `@flow`. Fix them, or say why a step has to stay as it is.
 - Split code by capability, not by line. Do not extract one-liners into functions of their own.

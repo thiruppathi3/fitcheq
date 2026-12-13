@@ -78,6 +78,8 @@ Application
 
 Which actors, layers, entities and features exist is **your project's** choice, set in `flowdelta.config.json`. The tool does not know any of them in advance.
 
+How to read the pictures (shapes, colours, controls): [VIEWER.md](VIEWER.md).
+
 ## The tags
 
 Tags go in an ordinary doc comment directly above the code. A tag's value runs until **two or more spaces**, the next `@`, or the end of the line, so several tags can share a line. Free text that is not a tag is the description shown in the details pane.

@@ -2,7 +2,7 @@
 
 Turn tagged code into a click-to-expand **flow mind map**, and show every pull request as a **before / after mind-map diff** that points at the exact step where the flow deviates.
 
-Status: **pre-release (Phase 1 of the plan)**. Only the contracts exist so far: three JSON schemas, a validator and a portability check. The extractor, differ and renderer come in later phases. See the plan in the host repository's `docs/dev-paradigm-plan.md`.
+Status: **pre-release**. Working: the three JSON contracts and validator, the TypeScript extractor, hand-written maps with a hash check, the differ and the viewer (single flow, before/after diff, whole-application page, coverage panel), the coverage-gap report, ESLint rules, the commit hook with its agent guard, and the author, review and sync skills. Not yet: the GitHub Action / PR comment and publishing. The plan is in the host repository's `docs/dev-paradigm-plan.md`.
 
 ## The idea in one minute
 - Code is written as small **steps** (one business capability each). A **flow** is the steps that follow one **entry-point event** (a tap, a route, an action) to an **outcome**. A **feature** is a collection of flows. Flows are grouped by **actor**.
@@ -13,6 +13,19 @@ Status: **pre-release (Phase 1 of the plan)**. Only the contracts exist so far: 
  source ──extract──▶ flow.json ──┬──render──▶ flow-map.html
                                  └──diff(base,head)──▶ diff.json ──render──▶ before/after view
 ```
+
+## The words, in short
+| Term | Meaning |
+| --- | --- |
+| **Actor** | Who starts a flow (Owner, Customer, System...). Set by the project in the config. |
+| **Feature** | A named set of flows about one business capability ("Checkout"). |
+| **Flow** | One entry-point event (the **trigger**: a tap, a route, a server action, a schedule...) followed to its outcomes. |
+| **Step** | One function that does one job; the unit the map draws. Helpers inside it are not drawn. |
+| **Outcome** | An end of a flow, `ok` or `error`. |
+| **Portal** | A step that continues in another flow. |
+| **Layer** | Where a step runs (ui, client, auth, business, api, db...), shown as a colour. |
+
+The full glossary, the shapes, the colour codes, the test marks and the viewer's controls are in [docs/VIEWER.md](docs/VIEWER.md).
 
 ## The paradigm
 
@@ -83,15 +96,14 @@ node scripts/validate.mjs config fixtures/config.sample.json
 ## Staying portable
 The module must not know which project hosts it. `scripts/check-portable.mjs --root <dir> --terms a,b` fails if any file under `<dir>` contains one of the given terms. The host project passes its own names (see the host's root `package.json`); the module holds none. Tests use only the generic fixtures in `fixtures/`.
 
-## Integration steps (target, once the CLI exists)
-1. `npm i -D flowdelta`, then run **setup** (above): the commit hook, the agent guard and the skills. This comes first.
-2. Fill in `flowdelta.config.json` (sources, actors, layers, entities).
-3. Tag entry points (`@flow`, `@feature`, `@actor`, `@trigger`) and key steps (`@step`).
-4. `npx flowdelta lint` and `npx flowdelta render`.
-5. Add the GitHub Action so each PR gets the before/after diff.
-
-## Licence
-MIT, see [LICENSE](LICENSE).
+## Integration steps
+The tool is not published yet, so today it is a folder you copy in (`packages/flowdelta/`) and run with `node scripts/<name>.mjs` (or npm scripts that wrap them).
+1. Run **setup** (above): the commit hook, the agent guard and the skills. This comes first.
+2. Fill in `flowdelta.config.json` (sources, actors, layers, entities, `layout`, `overviewPage`, `coverage`).
+3. Tag entry points (`@flow`, `@feature`, `@actor`, `@trigger`) and key steps (`@step`), or hand-write maps in the maps folder.
+4. `extract.mjs` reads tags, `sync.mjs` writes the pages and the whole-application page and files the maps, `check.mjs` verifies them, `gaps.mjs` lists code no flow covers.
+5. `diff.mjs --base main` shows a change as a before/after map.
+6. Later: the GitHub Action so each PR gets the diff.
 
 ## Coverage gaps
 `node scripts/gaps.mjs` (`npm run flowdelta:gaps` here) lists the source files that no committed flow points at, read with ts-morph from every map (hand-mapped and extracted). `--functions` also lists functions inside mapped files that no step covers; `--json` prints it for tools; `--strict` exits 1 while a gap is left. Code you decided not to map goes in the config's `coverage.ignore` as `{ "glob", "reason" }`, so what remains in the list is a real gap, and each reason is reviewable. `coverage.scope` limits the files considered (default: `sources.include`). It does not judge whether a covered file has a flow for every handler in it.
@@ -137,3 +149,6 @@ Per-PR diff pages:
 ```bash
 node scripts/render.mjs --base docs/flowdelta/x.flow.json --head <head.flow.json> --root . --git-base main -o .flowdelta/diff.html
 ```
+
+## Licence
+MIT, see [LICENSE](LICENSE).
