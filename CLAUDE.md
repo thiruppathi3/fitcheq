@@ -4,6 +4,7 @@
 
 New and changed features follow the flowmap paradigm: small named steps, a short orchestrator on top, tags in doc comments. The guide is `packages/flowmap/docs/PARADIGM.md`. Read it before writing or restructuring a feature.
 
+- `npm run lint` in `native/` also runs the flowmap rules (warnings): a `@step` over 30 lines, 4 parameters or depth 3, and a vague name such as `handle…` on a `@step` or `@flow`. Fix them, or say why a step has to stay as it is.
 - Split code by capability, not by line. Do not extract one-liners into functions of their own.
 - Keep money in paise, as `inr(paise)` in `native/src/lib/format.ts` already does.
 - Flow maps live in `docs/flowmap/` and are committed. `npm run flowmap:check` fails when code behind a mapped step changed. Use the `flowmap-sync` skill: review each stale step, update the map, then sync. Maps whose `generator.name` is `flowmap-typescript` (Sign in, Add member) are extracted from tagged code: regenerate them with the command `flowmap:check` prints, never edit them. Never run `flowmap:sync -- --accept-hashes` without reading the steps first.

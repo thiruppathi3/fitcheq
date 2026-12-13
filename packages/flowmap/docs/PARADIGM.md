@@ -56,7 +56,7 @@ export function calculatePlatformFee(subtotal: number): number { /* tiers and th
 Business rules take inputs and return a result. Keep the database, network and screen at the edges, so each rule can be tested without them. If a step must do input/output, make that its only job.
 
 ### 5. Size ceilings
-Targets for every function: at most 30 lines, 4 parameters, nesting depth 3. At most 8 steps in one orchestrator. These are guidance for now; lint presets will report them as warnings first, never as errors.
+Targets for every function: at most 30 lines, 4 parameters, nesting depth 3. At most 8 steps in one orchestrator. These are guidance: the ESLint preset (see [Lint](#lint)) reports them as warnings, never as errors. The line, parameter and depth ceilings apply to `@step` functions; a `@flow` entry in a UI app is often a whole component, so it is not held to the line ceiling.
 
 ### 6. Money
 Keep money as whole numbers of the smallest unit (cents, paise), never as floating point.
@@ -151,3 +151,21 @@ if (!cart.items.length) return show('Your cart is empty'); // @outcome error Say
 
 - Calls made at run time, such as event wiring and callbacks stored in objects, cannot be found by reading the code. The entry's `@trigger` states them in words instead.
 - Only the languages that have an extractor are read automatically. The map format itself is language-neutral.
+
+## Lint
+The module ships ESLint rules (`eslint/index.cjs`, no dependencies) that look only at functions whose doc comment carries a flowmap tag, so untagged code is never touched and no special folder is needed.
+
+| Rule | Reports |
+| --- | --- |
+| `flowmap/step-size` | a `@step` function longer than `maxFunctionLines` lines of code (blank and comment-only lines do not count), with more than `maxParams` parameters, or nested deeper than `maxDepth` (an `else if` does not nest) |
+| `flowmap/step-name` | a `@step` or `@flow` function whose name matches one of `bannedNames` (regular expressions, such as `^handle[A-Z]?`) |
+
+The limits come from the `lint` section of `flowmap.config.json`, so the guide, the extractor and ESLint agree. In a flat ESLint config:
+
+```js
+const flowmap = require('<path to the module>/eslint/index.cjs');
+const { lint } = require('./flowmap.config.json');
+module.exports = [ /* your config */, flowmap.configs.recommended(lint) ];
+```
+
+Everything is a warning unless `lint.severity` is `"error"`. `lint.paths` limits the rules to some files. The extractor separately warns when an orchestrator calls more than `maxStepsPerOrchestrator` steps.

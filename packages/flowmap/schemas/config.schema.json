@@ -131,7 +131,7 @@
           "items": {
             "type": "string"
           },
-          "description": "Globs the lint rules apply to (the flow folder during the pilot)."
+          "description": "Optional. Limit the ESLint rules to these globs, relative to the folder of the ESLint config. By default they apply to every file, and only look at functions that carry a @step or @flow tag."
         },
         "maxFunctionLines": {
           "type": "integer",

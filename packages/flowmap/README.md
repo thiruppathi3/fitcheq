@@ -55,6 +55,9 @@ Extracts the flows at the base ref (unpacked with `git archive` into a temporary
 
 The schemas are closed (`additionalProperties: false`) and versioned (`schemaVersion: 1`). A change that breaks them means a new major schema version.
 
+## Lint
+ESLint rules for tagged code: size ceilings on `@step` functions and vague names on `@step` and `@flow` functions. They read the limits from the `lint` section of the config and report warnings. See [Lint in the guide](docs/PARADIGM.md#lint).
+
 ## Try it
 ```bash
 cd packages/flowmap

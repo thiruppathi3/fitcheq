@@ -9,3 +9,4 @@
 - Sign in tagged and extracted: `@actor A, B` gives a flow per actor with `@for` to keep steps to one actor; `@calls path#name`; `useCallback` steps; calls through import aliases; exits judged on their last statement or branch arm; `--write-map` / `--only`; `check` reports drift of extracted maps.
 - Viewer: a green or red outline outside each node shows tested or not tested (no ring when unknown), next to the existing text; legend updated.
 - Extractor: a `@links` target may be a hand-mapped flow committed in the maps folder (for code the extractor cannot read, such as a server function), not only a flow it extracted itself.
+- ESLint rules (`eslint/index.cjs`): `flowmap/step-size` and `flowmap/step-name`, for functions tagged `@step` or `@flow`; limits come from the config's `lint` section; warnings by default. `lint.paths` is now optional.

@@ -61,9 +61,6 @@
   ],
   "lint": {
     "severity": "warn",
-    "paths": [
-      "native/src/flows/**"
-    ],
     "maxFunctionLines": 30,
     "maxParams": 4,
     "maxDepth": 3,
