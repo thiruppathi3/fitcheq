@@ -38,7 +38,7 @@ Curves join a node to what follows it. A label on a curve is the condition for t
 
 ## The colours
 
-**Layers** (the bar on a step, and its chip). The viewer has fixed colours for these six names; any other layer name is drawn grey.
+**Layers** (the bar on a step, and its chip). The colours are fixed by the tool and are the same on every page and in every project; a layer name outside these six is drawn grey.
 
 | Layer | Colour | Typical meaning |
 | --- | --- | --- |
