@@ -6,7 +6,7 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const clip = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
   const hasDiff = !!D.diff;
-  const st = { flow: 0, view: hasDiff ? 'diff' : 'map', expanded: new Set(), selected: null, dev: -1, rootId: null, zoom: 1, cov: false };   // rootId: overview mode, the node the view starts from (null = the whole application)
+  const st = { flow: 0, view: hasDiff ? 'diff' : 'map', expanded: new Set(), selected: null, dev: -1, rootId: null, zoom: 1, cov: false, back: [] };   // rootId: overview mode, the node the view starts from (null = the whole application); back: the portals followed, newest last, so "Back" returns to the one that was clicked
 
   const COV = D.coverage || null;   // { head, base? }: which files the flows point at
   const OV = D.overview || null;   // overview mode: every flow in one tree, application > actor > feature > flow > steps
@@ -322,6 +322,13 @@
   const snip = (side, n) => ((D.snippets && D.snippets[side] && D.snippets[side][n.flowId || curFlow().id]) || {})[n.orig || n.id];
   const code = (x) => (x ? `<pre><code>${esc(x.text)}</code></pre><div class="hint">from line ${x.from}</div>` : '');
   const nameOf = (n) => n.symbol || n.label;
+  const flowLabelOf = (n) => { const f = (D.head.flows || []).find((x) => x.id === n.flowId); return f ? f.label : ''; };
+  // every portal (in any flow) that continues in this flow, as nodes of the whole-application tree
+  const callersOf = (flowId) => {
+    const out = [];
+    for (const f of D.head.flows) walk(f.root, (n) => { if (n.linksTo === flowId) out.push({ id: f.id + '::' + n.id, label: n.symbol || n.label, flow: f.label }); });
+    return out;
+  };
   function sidePanel(n, dispHead, dispBase) {
     if (!n) return `<p class="hint">Click a step to see what it does, the code behind it, and where the flow goes next.</p>`;
     const d = deviations().find((x) => x.path.at(-1) === n.id);
@@ -329,7 +336,10 @@
     const after = snip('head', n), before = hasDiff ? snip('base', n) : null, same = after && before && after.text === before.text;
     const parent = n.id === viewRoot().id ? null : parentsOf(curFlow().root).get(n.id);
     const next = n.children.map((c) => `<li><a href="#" data-go="${esc(c.id)}">${c.edgeLabel ? `<i>${esc(c.edgeLabel)}</i> → ` : '→ '}<code>${esc(nameOf(c))}</code></a></li>`).join('');
-    return `<h2 class="${n.symbol ? 'mono' : ''}">${esc(nameOf(n))}</h2>
+    const back = st.back.at(-1), backNode = back && find(back.from), inTarget = back && (n.id === back.to || n.flowId === back.to.replace(/^flow::/, ''));
+    const callers = OV && n.flowNode ? callersOf(n.id.replace(/^flow::/, '')) : [];
+    return `${inTarget && backNode ? `<div class="back"><a href="#" data-back>◂ Back to <code>${esc(nameOf(backNode))}</code></a> <span class="hint">in ${esc(flowLabelOf(backNode))}</span></div>` : ''}
+      <h2 class="${n.symbol ? 'mono' : ''}">${esc(nameOf(n))}</h2>
       ${n.symbol ? `<div><b>${esc(n.label)}</b></div>` : ''}
       <div class="hint">${esc(n.kind === 'group' ? n.level + ' · ' + (count(n) - 1) + ' nodes below' : n.flowNode ? 'flow' : n.kind)}${n.layer ? ' · layer: ' + esc(n.layer) : ''}${diffView() ? ' · ' + status : ''}</div>
       ${n.description ? `<div class="k">What it does</div>${esc(n.description)}` : ''}
@@ -340,6 +350,7 @@
       ${n.trigger ? `<div class="k">Starts when</div>${esc(n.trigger.type)} “${esc(n.trigger.text)}”${n.touches && n.touches.length ? '<br><span class="hint">touches ' + esc(n.touches.join(', ')) + '</span>' : ''}` : ''}
       ${n.source ? `<div class="k">Where</div><code>${esc(n.source.file)}:${n.source.line}${n.source.endLine ? '–' + n.source.endLine : ''}</code>` : ''}
       ${n.kind === 'group' ? '' : `<div class="k">Tests</div>${n.testReach === true ? '<span class="ok">a test reaches this step</span>' : n.testReach === false ? '<span class="bad">no test reaches this step</span>' : 'unknown'}`}
+      ${callers.length ? `<div class="k">Called from</div><ul class="next">${callers.map((c) => `<li><a href="#" data-go="${esc(c.id)}"><code>${esc(c.label)}</code></a> <span class="hint">in ${esc(c.flow)}</span></li>`).join('')}</ul>` : ''}
       ${n.linksTo ? `<div class="k">Goes to flow</div>${n.jump ? `<a href="#" data-jump="${esc(n.jump)}">Open <code>${esc(n.linksTo)}</code> ▸</a>` : `<code>${esc(n.linksTo)}</code>`}` : ''}
       ${d ? `<div class="k">Change</div>${esc(d.change)}${d.before ? `<br>before: <code>${esc(d.before.file)}:${d.before.line}</code> <code>${esc(d.before.hash.slice(0, 8))}</code>` : ''}${d.after ? `<br>after: <code>${esc(d.after.file)}:${d.after.line}</code> <code>${esc(d.after.hash.slice(0, 8))}</code>` : ''}` : ''}
       ${hasDiff && before && after && !same ? `<div class="k">Code before</div>${code(before)}<div class="k">Code after</div>${code(after)}`
@@ -393,7 +404,8 @@
     if ($('#dPrev')) { $('#dPrev').onclick = () => focusDeviation(st.dev - 1); $('#dNext').onclick = () => focusDeviation(st.dev + 1); }
     document.querySelectorAll('[data-dev]').forEach((e) => { e.onclick = () => focusDeviation(+e.dataset.dev); });
     document.querySelectorAll('[data-go]').forEach((e) => { e.onclick = (ev) => { ev.preventDefault(); go(e.dataset.go); }; });
-    document.querySelectorAll('[data-jump]').forEach((e) => { e.onclick = (ev) => { ev.preventDefault(); if (!inView(e.dataset.jump)) { st.rootId = null; st.expanded = defaultExpanded(); } st.expanded.add(e.dataset.jump); go(e.dataset.jump); }; });
+    document.querySelectorAll('[data-back]').forEach((e) => { e.onclick = (ev) => { ev.preventDefault(); const b = st.back.pop(); if (b) go(b.from); }; });
+    document.querySelectorAll('[data-jump]').forEach((e) => { e.onclick = (ev) => { ev.preventDefault(); if (st.selected) st.back.push({ from: st.selected, to: e.dataset.jump }); if (!inView(e.dataset.jump)) { st.rootId = null; st.expanded = defaultExpanded(); } st.expanded.add(e.dataset.jump); go(e.dataset.jump); }; });
     document.querySelectorAll('[data-root]').forEach((e) => { e.onclick = (ev) => { ev.preventDefault(); setRoot(e.dataset.root); }; });
     if ($('#bCov')) $('#bCov').onclick = () => { st.cov = !st.cov; render(); };
     if ($('#sideClose')) $('#sideClose').onclick = () => { st.selected = null; render(); };

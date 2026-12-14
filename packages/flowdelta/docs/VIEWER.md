@@ -14,7 +14,7 @@ How to read the pages flowdelta draws: the words, the shapes, the colours and th
 | **Step** | One functional unit of a flow: a function that does one job, with its own reason to change. Helpers inside it are not drawn. | `calculateTaxes` |
 | **Branch** | Where a flow can go two ways. Drawn as curves from a step, each with a label on the line. | "nothing chosen", "ok" |
 | **Outcome** | An end of a flow: what the person sees or what is stored. Either **done** (ok) or **error**. | "Order placed", "Say the card was declined" |
-| **Portal** | A step that continues in another flow, so flows stay short and nothing is drawn twice. Click it to see the link. | "goes to flow: Show a receipt" |
+| **Portal** | A step that continues in another flow, so flows stay short and nothing is drawn twice. Click it to see the link. The steps drawn under a portal are how the *calling* flow carries on once the other flow has answered (for example an error message or a done), not steps of the other flow. On the whole-application page its side panel has an **Open** link that jumps to the other flow; there the other flow's panel has **◂ Back to** the portal you came from (it chains if you jump again), and **Called from**, a list of every portal that continues in that flow, each one clickable. | "goes to flow: Show a receipt" |
 | **Layer** | Where a step runs. The project lists its layers in the config (`layers`). | ui, client, auth, business, api, db |
 | **Touches** | The data entities a flow reads or changes (config `entities`). Shown in the header. | Order, Payment |
 | **Test reach** | Whether a test runs the step's code. Known only when coverage data was given to the extractor; hand-mapped steps do not have it. | |
