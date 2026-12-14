@@ -19,7 +19,7 @@ export async function signIn(phone: string, password: string): Promise<void> {
     throw new Error(
       reason === 'switched_off' ? LOGIN_OFF   // @outcome error Say the login has been switched off  @when login switched off
       : reason === 'wrong_credentials' ? 'Mobile number or password is wrong.'   // @outcome error Say the number or password is wrong  @when wrong number or password
-      : error.message);   // @outcome error Show the server's message  @when any other error
+      : errorText(error));   // @outcome error Show a plain message, never the sign-in service's own words  @when any other error
   }
   log.event('auth.signin.ok');
 }
@@ -68,20 +68,57 @@ export async function adminCall<T = Record<string, unknown>>(body: Record<string
   if (error) {
     done({ ok: false });
     log.warn('admin.call.failed', { action: String(body.action), status: (error as { context?: { status?: number } }).context?.status });
-    let msg = error.message;
-    try { const j = await (error as { context?: { json(): Promise<{ error?: string }> } }).context?.json(); msg = j?.error || msg; } catch { /* keep the generic message */ }
-    throw new Error(msg);
+    // the function's own sentence ("Only the gym owner can do this") is shown; if there is none, the library error goes on as it is and errorText turns it into a generic sentence
+    let own: string | undefined;
+    try { own = (await (error as { context?: { json(): Promise<{ error?: string }> } }).context?.json())?.error; } catch { /* no sentence from the function */ }
+    throw own ? new Error(own) : error;
   }
   if (data && (data as { error?: string }).error) { done({ ok: false }); throw new Error((data as { error: string }).error); }
   done({ ok: true });
   return data as T;
 }
 
-// turns a technical error into a sentence for the screen
-export const friendly = (m: string): string =>
-  /JWT|session|token/i.test(m) ? 'Your session ended. Please sign in again.'
-    : /violates row-level|permission/i.test(m) ? 'You don’t have access to do that.'
-      : /duplicate key/i.test(m) ? 'That already exists.'
-        : m;
+// ---------- what a person may read when something goes wrong (FIT-148) ----------
+// Nothing technical ever reaches the screen: no web address, no name of the service behind the app, no error page, no database wording.
+// Only a sentence this app wrote itself (a plain Error it threw, such as "Enter a name") is shown as it is; anything that came from the
+// libraries (network, server, database, sign-in service) becomes one of the sentences below. The raw text still goes to the logs.
+export const MSG = {
+  offline: 'We can’t connect right now. Please check your internet connection and try again.',
+  server: 'Something went wrong on our side. Please try again in a few minutes.',
+  session: 'Your session ended. Please sign in again.',
+  denied: 'You don’t have access to do that.',
+  exists: 'That already exists.',
+  samePassword: 'Choose a password you haven’t used before.',
+  weakPassword: 'Use a stronger password, with at least 8 characters.',
+  unknown: 'Something went wrong. Please try again.',
+} as const;
+type Kind = keyof typeof MSG;
 
-export const errorText = (e: unknown): string => (e && typeof e === 'object' && 'message' in e && (e as { message?: string }).message ? friendly(String((e as { message: string }).message)) : 'Something went wrong. Please try again.');
+// words that mean "this text describes the machinery": an address, an error page, the service or function names, database or program wording
+const TECHNICAL = /https?:\/\/|www\.|supabase|<\s*\/?\s*(!doctype|html|head|body|title)|edge function|non-2xx|pgrst|postgres|\bsql\b|relation "|column "|constraint|violates|syntax error|\bjson\b|stack|\bat \S+:\d+|econn|enotfound|eai_again|undici|\b(type|reference|syntax|range)error\b|\bnull\b|undefined/i;
+
+// which kind of problem a library error is, from its name, its HTTP status and its text; null when it is none of the known kinds
+function kindOf(raw: string, name = '', status = 0): Kind | null {
+  if (/^(AuthRetryableFetchError|FunctionsFetchError|TimeoutError|AbortError|TypeError)$/.test(name) || /failed to fetch|fetch failed|network|load failed|timed? ?out|timeout|aborted|offline|unreachable|failed to send a request|econn|enotfound|eai_again/i.test(raw)) return 'offline';
+  if (status >= 500 || /\bHTTP 5\d\d\b|<\s*(!doctype|html)|non-2xx|bad gateway|service unavailable|gateway|upstream|internal server|edge function/i.test(raw)) return 'server';
+  if (/\bJWT\b|refresh token|invalid token|token (has )?expired|session (missing|expired|not found)|not authenticated/i.test(raw)) return 'session';
+  if (/violates row-level|permission denied|not authorized|not allowed/i.test(raw)) return 'denied';
+  if (/duplicate key|already (exists|registered)/i.test(raw)) return 'exists';
+  if (/different from the old|same_password|same as (the )?old/i.test(raw)) return 'samePassword';
+  if (/weak[_ ]password|password should be|at least \d+ characters/i.test(raw)) return 'weakPassword';
+  return null;
+}
+
+const field = (e: unknown, k: string): unknown => (e && typeof e === 'object' ? (e as Record<string, unknown>)[k] : undefined);
+// a sentence this app wrote: a plain Error. Errors from the libraries have their own names (PostgrestError, AuthApiError, TypeError ...) or are plain objects.
+const wrote = (e: unknown): boolean => e instanceof Error && e.name === 'Error';
+
+export function errorText(e: unknown): string {
+  const raw = typeof field(e, 'message') === 'string' ? (field(e, 'message') as string) : '';
+  const kind = kindOf(raw, String(field(e, 'name') ?? ''), Number(field(e, 'status') ?? 0));
+  // the app's own sentence is shown as it is, unless it describes the machinery (an address, a technical word) or is one of the connection, server or session cases
+  if (wrote(e) && raw && !TECHNICAL.test(raw) && (kind === null || !['offline', 'server', 'session'].includes(kind))) return raw;
+  return MSG[kind ?? 'unknown'];
+}
+// the same for a bare message (an error that arrives as text only): text alone cannot be told apart from machinery, so it is never shown as it is
+export const friendly = (m: string): string => errorText({ message: m });

@@ -22,13 +22,15 @@ function Boot({ role, children }: { role: PreviewRole; children: ReactNode }) {
 // show a staff screen as this role, at this window width, and wait for `ready` text to appear
 export async function mountStaff(role: PreviewRole, node: ReactNode, ready: string, width = 1280) {
   setWidth(width);
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });   // returned, so a test can reload what a screen shows after changing the sample data
   await render(
     <SafeAreaProvider initialMetrics={frame}>
-      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <QueryClientProvider client={client}>
         <SessionProvider><ToastProvider><Boot role={role}><StaffProvider>{node}</StaffProvider></Boot></ToastProvider></SessionProvider>
       </QueryClientProvider>
     </SafeAreaProvider>,
   );
   await screen.findByText(ready, {}, { timeout: 15000 });
+  return client;
 }
 export const resize = async (width: number) => { await act(async () => { setWidth(width); }); };

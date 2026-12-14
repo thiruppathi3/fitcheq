@@ -1,7 +1,7 @@
 // What every staff screen shares: who is signed in, whether they are the owner, and the "my clients / all members" choice.
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { loadActivity, loadPeople, loadPerf, loadFinance, loadWorkouts } from '@/data/staff';
+import { loadActivity, loadGymView, loadPeople, loadPerf, loadFinance, loadWorkouts } from '@/data/staff';
 import { loadMemberDetail } from '@/data/memberDetail';
 import type { Me, People, Activity, WorkoutTemplate, Person, MemberDetail } from '@/data/types';
 import type { PerfData } from '@/lib/perf';
@@ -43,6 +43,7 @@ export function StaffProvider({ children }: { children: ReactNode }) {
 // everyone in the gym; `fresh` makes it reload each time the screen opens (like loadPeople(true) in the web app)
 export const usePeople = (fresh?: boolean) => useQuery<People>({ queryKey: ['people'], queryFn: loadPeople, staleTime: fresh ? 0 : Infinity, refetchOnMount: fresh ? 'always' : true });
 export const useActivity = (fresh?: boolean) => useQuery<Activity>({ queryKey: ['activity'], queryFn: loadActivity, staleTime: fresh ? 0 : Infinity, refetchOnMount: fresh ? 'always' : true });
+export const useGymView = () => useQuery({ queryKey: ['gymview'], queryFn: loadGymView, staleTime: 0, refetchOnMount: 'always' });
 export const useWorkouts = () => useQuery<WorkoutTemplate[]>({ queryKey: ['workouts'], queryFn: loadWorkouts, staleTime: Infinity });
 export const useFinance = () => useQuery({ queryKey: ['finance'], queryFn: loadFinance, staleTime: 0, refetchOnMount: 'always' });
 export const usePerf = (days: number) => useQuery<PerfData>({ queryKey: ['perf', days], queryFn: () => loadPerf(days), staleTime: 0, refetchOnMount: 'always' });

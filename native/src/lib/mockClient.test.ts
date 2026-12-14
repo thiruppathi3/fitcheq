@@ -89,3 +89,13 @@ test('sample data is dated relative to today, so the same screens always have so
   const meals = await run(c.from('fq_member_meals').select('*').eq('on_date', k(today)));
   expect(meals).toHaveLength(5);
 });
+
+test('FIT-123: sample deletion requests exist only when asked for, and only the owner sees them', async () => {
+  const asked = async (role: 'owner' | 'trainer' | 'member', requests?: boolean) => run(createMockClient(role, { requests }).from('fq_deletion_requests').select('*'));
+  expect(await asked('owner')).toHaveLength(0);                                   // the default sample data has none
+  const rows = await asked('owner', true);
+  expect(rows.map((r: any) => r.role).sort()).toEqual(['member', 'member', 'trainer']);
+  expect(rows.every((r: any) => r.status === 'pending')).toBe(true);
+  expect(await asked('trainer', true)).toHaveLength(0);                           // a trainer sees only their own request
+  expect(await asked('member', true)).toHaveLength(0);
+});

@@ -34,7 +34,7 @@ const PAGES = {
     ['Diet templates', '/templates', 'Starting points only'], ['Workouts', '/library', 'Full body A'],
   ],
   trainer: [
-    ['Today', '/daily', 'Attendance'], ['Members', '/members', 'Arjun Mehta'], ['Client performance', '/cperf', 'Arjun Mehta'], ['Diet templates', '/templates', 'Starting points only'], ['Workouts', '/library', 'Full body A'],
+    ['Today', '/daily', 'Attendance'], ['Members', '/members', 'Arjun Mehta'], ['Client performance', '/cperf', 'Arjun Mehta'], ['Diet templates', '/templates', 'Starting points only'], ['Workouts', '/library', 'Full body A'], ['Gym', '/gym', 'Members summary'],
   ],
   member: [
     ['Today', '/today', 'Hi, Arjun'], ['Diet', '/diet', 'Your own plan from'], ['Workouts', '/workouts', 'workouts done in the last 2 weeks'], ['Progress', '/progress', 'Log today’s weight'], ['Gym', '/gym', 'Opening hours'],
@@ -48,7 +48,7 @@ const PHONE = {
       ['Diet templates', '/templates', 'Starting points only'], ['Workouts', '/library', 'Full body A']],
   },
   trainer: {
-    tabs: [['Members', '/members', 'Arjun Mehta'], ['Today', '/daily', 'Attendance'], ['Diet', '/templates', 'Starting points only'], ['Workouts', '/library', 'Full body A']],
+    tabs: [['Members', '/members', 'Arjun Mehta'], ['Today', '/daily', 'Attendance'], ['Diet', '/templates', 'Starting points only'], ['Workouts', '/library', 'Full body A'], ['Gym', '/gym', 'Members summary']],
     menu: [['Client performance', '/cperf', 'Arjun Mehta']],
   },
 };

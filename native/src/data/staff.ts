@@ -5,22 +5,35 @@ import { consistency, type Consistency } from '@/lib/consistency';
 import { getClient } from '@/lib/supabase';
 import { q } from '@/auth/auth';
 import type { PerfData, PerfLog, PerfMeal, PerfNext, PerfNote, PerfWeight, PerfWorkout } from '@/lib/perf';
-import type { Activity, ActivityLog, ActivityNote, ActivityWorkout, FeePlan, GymEvent, MemberRow, People, Profile, TrainerRow, WorkoutTemplate } from './types';
+import type { Activity, ActivityLog, ActivityNote, ActivityWorkout, DeletionRequest, Facility, FeePlan, GymEvent, MemberRow, Notice, People, Profile, TrainerRow, WorkoutTemplate } from './types';
 
 export async function loadPeople(): Promise<People> {
   const sb = getClient();
-  const [profiles, members, trainers, plans] = await Promise.all([
+  const [profiles, members, trainers, plans, requests] = await Promise.all([
     q<Profile[]>(sb.from('fq_profiles').select('*').order('full_name')),
     q<MemberRow[]>(sb.from('fq_members').select('*')),
     q<TrainerRow[]>(sb.from('fq_trainers').select('*')),
     q<FeePlan[]>(sb.from('fq_fee_plans').select('*').order('months')),
+    q<DeletionRequest[]>(sb.from('fq_deletion_requests').select('*').eq('status', 'pending')),   // only the owner gets rows
   ]);
   const byId = Object.fromEntries(profiles.map((p) => [p.id, p]));
   return {
-    profiles, byId, plans,
+    profiles, byId, plans, requests: Object.fromEntries(requests.map((r) => [r.profile_id, r])),
     members: members.map((m) => ({ ...m, p: byId[m.profile_id] })).filter((m) => m.p).sort((a, b) => a.p.full_name.localeCompare(b.p.full_name)),
     trainers: profiles.filter((p) => p.role !== 'member').map((p) => ({ p, t: trainers.find((t) => t.profile_id === p.id) || {} })),
   };
+}
+
+// what the Gym tab shows besides the opening hours: the gym's upcoming events, its messages to everyone, and its facilities (the same
+// reads as the member app). Messages meant for one person (a payment reminder, "we missed you") are left out: the tab is about the gym.
+export async function loadGymView(): Promise<{ events: GymEvent[]; notices: Notice[]; fac: Facility[] }> {
+  const sb = getClient();
+  const [notices, events, fac] = await Promise.all([
+    q<Notice[]>(sb.from('fq_notices').select('*').order('created_at', { ascending: false }).limit(20)),
+    q<GymEvent[]>(sb.from('fq_events').select('*').gte('starts_on', key(today())).order('starts_on').limit(10)),
+    q<Facility[]>(sb.from('fq_facilities').select('*').order('category')),
+  ]);
+  return { events, notices: notices.filter((n) => !n.member_id), fac };
 }
 
 // workouts and meal ticks of the last 14 days for everyone, plus "we missed you" reminders of the last week

@@ -1,5 +1,5 @@
 // Behaviour of the UI kit: what a person sees and can press. (Pixel-level looks are checked against the old app in Phase 4.)
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { useState } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Banner, Bar, Button, Card, Empty, Group, Pill, Row, Section, T } from './primitives';
@@ -108,6 +108,79 @@ describe('Toast', () => {
     expect(screen.getByText('Your session ended. Please sign in again.')).toBeTruthy();
     await act(async () => { jest.advanceTimersByTime(4100); }); expect(screen.queryByText('Your session ended. Please sign in again.')).toBeTruthy();
     await act(async () => { jest.advanceTimersByTime(200); }); expect(screen.queryByText('Your session ended. Please sign in again.')).toBeNull();
+  });
+});
+
+// FIT-149: a dialog is a layer of its own above the page, so a message drawn in the page is hidden behind its overlay. While a dialog is open the
+// message is drawn inside the dialog; otherwise in the page; never both.
+describe('Toast and dialogs', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+  function Host({ nested }: { nested?: boolean }) {
+    const { toast } = useToast();
+    const [open, setOpen] = useState(false), [inner, setInner] = useState(false);
+    return (
+      <>
+        <Button label="open" onPress={() => setOpen(true)} />
+        <Button label="page error" onPress={() => toast('Page message', true)} />
+        {open ? (
+          <Sheet title="Add member" onClose={() => setOpen(false)}>
+            <Button label="error" onPress={() => toast('Enter the name', true)} />
+            <Button label="save and close" onPress={() => { setOpen(false); toast('Saved'); }} />
+            {nested ? <Button label="open inner" onPress={() => setInner(true)} /> : null}
+            {nested && inner ? <Sheet title="Inner" onClose={() => setInner(false)}><Button label="close inner" onPress={() => setInner(false)} /></Sheet> : null}
+          </Sheet>
+        ) : null}
+      </>
+    );
+  }
+  const mount = (nested?: boolean) => render(<SafeAreaProvider initialMetrics={frame}><ToastProvider><Host nested={nested} /></ToastProvider></SafeAreaProvider>);
+  const modals = () => screen.queryAllByTestId('sheet');                            // one per open dialog: its own layer above the page
+
+  test('a message raised while a dialog is open is shown inside that dialog, once', async () => {
+    await mount();
+    await fireEvent.press(screen.getByRole('button', { name: 'open' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'error' }));
+    expect(screen.getAllByText('Enter the name')).toHaveLength(1);                  // not also in the page behind the overlay
+    expect(within(modals()[0]).getByText('Enter the name')).toBeTruthy();           // inside the dialog's own layer
+  });
+
+  test('with no dialog open the message is in the page, as before', async () => {
+    await mount();
+    await fireEvent.press(screen.getByRole('button', { name: 'page error' }));
+    expect(screen.getByText('Page message')).toBeTruthy(); expect(modals()).toHaveLength(0);
+    await act(async () => { jest.advanceTimersByTime(4300); });
+    expect(screen.queryByText('Page message')).toBeNull();                          // and still goes after 4.2 s
+  });
+
+  test('a message raised as the dialog closes ("Saved") is still seen, in the page', async () => {
+    await mount();
+    await fireEvent.press(screen.getByRole('button', { name: 'open' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'save and close' }));
+    expect(modals()).toHaveLength(0);
+    expect(screen.getAllByText('Saved')).toHaveLength(1);
+  });
+
+  test('a message that is up when a dialog opens moves into it, and back to the page when it closes', async () => {
+    await mount();
+    await fireEvent.press(screen.getByRole('button', { name: 'page error' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'open' }));
+    expect(screen.getAllByText('Page message')).toHaveLength(1); expect(within(modals()[0]).getByText('Page message')).toBeTruthy();
+    const closers = screen.getAllByLabelText('Close'); await fireEvent.press(closers[closers.length - 1]);
+    expect(screen.getAllByText('Page message')).toHaveLength(1); expect(modals()).toHaveLength(0);
+  });
+
+  test('with a dialog on top of a dialog there is still one message, and it stays inside until both are closed', async () => {
+    await mount(true);
+    await fireEvent.press(screen.getByRole('button', { name: 'open' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'open inner' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'error' }));
+    expect(screen.getAllByText('Enter the name')).toHaveLength(1);                  // one message, in the top dialog only
+    expect(within(modals()[1]).getByText('Enter the name')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'close inner' }));
+    expect(modals()).toHaveLength(1);
+    expect(screen.getAllByText('Enter the name')).toHaveLength(1);                  // the outer dialog is on top again and holds it; the page's own stays hidden
+    expect(within(modals()[0]).getByText('Enter the name')).toBeTruthy();
   });
 });
 

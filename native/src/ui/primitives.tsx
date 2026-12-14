@@ -65,8 +65,8 @@ export function Empty({ children, slim }: { children: ReactNode; slim?: boolean 
   return <View style={[s.empty, slim && { paddingVertical: 10, alignItems: 'flex-start' }]}><T muted center={!slim}>{children}</T></View>;
 }
 
-export function Banner({ tone, icon, children }: { tone: 'no' | 'wa'; icon?: IconName; children: ReactNode }) {
-  return <View style={[s.banner, { backgroundColor: toneBg[tone] }]}>{icon ? <Icon name={icon} color={tone === 'no' ? '#8d2018' : '#7a4a05'} /> : null}<View style={{ flex: 1 }}>{children}</View></View>;
+export function Banner({ tone, icon, children }: { tone: 'no' | 'wa' | 'ok'; icon?: IconName; children: ReactNode }) {
+  return <View style={[s.banner, { backgroundColor: toneBg[tone] }]}>{icon ? <Icon name={icon} color={tone === 'no' ? '#8d2018' : tone === 'ok' ? colors.ok : '#7a4a05'} /> : null}<View style={{ flex: 1 }}>{children}</View></View>;
 }
 
 export function Avatar({ text }: { text: string }) {

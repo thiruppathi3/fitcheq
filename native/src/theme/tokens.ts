@@ -2,7 +2,7 @@
 export const colors = {
   bg: '#ffffff', surface: '#f2f2f7', surface2: '#e5e5ea', line: '#e5e5ea',
   fg: '#161616', muted: '#6e6e73', faint: '#a1a1a6',
-  ok: '#2a9d4a', okSoft: '#e6f5ea', no: '#d9443a', noSoft: '#fdecea', wa: '#b26b07', waSoft: '#fdf3dc', ac: '#1f63c6', acSoft: '#e8f0fc',
+  ok: '#2a9d4a', okSoft: '#e6f5ea', no: '#d9443a', noSoft: '#fdecea', noTint: '#fff6f5', wa: '#b26b07', waSoft: '#fdf3dc', ac: '#1f63c6', acSoft: '#e8f0fc',
 } as const;
 
 export const fonts = {

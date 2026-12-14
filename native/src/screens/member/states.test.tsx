@@ -123,7 +123,7 @@ describe('Today', () => {
     await mount(<TodayScreen />, 'Hi, Arjun');
     markWorkoutMock.mockRejectedValueOnce(new Error('Offline'));
     await fireEvent.press(screen.getByRole('button', { name: 'Mark as done' }));
-    await screen.findByText('Offline');
+    await screen.findByText('We can’t connect right now. Please check your internet connection and try again.');   // a plain sentence, never the library's own words
   });
 
   test.each([
@@ -223,7 +223,7 @@ describe('Workouts', () => {
     await screen.findByText('Marked as skipped');
     markWorkoutMock.mockRejectedValueOnce(new Error('Offline'));
     await fireEvent.press(screen.getByRole('button', { name: 'Mark as done' }));
-    await screen.findByText('Offline');
+    await screen.findByText('We can’t connect right now. Please check your internet connection and try again.');   // a plain sentence, never the library's own words
   });
   test('a done workout can be put back to not marked', async () => {
     const S = show({ wa: [...base.wa, aWorkout('done')] });
@@ -293,7 +293,7 @@ describe('Progress', () => {
     expect(saveWeightMock).toHaveBeenLastCalledWith(S, 79.5);
     saveWeightMock.mockRejectedValueOnce(new Error('Offline'));
     await fireEvent.press(screen.getAllByRole('button', { name: 'Save' })[0]);
-    await screen.findByText('Offline');
+    await screen.findByText('We can’t connect right now. Please check your internet connection and try again.');   // a plain sentence, never the library's own words
   });
   test('changing the diet and the goal sends both with the target and height', async () => {
     const S = show({}, { target_weight: 75, height_cm: 175, goal: 'lose', diet_type: 'veg' });
@@ -307,19 +307,26 @@ describe('Progress', () => {
     expect(saveGoalMock).toHaveBeenLastCalledWith(S, { diet: 'nonveg', target: '75', height: '175', goal: 'gain' });
     saveGoalMock.mockRejectedValueOnce(new Error('Offline'));
     await fireEvent.press(screen.getByRole('button', { name: 'Save my goal' }));
-    await screen.findByText('Offline');
+    await screen.findByText('We can’t connect right now. Please check your internet connection and try again.');   // a plain sentence, never the library's own words
   });
 });
 
 describe('Gym', () => {
   const gym = (g: object) => ({ me: { ...base.me, gym: { ...base.me.gym, ...g } } } as Partial<MemberData>);
   const empty = { fees: [], events: [], notices: [], fac: [], trainers: [] as MemberData['trainers'] };
-  test('a gym with only a one-line hours text and no details', async () => {
+  // FIT-142: the old one-line hours text is not shown. It can disagree with what the owner now has in the form (a gym that was never saved
+  // from the hours form still has an empty schedule), and a member could turn up to a closed gym.
+  test('a gym with only a one-line hours text and no details shows no hours', async () => {
     show({ ...empty, ...gym({ name: 'Tiny Gym', hours: 'Mon–Sat 6 am–9 pm', schedule: null, address: null, phone: null }) }, { plan_name: null, trainer_id: null });
     await mount(<GymScreen />, 'Tiny Gym');
-    expect(screen.getByText('Mon–Sat 6 am–9 pm')).toBeTruthy();
+    expect(screen.queryByText('Mon–Sat 6 am–9 pm')).toBeNull();
     for (const x of ['Opening hours', 'Address', 'Phone', 'Plan', 'Fee plans', 'My trainer', 'Events', 'Messages', 'Facilities']) expect(screen.queryByText(x)).toBeNull();
     expect(screen.getByText('Membership')).toBeTruthy();
+  });
+  test('a gym whose schedule is empty (never saved) shows no hours, however the old text reads', async () => {
+    show({ ...empty, ...gym({ name: 'Tiny Gym', hours: 'Mon–Sat 5:30 am–10 pm · Sun 6 am–12 pm', schedule: [], address: null, phone: null }) });
+    await mount(<GymScreen />, 'Tiny Gym');
+    expect(screen.queryByText(/5:30 am–10 pm/)).toBeNull(); expect(screen.queryByText('Opening hours')).toBeNull();
   });
   test('a gym with no hours at all, and a phone but no address', async () => {
     show({ ...empty, ...gym({ name: 'Tiny Gym', hours: null, schedule: null, address: null, phone: '04512345678' }) });

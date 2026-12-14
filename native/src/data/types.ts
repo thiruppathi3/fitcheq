@@ -42,7 +42,9 @@ export interface MemberData {
 // ---- staff app ----
 export interface Person extends MemberRow { p: Profile }          // a member joined to their profile
 export interface TrainerPerson { p: Profile; t: Partial<TrainerRow> } // a trainer or the owner, with trainer details if any
-export interface People { profiles: Profile[]; byId: Record<string, Profile>; plans: FeePlan[]; members: Person[]; trainers: TrainerPerson[] }
+// a member or trainer asking to have their account deleted: waiting for the owner (pending), or ignored by the owner and not yet seen by the person
+export interface DeletionRequest { profile_id: string; gym_id: string; role: 'member' | 'trainer'; requested_at: string; status: 'pending' | 'ignored'; ignored_at: string | null }
+export interface People { profiles: Profile[]; byId: Record<string, Profile>; plans: FeePlan[]; members: Person[]; trainers: TrainerPerson[]; requests: Record<string, DeletionRequest> }   // requests: the pending ones, by person (the owner sees them all, anyone else none)
 export interface ActivityWorkout { member_id: string; on_date: string; status: WorkoutStatus }
 export interface ActivityLog { member_id: string; on_date: string; status: MealStatus }
 export interface ActivityNote { member_id: string; created_at: string }

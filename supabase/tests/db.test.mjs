@@ -265,6 +265,41 @@ async function extraChecks() {
     && iso((await sa(`select paid_until from fq_members where profile_id = $1`, [U.m])).rows[0].paid_until) === '2098-01-01', 'CURRENT BEHAVIOR: another gym’s owner can attach a payment to this gym’s member and change their paid_until');
   ok(!(await wt('x', 30, 51, U.m, G2)).error && (await cur()) === 51, 'CURRENT BEHAVIOR: another gym’s owner can log a weight for this gym’s member and change their current weight');
 
+  // FIT-123: asking to have an account deleted (members and trainers); the owner ignores it or removes the login
+  const req = (who, id = U[who], gym = G1, role = 'member') => as(who, `insert into fq_deletion_requests(profile_id, gym_id, role) values ($1,$2,$3)`, [id, gym, role]);
+  ok(!(await req('m')).error, 'a member can ask to have their own account deleted');
+  ok(!!(await req('m')).error, 'a second request from the same person is refused (one row each)');
+  ok(!(await req('t', U.t, G1, 'trainer')).error, 'a trainer can ask too');
+  ok(!!(await req('m2', U.m)).error, 'a member cannot ask for someone else');
+  ok(!!(await req('a', U.a, G1, 'admin')).error, 'the owner cannot ask (members and trainers only)');
+  ok(!!(await as('m2', `insert into fq_deletion_requests(profile_id, gym_id, role) values ($1,$2,'trainer')`, [U.m2, G1])).error, 'a member cannot ask as a trainer');
+  ok(!!(await as('m2', `insert into fq_deletion_requests(profile_id, gym_id, role, status) values ($1,$2,'member','ignored')`, [U.m2, G1])).error, 'a request cannot start as ignored');
+  ok((await as('a', 'select * from fq_deletion_requests')).rows.length === 2, 'the owner sees the gym’s requests');
+  ok((await as('m', 'select * from fq_deletion_requests')).rows.length === 1, 'a member sees only their own request');
+  ok((await as('t', 'select * from fq_deletion_requests')).rows.length === 1, 'a trainer sees only their own request, not the members’');
+  ok((await as('x', 'select * from fq_deletion_requests')).rows.length === 0, 'another gym’s owner sees none');
+  ok(!!(await as('m', `delete from fq_deletion_requests where profile_id = $1`, [U.m])).error || (await as('a', 'select * from fq_deletion_requests')).rows.length === 2, 'a pending request cannot be withdrawn by the person');
+  const stat = async (id) => (await as('a', `select status from fq_deletion_requests where profile_id = $1`, [id])).rows[0].status;
+  await as('m', `update fq_deletion_requests set status = 'ignored'`);
+  ok(await stat(U.m) === 'pending', 'the person cannot mark their own request ignored');
+  await as('t', `update fq_deletion_requests set status = 'ignored' where profile_id = $1`, [U.m]);
+  ok(await stat(U.m) === 'pending', 'a trainer cannot ignore a request');
+  ok((await as('x', `update fq_deletion_requests set status = 'ignored'`)).rows !== undefined && (await as('a', `select status from fq_deletion_requests where profile_id = $1`, [U.m])).rows[0].status === 'pending', 'another gym’s owner cannot ignore it');
+  ok(!!(await as('a', `update fq_deletion_requests set requested_at = '2020-01-01' where profile_id = $1`, [U.m])).error, 'the owner can change only the status, not the other columns');
+  ok(!(await as('a', `update fq_deletion_requests set status = 'ignored', ignored_at = now() where profile_id = $1`, [U.m])).error, 'the owner can ignore a request');
+  ok(!!(await as('a', `delete from fq_deletion_requests where profile_id = $1`, [U.m])).error || (await as('m', 'select * from fq_deletion_requests')).rows.length === 1, 'the owner does not delete requests (Remove does)');
+  ok((await as('m', `select status from fq_deletion_requests`)).rows[0].status === 'ignored', 'the person sees that it was ignored');
+  ok(!!(await as('a', `update fq_deletion_requests set status = 'pending' where profile_id = $1`, [U.m])).error || (await as('m', `select status from fq_deletion_requests`)).rows[0].status === 'ignored', 'an ignored request cannot be put back to pending by the owner');
+  ok((await as('m', `delete from fq_deletion_requests where profile_id = $1 returning profile_id`, [U.m])).rows.length === 1, 'the person clears an ignored request ("Got it")');
+  ok(!(await req('m')).error, 'and may ask again later');
+  ok(Number(await count(`select count(*) as n from fq_deletion_requests where profile_id = '${U.t}'`)) === 1, 'the trainer’s request is still pending');
+  const gone = '00000000-0000-0000-0000-0000000000e2';                          // a login that is then removed, as the owner's Remove does
+  await sa(`insert into auth.users values ($1, 'gone@x')`, [gone]);
+  await sa(`insert into fq_profiles(id, gym_id, role, full_name, phone) values ($1, $2, 'trainer', 'Gone Coach', '63')`, [gone, G1]);
+  await sa(`insert into fq_deletion_requests(profile_id, gym_id, role) values ($1, $2, 'trainer')`, [gone, G1]);
+  await sa(`delete from auth.users where id = $1`, [gone]);
+  ok(Number(await count(`select count(*) as n from fq_deletion_requests where profile_id = $1`, [gone])) === 0, 'removing the login removes the request with it');
+
   // deleting people
   const ns = ['f1', 'f2'].map((x) => '00000000-0000-0000-0000-0000000000' + x);
   for (const [i, id] of ns.entries()) await sa(`insert into auth.users values ($1, $2)`, [id, id + '@x']);

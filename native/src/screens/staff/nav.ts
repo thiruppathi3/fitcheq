@@ -5,7 +5,7 @@ import type { IconName } from '@/ui/Icon';
 
 export type NavItem = readonly [name: string, label: string, icon: IconName];
 
-export const NAV_TRAINER: readonly NavItem[] = [['daily', 'Today', 'home'], ['members', 'Members', 'users'], ['cperf', 'Client performance', 'progress'], ['templates', 'Diet templates', 'diet'], ['library', 'Workouts', 'workout']];
+export const NAV_TRAINER: readonly NavItem[] = [['daily', 'Today', 'home'], ['members', 'Members', 'users'], ['cperf', 'Client performance', 'progress'], ['templates', 'Diet templates', 'diet'], ['library', 'Workouts', 'workout'], ['gym', 'Gym', 'gym']];
 const OWNER_ALL: readonly NavItem[] = [
   ['overview', 'Business', 'home'], ['members', 'Members', 'users'], ['cperf', 'Client performance', 'progress'], ['tperf', 'Trainer performance', 'chart'], ['trainers', 'Trainers', 'star'], ['fees', 'Fee plans', 'bill'],
   ['gymprofile', 'Gym and hours', 'clock'], ['facilities', 'Facilities', 'gym'], ['templates', 'Diet templates', 'diet'], ['library', 'Workouts', 'workout'], ['events', 'Events', 'calendar'], ['messages', 'Messages', 'bell'],
@@ -18,7 +18,7 @@ export const navFor = (isAdmin: boolean): readonly NavItem[] => (isAdmin ? NAV_O
 
 // On phones the staff app has the member app's bottom tab bar for the pages used most, and the slide-out menu on the left for the rest.
 // The routes and pages are the same as in the lists above; only where the entry sits is different. Tab names are short so they fit under the icon.
-export const TABS_TRAINER: readonly NavItem[] = [['members', 'Members', 'users'], ['daily', 'Today', 'today'], ['templates', 'Diet', 'diet'], ['library', 'Workouts', 'workout']];
+export const TABS_TRAINER: readonly NavItem[] = [['members', 'Members', 'users'], ['daily', 'Today', 'today'], ['templates', 'Diet', 'diet'], ['library', 'Workouts', 'workout'], ['gym', 'Gym', 'gym']];
 export const TABS_OWNER: readonly NavItem[] = [['overview', 'Business', 'chart'], ['members', 'Members', 'users'], ['tperf', 'Performance', 'star'], ['facilities', 'Facilities', 'gym']];
 export const tabsFor = (isAdmin: boolean): readonly NavItem[] => (isAdmin ? TABS_OWNER : TABS_TRAINER);
 // the menu entries that are not tabs, in the order of the full menu

@@ -8,6 +8,7 @@ import type { MemberDetail, People } from '@/data/types';
 import { consistency } from '@/lib/consistency';
 import { key, today } from '@/lib/dates';
 import { BodySheet } from '@/sheets/BodySheet';
+import { IgnoreRequestSheet } from '@/sheets/IgnoreRequestSheet';
 import { MemberSheet } from '@/sheets/MemberSheet';
 import { MissedSheet } from '@/sheets/MissedSheet';
 import { PaymentReminderSheet } from '@/sheets/PaymentReminderSheet';
@@ -19,6 +20,7 @@ import { colors } from '@/theme/tokens';
 import { Icon } from '@/ui/Icon';
 import { Button, Pill, T } from '@/ui/primitives';
 import { useToast } from '@/ui/Toast';
+import { DeletionNotice } from '../DeletionRequest';
 import { Loaded, StaffPage } from '../StaffPage';
 import { useActivity, useMemberDetail, useRefresh, useStaff } from '../StaffContext';
 import { MembershipTab } from './MembershipTab';
@@ -26,7 +28,7 @@ import { PlanTab } from './PlanTab';
 import { ProgressTab } from './ProgressTab';
 
 type Tab = 'plan' | 'progress' | 'membership';
-type Open = null | 'weigh' | 'pay' | 'remind' | 'reset' | 'remove' | 'missed' | 'body' | 'edit';
+type Open = null | 'weigh' | 'pay' | 'remind' | 'reset' | 'remove' | 'missed' | 'body' | 'edit' | 'ignore';
 const GOAL = { lose: 'Lose weight', gain: 'Gain', fit: 'Stay fit' } as const;
 
 export default function MemberPage({ id, day }: { id: string; day?: string }) {
@@ -72,6 +74,7 @@ export default function MemberPage({ id, day }: { id: string; day?: string }) {
                 {isAdmin ? <Button label="Edit" onPress={() => setOpen('edit')} /> : null}
               </>
             )}>
+            {P.requests[m.profile_id] ? <DeletionNotice name={m.p.full_name} r={P.requests[m.profile_id]} onRemove={() => setOpen('remove')} onIgnore={() => setOpen('ignore')} /> : null}
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, marginTop: 4, marginBottom: 16, borderBottomWidth: 1, borderBottomColor: colors.line }}>
               {tabs.map(([k, l]) => (
                 <Pressable key={k} accessibilityRole="tab" accessibilityState={{ selected: showing === k }} accessibilityLabel={l} onPress={() => setTab(k)}
@@ -91,6 +94,7 @@ export default function MemberPage({ id, day }: { id: string; day?: string }) {
             {open === 'reset' ? <ResetPasswordSheet userId={m.profile_id} name={m.p.full_name} onClose={close} onDone={(pass) => showCredentials({ name: m.p.full_name, phone: P.byId[m.profile_id]?.phone ?? m.p.phone, pass })} /> : null}
             {open === 'body' ? <BodySheet member={m} onClose={close} /> : null}
             {open === 'edit' ? <MemberSheet member={m} people={P} onClose={close} onRemove={() => setOpen('remove')} /> : null}
+            {open === 'ignore' ? <IgnoreRequestSheet person={m.p} onClose={close} onIgnored={() => { void refresh(); }} /> : null}
             {open === 'remove' ? <RemoveSheet person={m.p} people={P} onClose={close} onRemoved={() => { void refresh(); router.navigate('/members' as never); }} /> : null}
           </StaffPage>
         );

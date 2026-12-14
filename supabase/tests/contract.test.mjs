@@ -3,7 +3,7 @@
 // Run: npm run test:contract
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { appUsage, compare, expectedSchema, rowTypeUsage, snapshotFromMigrations } from '../contract/lib.mjs';
+import { appUsage, compare, expectedSchema, ROW_TYPES, rowTypeUsage, snapshotFromMigrations } from '../contract/lib.mjs';
 
 const expected = expectedSchema(), clone = (x) => JSON.parse(JSON.stringify(x));
 
@@ -24,7 +24,8 @@ test('every table, column, function and admin-function action the apps use exist
 test('the new app’s row types (native/src/data/types.ts) match the tables: real columns, matching kinds, null where the column can be null', () => {
   const { fails, checked } = rowTypeUsage(expected);
   assert.deepEqual(fails, []);
-  assert.ok(checked >= 90, 'only ' + checked + ' fields checked');
+  assert.ok(checked >= 97, 'only ' + checked + ' fields checked');   // 97 includes the six fields of DeletionRequest (FIT-123)
+  assert.equal(ROW_TYPES.DeletionRequest, 'fq_deletion_requests');
 });
 
 test('the login rules are part of the contract: signed-in users may change only a profile’s name, and anon reaches nothing', () => {

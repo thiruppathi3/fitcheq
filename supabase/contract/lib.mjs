@@ -125,7 +125,7 @@ export function appUsage(schema) {
 // true/false, JSON), and a column that can be null is typed `| null` (or optional), so the app is not caught out by a missing value.
 export const ROW_TYPES = { Gym: 'fq_gyms', Profile: 'fq_profiles', MemberRow: 'fq_members', TrainerRow: 'fq_trainers', MemberMeal: 'fq_member_meals', DietLog: 'fq_diet_logs',
   WorkoutAssignment: 'fq_workout_assignments', WeightLog: 'fq_weight_logs', Notice: 'fq_notices', GymEvent: 'fq_events', Facility: 'fq_facilities', FeePlan: 'fq_fee_plans',
-  WorkoutTemplate: 'fq_workouts', Payment: 'fq_payments' };
+  WorkoutTemplate: 'fq_workouts', Payment: 'fq_payments', DeletionRequest: 'fq_deletion_requests' };
 const kindOfColumn = (t) => (/^(smallint|integer|bigint|numeric|real|double precision)/.test(t) ? 'number' : t === 'boolean' ? 'boolean' : /^jsonb?$/.test(t) ? 'json' : 'string');
 const splitTop = (s, sep) => { const out = []; let d = 0, cur = ''; for (const ch of s) { if ('([{<'.includes(ch)) d++; if (')]}>'.includes(ch) && !(ch === '>' && cur.endsWith('='))) d--; if (ch === sep && !d) { out.push(cur); cur = ''; } else cur += ch; } out.push(cur); return out; };
 export function rowTypeUsage(schema) {

@@ -29,7 +29,7 @@ function formOf(d: MemberDetail, day: string) {
 export function PlanTab({ d, day, onDay }: { d: MemberDetail; day: string; onDay: (k: string) => void }) {
   const { m, meals, wa } = d, t = today(), tk = key(t), dd = parse(day), { width } = useWindowDimensions();
   const [sheet, setSheet] = useState<null | 'copy' | { fill: DietPlan[] }>(null);
-  const { toast } = useToast();
+  const { toast, fail } = useToast();
   // keep the chosen day first in view, as the web app does
   const strip = useRef<ComponentRef<typeof ScrollView>>(null), at = useRef<Record<string, number>>({});
   const showDay = (k: string) => { const x = at.current[k]; if (x != null) strip.current?.scrollTo({ x: Math.max(0, x - 8), animated: false }); };
@@ -48,7 +48,7 @@ export function PlanTab({ d, day, onDay }: { d: MemberDetail; day: string; onDay
       const plans = await loadDietPlans();
       if (!plans.some((p) => p.fq_diet_items.length)) return toast('No diet templates yet. Make one in Diet templates.', true);
       setSheet({ fill: plans });
-    } catch (e) { toast(e instanceof Error ? e.message : 'Something went wrong. Please try again.', true); }
+    } catch (e) { fail(e); }
   }
   function openCopy() {
     if (!dm.length && !dw.length) return toast('Save this day first, then copy it', true);

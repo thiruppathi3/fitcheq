@@ -49,6 +49,17 @@ test('a failed load shows the reason and Try again loads it again', async () => 
   expect(load).toHaveBeenCalledTimes(2);
 });
 
+test('FIT-148: a load that fails because of the network or the server shows a plain sentence, never the address or the error page', async () => {
+  load.mockRejectedValueOnce({ message: 'TypeError: Failed to fetch https://abcdefghijklmnopqrst.supabase.co/rest/v1/fq_members?select=*' });
+  await mount();
+  await screen.findByText('We can’t connect right now. Please check your internet connection and try again.');
+  expect(screen.queryByText(/supabase|https?:|fetch/i)).toBeNull();
+  load.mockRejectedValueOnce({ message: '<!DOCTYPE html><html><head><title>abcdefghijklmnopqrst.supabase.co | 522</title></head></html>' });
+  await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+  await screen.findByText('Something went wrong on our side. Please try again in a few minutes.');
+  expect(screen.queryByText(/supabase|<|522/i)).toBeNull();
+});
+
 test('update replaces the data in every tab at once, and reload fetches it again', async () => {
   load.mockResolvedValueOnce(data('Monthly')).mockResolvedValueOnce(data('Quarterly'));
   await mount();

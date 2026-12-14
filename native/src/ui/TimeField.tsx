@@ -7,9 +7,9 @@ import { t12 } from '@/lib/hours';
 import { pad } from '@/lib/dates';
 import { T } from './primitives';
 
-export interface TimeFieldProps { label: string; value: string; onChange: (v: string) => void; hideLabel?: boolean; clearable?: boolean; compact?: boolean }
+export interface TimeFieldProps { label: string; value: string; onChange: (v: string) => void; hideLabel?: boolean; clearable?: boolean; compact?: boolean; changed?: boolean }   // changed: not saved yet, drawn in red
 
-export function TimeField({ label, value, onChange, hideLabel, clearable, compact }: TimeFieldProps) {
+export function TimeField({ label, value, onChange, hideLabel, clearable, compact, changed }: TimeFieldProps) {
   const [open, setOpen] = useState(false);
   const head = hideLabel ? null : <T muted small weight={600}>{label}</T>;
   const pad2 = compact ? { paddingVertical: 7, paddingHorizontal: 8, borderRadius: 8, fontSize: 14 } : { paddingVertical: 11, paddingHorizontal: 12, borderRadius: 10, fontSize: 16 };
@@ -21,7 +21,7 @@ export function TimeField({ label, value, onChange, hideLabel, clearable, compac
         {createElement('input', {
           type: 'time', value, 'aria-label': label,
           onChange: (e: { target: { value: string } }) => onChange(e.target.value),
-          style: { border: '1px solid #d1d1d6', borderRadius: pad2.borderRadius, padding: pad2.paddingVertical + 'px ' + pad2.paddingHorizontal + 'px', background: '#fff', fontSize: pad2.fontSize, fontFamily: 'Inter_400Regular, system-ui, sans-serif', color: colors.fg, width: '100%', minWidth: 0, boxSizing: 'border-box' },
+          style: { border: '1px solid ' + (changed ? colors.no : '#d1d1d6'), borderRadius: pad2.borderRadius, padding: pad2.paddingVertical + 'px ' + pad2.paddingHorizontal + 'px', background: '#fff', fontSize: pad2.fontSize, fontFamily: 'Inter_400Regular, system-ui, sans-serif', color: changed ? colors.no : colors.fg, width: '100%', minWidth: 0, boxSizing: 'border-box' },
         })}
       </View>
     );
@@ -36,9 +36,9 @@ export function TimeField({ label, value, onChange, hideLabel, clearable, compac
   return (
     <View style={{ gap: 6, minWidth: 0, flex: compact ? 1 : undefined }}>
       {head}
-      <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={() => setOpen(true)} style={[s.box, { paddingVertical: pad2.paddingVertical, paddingHorizontal: pad2.paddingHorizontal, borderRadius: pad2.borderRadius }]}>
+      <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={() => setOpen(true)} style={[s.box, changed && { borderColor: colors.no }, { paddingVertical: pad2.paddingVertical, paddingHorizontal: pad2.paddingHorizontal, borderRadius: pad2.borderRadius }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
-          <T size={compact ? 14 : 16} style={{ fontFamily: fw[400] }} color={value ? colors.fg : colors.faint}>{value ? t12(value) : '--:--'}</T>
+          <T size={compact ? 14 : 16} style={{ fontFamily: fw[400] }} color={changed ? colors.no : value ? colors.fg : colors.faint}>{value ? t12(value) : '--:--'}</T>
           {compact && clearable && value ? <Pressable accessibilityRole="button" accessibilityLabel={'Clear ' + label} hitSlop={8} onPress={() => onChange('')}><T size={14} weight={600} color={colors.faint}>✕</T></Pressable> : null}
         </View>
       </Pressable>

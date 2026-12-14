@@ -1,6 +1,7 @@
 // The sign-in screen (index.html #login): mobile number and password, plus the one-tap trial logins.
 import { useState } from 'react';
 import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { errorText } from '@/auth/auth';
 import { CONFIG } from '@/config';
 import { phone10 } from '@/lib/format';
 import { asFromLocation } from '@/lib/links';
@@ -8,6 +9,7 @@ import { colors, fw } from '@/theme/tokens';
 import { Field } from '@/ui/Field';
 import { Button, T } from '@/ui/primitives';
 import { useSession } from '@/session/Session';
+import { InstallHint } from '@/screens/InstallHint';
 
 const openLink = (url: string) => { Linking.openURL(url).catch(() => {}); };
 
@@ -30,7 +32,7 @@ export function LoginScreen() {
     setBusy(true);
     try {
       await signIn(phone10(phone), password);   // @calls session/Session.tsx#signIn
-    } catch (e) { setErr(e instanceof Error ? e.message : 'Something went wrong. Please try again.'); setBusy(false); }
+    } catch (e) { setErr(errorText(e)); setBusy(false); }   // a plain sentence only (FIT-148)
   }
 
   return (
@@ -57,6 +59,7 @@ export function LoginScreen() {
             </T>
           </View>
         ) : null}
+        <InstallHint />
         <T muted small>Forgot your password? Ask your gym to reset it.</T>
       </View>
       <T muted small style={{ marginTop: 40 }}>

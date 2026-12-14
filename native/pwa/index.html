@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <!-- viewport-fit=cover lets the page use the whole screen; the app keeps clear of notches itself (safe-area insets) -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover" />
+    <title>%WEB_TITLE%</title>
+    <!-- Web app (PWA): makes it installable. scripts/site-pages.mjs copies this to public/index.html, which Expo uses as the page template,
+         and replaces %BASE% with the site's base path (empty, or /fitcheq on a GitHub Pages project site). The links need the base path
+         because a reload on a deep link is answered with this page from a different folder depth, where a relative link would break. -->
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="manifest" href="%BASE%/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="%BASE%/icons/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Fitcheq" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+      }
+      /* body scrolling is off: the app's ScrollViews scroll */
+      body {
+        overflow: hidden;
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+      /* as in a native app: no pull-down bounce that reloads the page, no grey flash on tap */
+      html,
+      body {
+        overscroll-behavior-y: none;
+        -webkit-tap-highlight-color: transparent;
+        -webkit-text-size-adjust: 100%;
+      }
+    </style>
+  </head>
+
+  <body>
+    <noscript> You need to enable JavaScript to run this app. </noscript>
+    <div id="root"></div>
+  </body>
+</html>

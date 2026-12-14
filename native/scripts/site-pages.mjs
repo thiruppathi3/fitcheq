@@ -1,5 +1,6 @@
 // Puts the walkthrough (start/) and demo pages (demo/) next to the web app, so /demo/ and /start/ work here too.
 // They are copied into public/ (git-ignored) before `npm run web` and the web exports; edit them in the repository root.
+// It also puts the PWA files (pwa/: page template, manifest, service worker, home-screen icons) at the site root, so the web app can be installed.
 // The walkthrough lists the trial logins from js/config.js, so that file is written for the environment being run:
 //   prod:    none (the walkthrough then hides its sample-logins parts).
 //   staging: the staging logins, from .env.development.local (development run) or the build's environment (deployed staging site).
@@ -14,6 +15,13 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(out + 'js', { recursive: true });
 for (const folder of ['start', 'demo']) cpSync(root + folder, out + folder, { recursive: true });
 copyFileSync(root + 'js/sitenav.js', out + 'js/sitenav.js');
+cpSync(fileURLToPath(new URL('../pwa/', import.meta.url)), out, { recursive: true });
+const page = out + 'index.html';                                         // Expo uses public/index.html as the page template
+writeFileSync(page, readFileSync(page, 'utf8').replaceAll('%BASE%', process.env.EXPO_BASE_PATH || ''));
+if (env !== 'prod') {                                                    // a staging app on the home screen must not pass for the real one
+  const file = out + 'manifest.webmanifest', manifest = JSON.parse(readFileSync(file, 'utf8'));
+  writeFileSync(file, JSON.stringify({ ...manifest, name: 'Fitcheq Staging', short_name: 'Fitcheq Stg' }, null, 2) + '\n');
+}
 
 if (env === 'prod') writeFileSync(out + 'js/config.js', '// prod has no sample logins, so the walkthrough shows none\nwindow.FQ_CONFIG = { trialAccounts: [] };\n');
 else {

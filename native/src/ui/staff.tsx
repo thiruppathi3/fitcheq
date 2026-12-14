@@ -111,19 +111,20 @@ export function WindowSwitch({ days, onChange }: { days: number; onChange: (d: n
 export interface Col<R> { head: string; label?: string; width?: number; flex?: number; right?: boolean; bare?: boolean; render: (r: R) => ReactNode }   // bare: no header and no "Label:" on phones, but kept (a row's own button)
 // A real table with a header row on wide screens. On phones each row is a card: the first column as the title, the others as "Label: value"
 // (the cards-sm rules), and the chevron column is dropped.
-export function DataTable<R>({ cols, rows, rowKey, onRow, off, empty }: { cols: Col<R>[]; rows: R[]; rowKey: (r: R) => string; onRow?: (r: R) => void; off?: (r: R) => boolean; empty?: string }) {
+// off: dimmed (a login switched off). hot: drawn in red (needs the owner's attention, e.g. a request to delete an account).
+export function DataTable<R>({ cols, rows, rowKey, onRow, off, hot, empty }: { cols: Col<R>[]; rows: R[]; rowKey: (r: R) => string; onRow?: (r: R) => void; off?: (r: R) => boolean; hot?: (r: R) => boolean; empty?: string }) {
   const asTable = useWindowDimensions().width > breakpoints.table;
   if (!rows.length && empty) return <View style={[s.table, { padding: 0 }]}><View style={s.empty}><T muted center>{empty}</T></View></View>;
   if (!asTable) {
     const [first, ...rest] = cols.filter((c) => c.head !== '' || c.bare);
-    return <View>{rows.map((r) => <PhoneCard key={rowKey(r)} r={r} first={first} rest={rest} onRow={onRow} off={off?.(r)} />)}</View>;
+    return <View>{rows.map((r) => <PhoneCard key={rowKey(r)} r={r} first={first} rest={rest} onRow={onRow} off={off?.(r)} hot={hot?.(r)} />)}</View>;
   }
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.table} contentContainerStyle={{ flexGrow: 1 }}>
     <View style={{ flexGrow: 1, minWidth: cols.length * 110 }}>
       <View style={[s.tr, { alignItems: 'stretch' }]}>{cols.map((c, i) => <View key={i} style={[s.cell, s.thCell, c.width ? { width: c.width } : { flex: c.flex ?? 1 }, c.right && { alignItems: 'flex-end' }]}><T size={12} weight={600} muted>{c.head}</T></View>)}</View>
       {rows.map((r) => (
-        <Pressable key={rowKey(r)} accessibilityRole={onRow ? 'button' : undefined} onPress={onRow ? () => onRow(r) : undefined} style={[s.tr, s.trLine, off?.(r) && { opacity: 0.5 }]}>
+        <Pressable key={rowKey(r)} accessibilityRole={onRow ? 'button' : undefined} onPress={onRow ? () => onRow(r) : undefined} style={[s.tr, s.trLine, off?.(r) && { opacity: 0.5 }, hot?.(r) && s.hot]}>
           {cols.map((c, i) => <View key={i} style={[s.cell, c.width ? { width: c.width } : { flex: c.flex ?? 1 }, c.right && { alignItems: 'flex-end' }]}>{c.render(r)}</View>)}
         </Pressable>
       ))}
@@ -145,7 +146,7 @@ export function AutoGrid({ children, min = 250, gap = 12 }: { children: ReactNod
 }
 // One row of a table on a phone: the first column as the title, then the other columns as "Label: value" in two columns (the
 // .cards-sm grid is `1fr auto`: the right column is as wide as its widest value, and its values line up on the left edge).
-function PhoneCard<R>({ r, first, rest, onRow, off }: { r: R; first: Col<R>; rest: Col<R>[]; onRow?: (r: R) => void; off?: boolean }) {
+function PhoneCard<R>({ r, first, rest, onRow, off, hot }: { r: R; first: Col<R>; rest: Col<R>[]; onRow?: (r: R) => void; off?: boolean; hot?: boolean }) {
   const [rw, setRw] = useState(0);
   const pairs: [Col<R>, Col<R> | undefined][] = [];
   for (let i = 0; i < rest.length; i += 2) pairs.push([rest[i], rest[i + 1]]);
@@ -155,7 +156,7 @@ function PhoneCard<R>({ r, first, rest, onRow, off }: { r: R; first: Col<R>; res
     </View>
   );
   return (
-    <Pressable accessibilityRole={onRow ? 'button' : undefined} onPress={onRow ? () => onRow(r) : undefined} style={[s.card, off && { opacity: 0.5 }]}>
+    <Pressable accessibilityRole={onRow ? 'button' : undefined} onPress={onRow ? () => onRow(r) : undefined} style={[s.card, off && { opacity: 0.5 }, hot && s.hot, hot && { borderColor: colors.no }]}>
       <View>{first.render(r)}</View>
       {pairs.map(([a, b]) => (
         <View key={a.head || 'bare'} style={{ flexDirection: 'row', alignItems: 'center', columnGap: 10 }}>
@@ -181,6 +182,7 @@ const s = StyleSheet.create({
   segOn: { backgroundColor: '#fff', shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
   table: { borderWidth: 1, borderColor: colors.line, borderRadius: 12, overflow: 'hidden' },
   tr: { flexDirection: 'row', alignItems: 'center' },
+  hot: { backgroundColor: colors.noTint },   // lighter than the soft red of the pills, so a pill on a highlighted row still shows
   trLine: { borderTopWidth: 1, borderTopColor: colors.line },
   cell: { paddingVertical: 11, paddingHorizontal: 14, minWidth: 0, justifyContent: 'center' },
   thCell: { backgroundColor: colors.surface, paddingVertical: 9 },

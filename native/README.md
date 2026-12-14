@@ -19,6 +19,16 @@ Open `http://localhost:8081/#preview=owner` (or `trainer`, `member`) for **sampl
 The walkthrough (`/start/`) and demo pages (`/demo/`) are the current site's own. `scripts/site-pages.mjs` copies them into `public/` before
 `npm run web` and the web exports, so edit them in the repository root. On staging the walkthrough lists the staging logins.
 
+## Installing the web app (PWA)
+
+Until the Android and iOS apps are published, the web app can be installed from the browser: Android Chrome and desktop Chrome/Edge show
+an **Install** button on the sign-in screen; on iPhone use Safari > Share > Add to Home Screen. It then opens full screen, with its own icon,
+and the app itself opens without a network (gym data still needs one). The files are in `pwa/`: `index.html` (the page template, with the
+manifest link and iPhone settings), `manifest.webmanifest`, `sw.js` (service worker) and `icons/` (made from `assets/icon.png`).
+`scripts/site-pages.mjs` copies them into `public/`, fills in the base path, and names the staging app "Fitcheq Staging". The service
+worker is registered only in a built app (not `npm run web`), caches only this site's own files, and never sees sign-in or gym data.
+To test: `npm run export:web`, serve `dist/`, open it in Chrome > DevTools > Application.
+
 ## Environments: same layout, only the files and credentials change
 
 Two environments, `staging` and `prod`. The code is the same in both; the environment name is the only switch (`EXPO_PUBLIC_APP_ENV`).

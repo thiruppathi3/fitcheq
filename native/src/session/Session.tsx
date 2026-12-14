@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { errorText, loadMe, signIn as doSignIn } from '@/auth/auth';
-import { asFromLocation, clearHash, previewFromLocation } from '@/lib/links';
+import { asFromLocation, clearHash, previewFromLocation, sampleRequestsFromLocation } from '@/lib/links';
 import { log } from '@/lib/log';
 import { createMockClient, type PreviewRole } from '@/lib/mockClient';
 import { getClient, setClient } from '@/lib/supabase';
@@ -29,18 +29,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   /**
    * @step Load who signed in  @layer client
-   * Asks the server who this is and which gym they belong to. If that fails the app stays signed out and shows why.
+   * Asks the server who this is and which gym they belong to. If that fails the app stays signed out and shows why; the reason is returned (null when it worked).
    */
-  const boot = useCallback(async () => {
+  const boot = useCallback(async (): Promise<string | null> => {
     try {
       const m = await loadMe();
       setMe(m); setStatus(m ? 'in' : 'out'); setBootError(null);   // @calls Gate
-    } catch (e) { setMe(null); setStatus('out'); setBootError(errorText(e)); qc.clear(); log.clearUser(); }   // @outcome error Stay signed out and show the problem  @when the server could not be reached or refused
+      return null;
+    } catch (e) { const why = errorText(e); setMe(null); setStatus('out'); setBootError(why); qc.clear(); log.clearUser(); return why; }   // @outcome error Stay signed out and show the problem  @when the server could not be reached or refused
   }, [qc]);
 
   const startPreview = useCallback(async (role: PreviewRole) => {
     log.event('preview.started', { role });
-    setClient(createMockClient(role)); setPreview(role); await boot();
+    setClient(createMockClient(role, { requests: sampleRequestsFromLocation() })); setPreview(role); await boot();
   }, [boot]);
 
   useEffect(() => {
@@ -56,8 +57,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return () => { off = true; subscription.unsubscribe(); };
   }, [boot, startPreview, qc]);
 
-  /** @step Start the sign-in  @layer client   Signs in with the server, then loads who the person is (their profile and gym) so the app can open. */
-  const signIn = useCallback(async (phone: string, password: string) => { await doSignIn(phone, password); await boot(); }, [boot]);
+  /**
+   * @step Start the sign-in  @layer client
+   * Signs in with the server, then loads who the person is (their profile and gym) so the app can open. If loading fails (for example the owner switched the login off) it throws the reason, so the sign-in screen shows it and lets them try again.
+   */
+  const signIn = useCallback(async (phone: string, password: string) => {
+    await doSignIn(phone, password);
+    const why = await boot();
+    if (why) throw new Error(why);   // @outcome error Show why and let them try again  @when loading who they are failed
+  }, [boot]);
 
   const signOut = useCallback(async () => {
     if (preview) { setClient(null); setPreview(null); clearHash(); setMe(null); setStatus('out'); qc.clear(); return; }

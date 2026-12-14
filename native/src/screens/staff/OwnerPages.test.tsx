@@ -1,9 +1,10 @@
 // Gym and hours, Facilities, Events and Messages (owner). The expected text and numbers were read from the old web app running on the same
 // sample data (localhost:8737, #preview=owner), not taken from this app's own output. Clock fixed to Sunday 6 Dec 2026 10:00.
+import { StyleSheet } from 'react-native';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { getClient, setClient } from '@/lib/supabase';
 import { useSession } from '@/session/Session';
-import { T } from '@/ui/primitives';
+import { Button, T } from '@/ui/primitives';
 import EventsScreen from './EventsScreen';
 import FacilitiesScreen from './FacilitiesScreen';
 import GymProfileScreen from './GymProfileScreen';
@@ -33,8 +34,44 @@ const timeOf = (label: string) => within(screen.getByRole('button', { name: labe
 // shows what the signed-in gym looks like to every screen, so a save can be seen to reach them
 function GymProbe() { const { me } = useSession(); return <T>{'gym:' + me?.gym.name + '|' + me?.gym.hours}</T>; }
 
+// a gym that was never saved from the hours form (FIT-142): the database default is an empty schedule and only the old free text
+function Unsave() { const { updateGym } = useSession(); return <Button label="unsave" onPress={() => updateGym({ schedule: [], hours: 'Mon–Sat 5:30 am–10 pm · Sun 6 am–12 pm' })} />; }
+const RED = '#d9443a';
+const isRed = (label: string) => StyleSheet.flatten(within(screen.getByRole('button', { name: label })).getAllByText(/./)[0].props.style).color === RED;   // a time box's text colour
+
 describe('Gym and hours', () => {
   const open = (w = 1280) => mountStaff('owner', <><GymProfileScreen /><GymProbe /></>, 'Gym and hours', w);
+
+  test('FIT-142: hours never saved are flagged, the suggested times are all red, and it clears once saved', async () => {
+    await mountStaff('owner', <><GymProfileScreen /><Unsave /></>, 'Gym and hours');
+    expect(screen.queryByText(/not saved yet/)).toBeNull();                      // the sample gym has saved hours
+    await fireEvent.press(screen.getByRole('button', { name: 'unsave' }));
+    expect(await screen.findByText(/Your opening hours are not saved yet.*Members still see “Mon–Sat 5:30 am–10 pm · Sun 6 am–12 pm”/)).toBeTruthy();
+    for (const d of ['Monday', 'Saturday']) for (const l of [' opens', ' closes', ' reopens', ' closes again']) expect(isRed(d + l)).toBe(true);
+    expect(isRed('Sunday opens')).toBe(true); expect(isRed('Sunday closes')).toBe(true);
+    expect(isRed('Sunday reopens')).toBe(false);                                  // empty: nothing suggested, nothing to flag
+    expect(screen.getByText('Red marks what is not saved yet. Press Save gym details to keep it.')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Save gym details' }));
+    await toastShows('Gym details saved');
+    expect(screen.queryByText(/not saved yet/)).toBeNull();
+    expect(isRed('Monday opens')).toBe(false); expect(isRed('Sunday closes')).toBe(false);
+  });
+
+  test('FIT-142: with saved hours nothing is red; an edit turns only that time red, until it is saved or put back', async () => {
+    await open();
+    expect(screen.queryByText(/Red marks/)).toBeNull();
+    expect(isRed('Monday opens')).toBe(false);
+    await pickTime('Monday opens', 6, 0);
+    expect(timeOf('Monday opens')).toBe('6 am');
+    expect(isRed('Monday opens')).toBe(true); expect(isRed('Tuesday opens')).toBe(false); expect(isRed('Monday closes')).toBe(false);
+    expect(screen.getByText(/Red marks what is not saved yet/)).toBeTruthy();
+    await pickTime('Monday opens', 5, 30);                                        // back to what is saved
+    expect(isRed('Monday opens')).toBe(false); expect(screen.queryByText(/Red marks/)).toBeNull();
+    await pickTime('Monday opens', 6, 0);
+    await fireEvent.press(screen.getByRole('button', { name: 'Save gym details' }));
+    await toastShows('Gym details saved');
+    expect(isRed('Monday opens')).toBe(false); expect(screen.queryByText(/Red marks/)).toBeNull();
+  });
 
   test('says how the gym is open right now, and shows the gym’s details', async () => {
     await open();

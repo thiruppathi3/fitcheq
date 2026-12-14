@@ -4,15 +4,17 @@ import type { ReactNode } from 'react';
 import { ScrollView, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { breakpoints, colors, fw } from '@/theme/tokens';
+import { BannerSlot } from '@/screens/BannerSlot';
 import { T } from '@/ui/primitives';
 
-export function Page({ eyebrow, title, eyebrowColor, sectionFirst, children }: { eyebrow?: string; title: string; eyebrowColor?: string; sectionFirst?: boolean; children: ReactNode }) {
+export function Page({ eyebrow, title, eyebrowColor, sectionFirst, noDeletionBanner, children }: { eyebrow?: string; title: string; eyebrowColor?: string; sectionFirst?: boolean; noDeletionBanner?: boolean; children: ReactNode }) {
   const insets = useSafeAreaInsets();
   const wide = useWindowDimensions().width > breakpoints.wide;
   return (
     <View style={{ flex: 1, width: '100%', maxWidth: wide ? undefined : 560, alignSelf: wide ? 'stretch' : 'center', backgroundColor: colors.bg }}>
       <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={wide ? { paddingHorizontal: 30, paddingTop: 26, paddingBottom: 48 } : { paddingHorizontal: 16, paddingTop: Math.max(14, insets.top), paddingBottom: 28 }}>
         <View style={wide ? { width: '100%', maxWidth: 1120 } : undefined}>
+          {noDeletionBanner ? null : <View style={{ marginTop: wide ? 0 : 6 }}><BannerSlot /></View>}
           <View style={{ marginTop: wide ? 0 : 6, marginBottom: wide ? 18 : sectionFirst ? 10 : 14 }}>
             {eyebrow ? <T muted color={eyebrowColor}>{eyebrow}</T> : null}
             <T size={wide ? 26 : 30} weight={700} style={{ marginTop: 2, letterSpacing: wide ? -0.5 : -0.6, fontFamily: fw[700] }}>{title}</T>

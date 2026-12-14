@@ -22,3 +22,10 @@ test('without the link nothing is pre-filled', () => {
   expect(load('').links.asFromLocation()).toBeNull();
   expect(load('#preview=member').links.asFromLocation()).toBeNull();
 });
+
+test('FIT-123: #preview=owner&requests asks for the sample deletion requests; the plain link does not', () => {
+  expect(load('#preview=owner&requests').links.sampleRequestsFromLocation()).toBe(true);
+  expect(load('#preview=owner').links.sampleRequestsFromLocation()).toBe(false);
+  expect(load('#preview=owner&requests').links.previewFromLocation()).toBe('owner');
+  expect(load('').links.sampleRequestsFromLocation()).toBe(false);
+});

@@ -10,6 +10,7 @@ import { MissedSheet } from '@/sheets/MissedSheet';
 import { breakpoints, colors, fw } from '@/theme/tokens';
 import { Button, Empty, Pill, T } from '@/ui/primitives';
 import { Cols2, Kpis, ListRow, Panel, ScoreBar, Stat4 } from '@/ui/staff';
+import { clientTiles } from './clientSummary';
 import { Loaded, StaffPage } from './StaffPage';
 import { useActivity, usePeople, usePerf, useStaff } from './StaffContext';
 
@@ -50,11 +51,10 @@ export default function TodayScreen() {
         const mine = trainerStats(me.user.id, P.members, D);
         const list = myList(P).filter((m) => m.p.active), t = today();
         const gaps = list.map((m) => ({ m, days: [1, 2, 3].map((i) => key(addDays(t, i))).filter((d) => !D.meals.some((x) => x.member_id === m.profile_id && x.on_date === d)) })).filter((g) => g.days.length);
-        const cs = list.map((m) => actOf(A, m.profile_id)), came = cs.filter((c) => c.daysSince === 0).length, away = cs.filter((c) => c.daysSince == null || c.daysSince >= 3).length;
         return (
           <StaffPage title="Today" sub={fmt(t, true) + ' · ' + (isAdmin || filter === 'all' ? 'all members' : 'your ' + list.length + ' clients')}
             actions={<Button label={filter === 'all' ? 'Show my clients' : 'Show all members'} onPress={toggleFilter} />}>
-            <Kpis items={[{ label: 'Clients', value: String(list.length) }, { label: 'Came today', value: String(came) }, { label: 'Away 3+ days', value: String(away) }, { label: 'Plans ready, next 3 days', value: pctTxt(mine.planCov) }]} />
+            <Kpis items={clientTiles(list, A, mine.planCov)} />
             {isAdmin ? null : (
               <Panel pad style={{ marginBottom: 16 }}>
                 <View style={{ flexDirection: wide ? 'row' : 'column', alignItems: wide ? 'center' : 'stretch', gap: 18 }}>

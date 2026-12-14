@@ -1,43 +1,29 @@
 // Member tab 5: opening hours, membership, fee plans, trainer, events, messages, facilities, change password and sign out.
-import { Text, View } from 'react-native';
-import { WDL, dayIdx, fmt, key, MO, parse, today } from '@/lib/dates';
-import { dayHours, openState, schedOf } from '@/lib/hours';
+import { View } from 'react-native';
+import { openState, schedOf } from '@/lib/hours';
 import { inr, initials } from '@/lib/format';
 import { paidState } from '@/lib/consistency';
 import { coachOf } from '@/data/member';
-import { colors, fw } from '@/theme/tokens';
+import { colors } from '@/theme/tokens';
 import { useChangePassword } from '@/sheets/useChangePassword';
 import { Avatar, Button, Group, Pill, Row, Section, T } from '@/ui/primitives';
 import { useSession } from '@/session/Session';
 import { useMember } from './MemberContext';
+import { DeleteAccountButton } from '../DeleteAccountButton';
+import { EventsSection, FacilitiesSection, HoursSection, InfoRow, MessagesSection } from '../gymSections';
 import { Cols, Page } from './Page';
 
 export function GymScreen() {
   const { S } = useMember();
   const { signOut } = useSession();
   const pw = useChangePassword();
-  const g = S.me.gym, c = coachOf(S), p = paidState(S.m), sc = schedOf(g), st = openState(sc), td = dayIdx(today());
-  const cats = [...new Set(S.fac.map((f) => f.category || 'Other'))];
-  const k = (label: string, value: string, first?: boolean) => (
-    <Row first={first}><T muted style={{ flex: 1 }}>{label}</T><T muted style={{ fontSize: 14, textAlign: 'right', flexShrink: 1 }} selectable>{value}</T></Row>
-  );
+  const g = S.me.gym, c = coachOf(S), p = paidState(S.m), sc = schedOf(g), st = openState(sc);
+  const k = (label: string, value: string, first?: boolean) => <InfoRow label={label} value={value} first={first} />;
 
   return (
-    <Page eyebrow={st ? st.text : g.hours || ''} eyebrowColor={st?.open ? colors.ok : undefined} title={g.name} sectionFirst={!!sc}>
+    <Page eyebrow={st ? st.text : ''} eyebrowColor={st?.open ? colors.ok : undefined} title={g.name} sectionFirst={!!sc}>
       <Cols pullLeft={!!sc} left={<>
-      {sc ? (
-        <>
-          <Section title="Opening hours" />
-          <Group>
-            {sc.map((d, i) => (
-              <Row key={i} first={i === 0} style={i === td ? { backgroundColor: '#fff' } : undefined}>
-                <T style={{ flex: 1 }} weight={i === td ? 600 : 400} muted={i !== td}>{WDL[i] + (i === td ? ' · today' : '')}</T>
-                <T style={{ fontSize: 14, textAlign: 'right' }} weight={i === td ? 600 : 400} muted={i !== td}>{dayHours(d)}</T>
-              </Row>
-            ))}
-          </Group>
-        </>
-      ) : null}
+      {sc ? <HoursSection sc={sc} /> : null}
       <Group style={{ marginTop: sc ? 2 : 0 }}>
         {g.address ? k('Address', g.address, true) : null}
         {g.phone ? k('Phone', g.phone, !g.address) : null}
@@ -78,64 +64,16 @@ export function GymScreen() {
         </>
       ) : null}
       </>} pullRight right={<>
-      {S.events.length ? (
-        <>
-          <Section title="Events" />
-          <Group>
-            {S.events.map((e, i) => (
-              <Row key={e.id} first={i === 0}>
-                <View style={{ width: 42, alignItems: 'center' }}>
-                  <Text style={{ fontFamily: fw[700], fontSize: 18, lineHeight: 18, color: colors.fg }}>{parse(e.starts_on).getDate()}</Text>
-                  <Text style={{ fontFamily: fw[400], fontSize: 11, color: colors.muted, textTransform: 'uppercase' }}>{MO[parse(e.starts_on).getMonth()]}</Text>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <T weight={600}>{e.title}</T>
-                  <T muted style={{ fontSize: 13.5, lineHeight: 19 }}>{(e.starts_at ? e.starts_at.slice(0, 5) + ' · ' : '') + (e.details || '')}</T>
-                </View>
-              </Row>
-            ))}
-          </Group>
-        </>
-      ) : null}
-      {S.notices.length ? (
-        <>
-          <Section title="Messages" />
-          <Group>
-            {S.notices.map((n, i) => (
-              <Row key={n.id} first={i === 0}>
-                <View style={{ flex: 1 }}>
-                  <T weight={600}>{n.title}</T>
-                  {n.body ? <T muted style={{ fontSize: 13.5, lineHeight: 19 }}>{n.body}</T> : null}
-                </View>
-                <T muted small>{fmt(key(new Date(n.created_at)))}</T>
-              </Row>
-            ))}
-          </Group>
-        </>
-      ) : null}
-      {S.fac.length ? (
-        <>
-          <Section title="Facilities" />
-          {cats.map((cat) => (
-            <Group key={cat} style={{ marginTop: cats.indexOf(cat) ? 2 : 0 }}>
-              {S.fac.filter((f) => (f.category || 'Other') === cat).map((f, i) => (
-                <Row key={f.id} first={i === 0}>
-                  <View style={{ flex: 1 }}>
-                    <T weight={600}>{f.name}</T>
-                    <T muted style={{ fontSize: 13.5, lineHeight: 19 }}>{cat}{f.quantity > 1 ? ' · ' + f.quantity : ''}{f.note ? ' · ' + f.note : ''}</T>
-                  </View>
-                  {f.status === 'maintenance' ? <Pill tone="wa">Under repair</Pill> : f.status === 'new' ? <Pill tone="ok">New</Pill> : null}
-                </Row>
-              ))}
-            </Group>
-          ))}
-        </>
-      ) : null}
+      <EventsSection events={S.events} />
+      <MessagesSection notices={S.notices} />
+      <FacilitiesSection fac={S.fac} />
       </>} />
       <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
         <Button flex={1} label="Change password" onPress={pw.start} />
         <Button flex={1} label="Sign out" onPress={() => { void signOut(); }} />
       </View>
+      {/* FIT-123: asks the gym owner to delete the account; the page explains it and asks for consent */}
+      <DeleteAccountButton />
       {pw.sheet}
     </Page>
   );

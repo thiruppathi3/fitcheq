@@ -7,7 +7,8 @@ import { inr } from './format';
 
 export type PreviewRole = 'owner' | 'trainer' | 'member';
 
-export function createMockClient(role: PreviewRole): any {
+// opts.requests: start with a few members and a trainer already asking to delete their account, so the owner's side can be looked at in a preview
+export function createMockClient(role: PreviewRole, opts: { requests?: boolean } = {}): any {
   // ---------- sample data (same shape as the database) ----------
   const pad = (n) => String(n).padStart(2, '0');
   const key = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
@@ -17,7 +18,7 @@ export function createMockClient(role: PreviewRole): any {
   let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   let n = 0; const uid = () => '00000000-0000-4000-8000-' + String(++n).padStart(12, '0');
   const G = uid();
-  const db = { fq_gyms: [], fq_profiles: [], fq_trainers: [], fq_members: [], fq_payments: [], fq_notices: [], fq_events: [], fq_facilities: [], fq_workouts: [], fq_workout_assignments: [], fq_diet_plans: [], fq_diet_items: [], fq_diet_logs: [], fq_weight_logs: [], fq_fee_plans: [], fq_member_meals: [] };
+  const db = { fq_deletion_requests: [], fq_gyms: [], fq_profiles: [], fq_trainers: [], fq_members: [], fq_payments: [], fq_notices: [], fq_events: [], fq_facilities: [], fq_workouts: [], fq_workout_assignments: [], fq_diet_plans: [], fq_diet_items: [], fq_diet_logs: [], fq_weight_logs: [], fq_fee_plans: [], fq_member_meals: [] };
   db.fq_gyms.push({ id: G, name: 'Prozone', address: 'Dindigul, Tamil Nadu', phone: '+91 90000 00001', hours: '', schedule: [0, 1, 2, 3, 4, 5, 6].map((i) => (i === 6 ? { closed: false, slots: [['06:00', '12:00']] } : { closed: false, slots: [['05:30', '10:30'], ['16:00', '22:00']] })), about: 'Strength floor, cardio, functional zone and personal training.' });
   const FEES = [['Monthly', 1, 2800, 'Gym floor and trainer guidance'], ['Quarterly', 3, 7500, 'Save ₹900'], ['Half-yearly', 6, 13500, 'Save ₹3,300'], ['Annual', 12, 24000, 'Save ₹9,600 · 1 diet consult a month']]
     .map(([name, months, fee, details]) => { const f = { id: uid(), gym_id: G, name, months, fee_paise: fee * 100, details, active: true }; db.fq_fee_plans.push(f); return f; });
@@ -77,12 +78,19 @@ export function createMockClient(role: PreviewRole): any {
   db.fq_notices.push({ id: uid(), gym_id: G, member_id: null, kind: 'general', title: 'Welcome to the Prozone app', body: 'Tick your meals, mark your workouts and log your weight. Your trainer sees it straight away.', created_by: owner.id, created_at: new Date().toISOString() });
 
   db.fq_notices.push({ id: uid(), gym_id: G, member_id: memberProfiles[0].id, kind: 'attendance', title: 'We missed you', body: 'Hi Arjun, we missed you at Prozone. See you tomorrow! – Priya', created_by: trs[0].id, created_at: add(T, -1).toISOString() });
+  if (opts.requests) {
+    const ask = (p, daysAgo, r) => db.fq_deletion_requests.push({ profile_id: p.id, gym_id: G, role: r, status: 'pending', requested_at: new Date(T.getFullYear(), T.getMonth(), T.getDate() - daysAgo, 10).toISOString() });
+    ask(memberProfiles.find((p) => p.full_name === 'Divya Krishnan'), 3, 'member');
+    ask(memberProfiles.find((p) => p.full_name === 'Sameer Khan'), 9, 'member');   // past the 7 days they were told: shows "overdue"
+    ask(trs[1] || trs[0], 1, 'trainer');
+  }
   const me = role === 'owner' ? owner : role === 'trainer' ? trs[0] : memberProfiles[0];
 
   // ---------- a small query engine with the same API the app uses ----------
   const PK = { fq_members: 'profile_id', fq_trainers: 'profile_id', fq_diet_logs: ['member_id', 'on_date', 'meal'] };
   const clone = (x) => JSON.parse(JSON.stringify(x));
   function visible(table, rows) {
+    if (table === 'fq_deletion_requests' && role !== 'owner') return rows.filter((r) => r.profile_id === me.id);   // the person sees their own request; the owner sees all
     if (role !== 'member') return rows;
     if (table === 'fq_members') return rows.filter((r) => r.profile_id === me.id);
     if (table === 'fq_profiles') return rows.filter((r) => r.role !== 'member' || r.id === me.id);
@@ -125,7 +133,8 @@ export function createMockClient(role: PreviewRole): any {
         if (this.lim != null) out = out.slice(0, this.lim);
         this.cols.split(/,(?![^(]*\))/).map((s) => s.trim()).filter((s) => s.includes('(')).forEach((part) => out.forEach((r) => embed(this.t, r, part)));
       } else if (this.op === 'insert' || this.op === 'upsert') {
-        const rows = (Array.isArray(this.data) ? this.data : [this.data]).map((r) => ({ id: r.id || uid(), created_at: new Date().toISOString(), ...clone(r) }));
+        const rows = (Array.isArray(this.data) ? this.data : [this.data]).map((r) => ({ id: r.id || uid(), created_at: new Date().toISOString(), ...(this.t === 'fq_deletion_requests' ? { status: 'pending', requested_at: new Date().toISOString() } : {}), ...clone(r) }));
+        if (this.t === 'fq_deletion_requests' && rows.some((r) => tbl.some((x) => x.profile_id === r.profile_id))) return { data: null, error: { code: '23505', message: 'duplicate key value violates unique constraint' } };   // one request each
         const keys = this.conf || [].concat(PK[this.t] || ['id']);
         rows.forEach((r) => {
           const i = this.op === 'upsert' ? tbl.findIndex((x) => keys.every((k) => String(x[k]) === String(r[k]))) : -1;
@@ -172,6 +181,7 @@ export function createMockClient(role: PreviewRole): any {
         db.fq_members.forEach((x) => { if (x.trainer_id === id) x.trainer_id = null; });
         db.fq_members = db.fq_members.filter((x) => x.profile_id !== id);
         ['fq_payments', 'fq_diet_logs', 'fq_weight_logs', 'fq_workout_assignments', 'fq_member_meals', 'fq_notices'].forEach((t) => { db[t] = db[t].filter((x) => x.member_id !== id); });
+        db.fq_deletion_requests = db.fq_deletion_requests.filter((x) => x.profile_id !== id);   // the request goes with the login
       }
       return { data: { ok: true }, error: null };
     } },

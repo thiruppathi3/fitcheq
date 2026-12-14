@@ -56,11 +56,11 @@ export function Segmented({ options, value, onChange, full, label }: { options: 
   );
 }
 
-export function CheckLine({ label, value, onChange, disabled }: { label: string; value: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
+export function CheckLine({ label, value, onChange, disabled, changed }: { label: string; value: boolean; onChange: (v: boolean) => void; disabled?: boolean; changed?: boolean }) {
   return (
     <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: value, disabled: !!disabled }} aria-checked={value} disabled={disabled} onPress={() => onChange(!value)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, opacity: disabled ? 0.5 : 1 }}>
-      <View style={[s.box, value && { backgroundColor: colors.fg, borderColor: colors.fg }]}>{value ? <Icon name="check" size={14} color="#fff" strokeWidth={3} /> : null}</View>
-      <T>{label}</T>
+      <View style={[s.box, changed && { borderColor: colors.no }, value && { backgroundColor: changed ? colors.no : colors.fg, borderColor: changed ? colors.no : colors.fg }]}>{value ? <Icon name="check" size={14} color="#fff" strokeWidth={3} /> : null}</View>
+      <T color={changed ? colors.no : undefined}>{label}</T>
     </Pressable>
   );
 }

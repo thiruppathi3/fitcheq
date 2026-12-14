@@ -24,6 +24,8 @@ export function Gate() {
         <Stack.Protected guard={status === 'out'}><Stack.Screen name="login" /></Stack.Protected>
         <Stack.Protected guard={status === 'in' && role === 'member'}><Stack.Screen name="(member)" /></Stack.Protected>
         <Stack.Protected guard={status === 'in' && role !== 'member'}><Stack.Screen name="(staff)" /></Stack.Protected>
+        {/* FIT-123: one delete-account page for members and trainers; the owner has none */}
+        <Stack.Protected guard={status === 'in' && role !== 'admin'}><Stack.Screen name="delete-account" /></Stack.Protected>
       </Stack>
     </View>
   );

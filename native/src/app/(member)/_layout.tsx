@@ -8,6 +8,9 @@ import { SideNav, type NavItem } from '@/ui/SideNav';
 import { useChangePassword } from '@/sheets/useChangePassword';
 import { useSession } from '@/session/Session';
 import { MemberProvider, useMember } from '@/screens/member/MemberContext';
+import { BannerSlotProvider } from '@/screens/BannerSlot';
+import { DeletionBanner } from '@/screens/DeletionBanner';
+import { MyDeletionRequestProvider } from '@/screens/DeleteAccountButton';
 
 const TABS: [string, string, IconName][] = [['today', 'Today', 'today'], ['diet', 'Diet', 'diet'], ['workouts', 'Workouts', 'workout'], ['progress', 'Progress', 'progress'], ['gym', 'Gym', 'gym']];
 
@@ -28,6 +31,8 @@ function MemberFrame() {
       {wide ? (
         <SideNav gym={S.me.gym.name} who={S.me.profile.full_name + ' · Member'} items={TABS as readonly NavItem[]} isOn={(n) => pathname === '/' + n} onGo={go} onHome={() => go('today')} onPassword={pw.start} onSignOut={() => { void signOut(); }} />
       ) : null}
+      <MyDeletionRequestProvider>
+      <BannerSlotProvider value={<DeletionBanner />}>
       <View style={{ flex: 1, minWidth: 0 }}>
         <Tabs screenOptions={{
           headerShown: false, tabBarLabelPosition: 'below-icon', sceneStyle: { backgroundColor: colors.bg }, tabBarActiveTintColor: colors.fg, tabBarInactiveTintColor: '#9a9a9f',
@@ -40,6 +45,8 @@ function MemberFrame() {
           ))}
         </Tabs>
       </View>
+      </BannerSlotProvider>
+      </MyDeletionRequestProvider>
       {pw.sheet}
     </View>
   );

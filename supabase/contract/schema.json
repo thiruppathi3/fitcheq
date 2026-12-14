@@ -1703,6 +1703,108 @@
         }
       ]
     },
+    "fq_deletion_requests": {
+      "rls": true,
+      "access": {
+        "anon": {
+          "privileges": [],
+          "updatableColumns": []
+        },
+        "authenticated": {
+          "privileges": [
+            "DELETE",
+            "SELECT"
+          ],
+          "updatableColumns": [
+            "ignored_at",
+            "status"
+          ]
+        }
+      },
+      "columns": [
+        {
+          "name": "profile_id",
+          "type": "uuid",
+          "notNull": true,
+          "hasDefault": false
+        },
+        {
+          "name": "gym_id",
+          "type": "uuid",
+          "notNull": true,
+          "hasDefault": false
+        },
+        {
+          "name": "role",
+          "type": "fq_role",
+          "notNull": true,
+          "hasDefault": false
+        },
+        {
+          "name": "requested_at",
+          "type": "timestamp with time zone",
+          "notNull": true,
+          "hasDefault": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "notNull": true,
+          "hasDefault": true
+        },
+        {
+          "name": "ignored_at",
+          "type": "timestamp with time zone",
+          "notNull": false,
+          "hasDefault": false
+        }
+      ],
+      "policies": [
+        {
+          "cmd": "d",
+          "name": "fq_dr_ack"
+        },
+        {
+          "cmd": "w",
+          "name": "fq_dr_ignore"
+        },
+        {
+          "cmd": "a",
+          "name": "fq_dr_insert"
+        },
+        {
+          "cmd": "r",
+          "name": "fq_dr_read"
+        }
+      ],
+      "constraints": [
+        {
+          "def": "FOREIGN KEY (gym_id) REFERENCES fq_gyms(id) ON DELETE CASCADE",
+          "name": "fq_deletion_requests_gym_id_fkey",
+          "type": "f"
+        },
+        {
+          "def": "PRIMARY KEY (profile_id)",
+          "name": "fq_deletion_requests_pkey",
+          "type": "p"
+        },
+        {
+          "def": "FOREIGN KEY (profile_id) REFERENCES fq_profiles(id) ON DELETE CASCADE",
+          "name": "fq_deletion_requests_profile_id_fkey",
+          "type": "f"
+        },
+        {
+          "def": null,
+          "name": "fq_deletion_requests_role_check",
+          "type": "c"
+        },
+        {
+          "def": null,
+          "name": "fq_deletion_requests_status_check",
+          "type": "c"
+        }
+      ]
+    },
     "fq_workout_assignments": {
       "rls": true,
       "access": {

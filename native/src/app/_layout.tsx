@@ -10,8 +10,10 @@ import { ToastProvider } from '@/ui/Toast';
 import { Gate } from '@/screens/Gate';
 import { colors } from '@/theme/tokens';
 import { initLogging, log } from '@/lib/log';
+import { registerServiceWorker } from '@/lib/pwa';
 
 initLogging();          // before anything draws, so start-up problems are caught too
+registerServiceWorker();   // web only: lets the app install and open offline
 
 // reports a crash in the whole app, then offers a way back. (Pages inside the app have their own, smaller error screens.)
 export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Promise<void> | void }) {

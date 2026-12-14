@@ -37,13 +37,13 @@ afterEach(() => { jest.useRealTimers(); setClient(null); });
 afterAll(() => size(1280));
 
 test('the menus are the ones from the web app, and each role lands on its own first page', () => {
-  expect(NAV_TRAINER.map((n) => n[1])).toEqual(['Today', 'Members', 'Client performance', 'Diet templates', 'Workouts']);
+  expect(NAV_TRAINER.map((n) => n[1])).toEqual(['Today', 'Members', 'Client performance', 'Diet templates', 'Workouts', 'Gym']);
   expect(NAV_OWNER.map((n) => n[1])).toEqual(['Business', 'Members', 'Client performance', 'Trainer performance', 'Trainers', 'Fee plans', 'Gym and hours', 'Facilities', 'Diet templates', 'Workouts']);
   expect(homeFor(false)).toBe('/daily'); expect(homeFor(true)).toBe('/overview'); expect(navFor(true)).toBe(NAV_OWNER);
 });
 
 test('on phones the bottom tabs are the pages used most, and the slide-out menu has every other item', () => {
-  expect(tabsFor(false).map((n) => n[1])).toEqual(['Members', 'Today', 'Diet', 'Workouts']);
+  expect(tabsFor(false).map((n) => n[1])).toEqual(['Members', 'Today', 'Diet', 'Workouts', 'Gym']);   // five, like the member app
   expect(tabsFor(true).map((n) => n[1])).toEqual(['Business', 'Members', 'Performance', 'Facilities']);
   expect(menuFor(false).map((n) => n[1])).toEqual(['Client performance']);
   expect(menuFor(true).map((n) => n[1])).toEqual(['Client performance', 'Trainers', 'Fee plans', 'Gym and hours', 'Diet templates', 'Workouts']);
@@ -62,8 +62,23 @@ test('Events and Messages are switched off: in no menu, but the pages still exis
   expect(STAFF_ROUTES).toEqual(expect.arrayContaining(['events', 'messages']));
 });
 
+test('FIT-123: the Gym tab is the trainer’s only (the owner has Gym and hours), and its route is known so the owner’s tab bar hides it', () => {
+  expect(NAV_TRAINER.some((n) => n[0] === 'gym')).toBe(true); expect(NAV_OWNER.some((n) => n[0] === 'gym')).toBe(false);
+  expect(STAFF_ROUTES).toContain('gym');
+});
+
 describe('wide screens', () => {
-  test('a trainer sees the gym, their name and role, and five menu items', async () => {
+  test('FIT-123: a trainer has a Gym item that opens their Gym tab; the owner has none', async () => {
+    await mount('trainer');
+    await fireEvent.press(screen.getByRole('button', { name: 'Gym' }));
+    expect(mockNavigate).toHaveBeenCalledWith('/gym');
+  });
+  test('FIT-123: the owner’s sidebar has Gym and hours but no Gym tab', async () => {
+    await mount('owner');
+    expect(screen.queryByRole('button', { name: 'Gym' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Gym and hours' })).toBeTruthy();
+  });
+  test('a trainer sees the gym, their name and role, and six menu items', async () => {
     await mount('trainer');
     expect(screen.getByText('Prozone')).toBeTruthy(); expect(screen.getByText('Priya Raman · Trainer')).toBeTruthy();
     for (const n of NAV_TRAINER) expect(screen.getByRole('button', { name: n[1] })).toBeTruthy();

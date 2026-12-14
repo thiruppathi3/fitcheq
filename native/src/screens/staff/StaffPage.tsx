@@ -6,11 +6,13 @@ import { breakpoints, colors } from '@/theme/tokens';
 import { T } from '@/ui/primitives';
 import { Loading } from '@/ui/staff';
 import { useToast } from '@/ui/Toast';
+import { BannerSlot } from '../BannerSlot';
 
-export function StaffPage({ title, sub, actions, above, children }: { title: string; sub?: ReactNode; actions?: ReactNode; above?: ReactNode; children?: ReactNode }) {
+export function StaffPage({ title, sub, actions, above, noDeletionBanner, children }: { title: string; sub?: ReactNode; actions?: ReactNode; above?: ReactNode; noDeletionBanner?: boolean; children?: ReactNode }) {
   const wide = useWindowDimensions().width > breakpoints.wide;
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={wide ? { paddingTop: 26, paddingHorizontal: 30, paddingBottom: 48 } : { paddingTop: 18, paddingHorizontal: 16, paddingBottom: 40 }}>
+      {noDeletionBanner ? null : <BannerSlot />}{/* the app-wide banner, e.g. a trainer's open request to delete their account */}
       {above}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16, marginBottom: 18, flexWrap: 'wrap' }}>
         <View style={{ flexShrink: 1 }}>

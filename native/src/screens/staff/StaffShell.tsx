@@ -10,6 +10,9 @@ import { useChangePassword } from '@/sheets/useChangePassword';
 import { useSession } from '@/session/Session';
 import { Icon } from '@/ui/Icon';
 import { Brand, SideNav } from '@/ui/SideNav';
+import { BannerSlotProvider } from '../BannerSlot';
+import { DeletionBanner } from '../DeletionBanner';
+import { MyDeletionRequestProvider } from '../DeleteAccountButton';
 import { useStaff } from './StaffContext';
 import { homeFor, menuFor, navFor } from './nav';
 
@@ -77,7 +80,7 @@ export function StaffShell({ children }: { children: ReactNode }) {
           <Brand size={18} onPress={() => router.navigate(home as never)} />
         </View>
       )}
-      <View style={{ flex: 1, minWidth: 0 }}>{children}</View>
+      <MyDeletionRequestProvider><BannerSlotProvider value={<DeletionBanner />}><View style={{ flex: 1, minWidth: 0 }}>{children}</View></BannerSlotProvider></MyDeletionRequestProvider>
       {!wide ? (
         <Drawer open={menuOpen} onClose={closeMenu}>
           <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>

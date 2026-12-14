@@ -84,6 +84,21 @@ describe('sign-in screen', () => {
   });
 });
 
+// FIT-148: when the sign-in service cannot be reached, or answers with an error page, the person reads a plain sentence and nothing technical
+test.each([
+  ['cannot be reached', { message: 'Failed to fetch https://abcdefghijklmnopqrst.supabase.co/auth/v1/token?grant_type=password', name: 'AuthRetryableFetchError' }, 'We can’t connect right now. Please check your internet connection and try again.'],
+  ['answers with an error page', { message: '<!DOCTYPE html><html><head><title>abcdefghijklmnopqrst.supabase.co | 522</title></head></html>', status: 522 }, 'Something went wrong on our side. Please try again in a few minutes.'],
+  ['says something unknown', { message: 'unexpected failure in module auth/v1 at 10.0.0.1:5432' }, 'Something went wrong. Please try again.'],
+])('sign-in when the service %s shows a plain sentence only', async (_name, error, sentence) => {
+  setClient({ auth: { getSession: async () => ({ data: { session: null } }), signInWithPassword: async () => ({ error }), signOut: async () => ({}), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) }, from: () => ({}) });
+  await render(wrap(<LoginScreen />));
+  await fireEvent.changeText(screen.getByLabelText('Mobile number'), '9876543210');
+  await fireEvent.changeText(screen.getByLabelText('Password'), 'whatever1');
+  await fireEvent.press(screen.getByRole('button', { name: 'Sign in' }));
+  await waitFor(() => expect(screen.getByText(sentence)).toBeTruthy());
+  expect(screen.queryByText(/supabase|https?:|<|auth\/v1|5432|fetch/i)).toBeNull();
+});
+
 describe('Today screen', () => {
   function Boot({ children }: { children: ReactNode }) {
     const { status, startPreview } = useSession(), started = useRef(false);
@@ -170,9 +185,42 @@ describe('sign-in screen: other states', () => {
     await pressed;
     await waitFor(() => expect(screen.getByText('Mobile number or password is wrong.')).toBeTruthy());
   });
-  test('if the saved session could not be loaded, the reason is shown above the button', async () => {
+  // the password is right, but loading who they are fails (the owner switched the login off, or the server is down): the button must come back so they can try again
+  describe('the password is accepted but loading the profile fails', () => {
+    const USER = { id: 'u1', email: '9876543210@login.fitcheq.inraasolution.com' };
+    const mountAccepted = async (profile: { data: unknown; error: { message: string } | null }) => {
+      const signOut = jest.fn(async () => ({}));
+      let signedIn = false;   // there is a saved session only once the password has been accepted, as in real life
+      const rows: Record<string, { data: unknown; error: { message: string } | null }> = { fq_profiles: profile, fq_gyms: { data: { id: 'g1', name: 'Test Gym' }, error: null } };
+      setClient({
+        auth: { getSession: async () => ({ data: { session: signedIn ? { user: USER } : null } }), getUser: async () => ({ data: { user: USER }, error: null }), signInWithPassword: async () => { signedIn = true; return { error: null }; }, signOut, onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) },
+        from: (t: string) => { const chain: Record<string, unknown> = {}; for (const m of ['select', 'eq']) chain[m] = () => chain; chain.maybeSingle = chain.single = async () => rows[t]; return chain; },
+      });
+      await render(wrap(<LoginScreen />));
+      await fireEvent.changeText(screen.getByLabelText('Mobile number'), '9876543210');
+      await fireEvent.changeText(screen.getByLabelText('Password'), 'right-password');
+      await fireEvent.press(screen.getByRole('button', { name: 'Sign in' }));
+      return signOut;
+    };
+
+    test('a login the owner has switched off: the reason shows and the button is usable again', async () => {
+      const signOut = await mountAccepted({ data: { id: 'u1', gym_id: 'g1', role: 'member', active: false }, error: null });
+      await waitFor(() => expect(screen.getByText('Your login has been switched off. Please contact your gym.')).toBeTruthy());
+      expect(signOut).toHaveBeenCalledTimes(1);
+      const button = screen.getByRole('button', { name: 'Sign in' });   // not "Signing in…"
+      expect(button.props.accessibilityState.disabled).toBe(false);
+    });
+
+    test('the server failing while loading the profile: the reason shows once and the button is usable again', async () => {
+      await mountAccepted({ data: null, error: { message: 'JWT expired' } });
+      await waitFor(() => expect(screen.getAllByText('Your session ended. Please sign in again.')).toHaveLength(1));
+      expect(screen.getByRole('button', { name: 'Sign in' }).props.accessibilityState.disabled).toBe(false);
+    });
+  });
+  test('if the saved session could not be loaded, a plain reason is shown above the button', async () => {
     await mount({ getSession: async () => { throw new Error('Network request failed'); } });
-    await waitFor(() => expect(screen.getByText('Network request failed')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('We can’t connect right now. Please check your internet connection and try again.')).toBeTruthy());
+    expect(screen.queryByText(/Network request failed/)).toBeNull();                 // the library's own words are never shown
   });
   test('a "sign in as" link pre-fills that trial login', async () => {
     withShortcuts();
