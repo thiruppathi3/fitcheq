@@ -156,8 +156,8 @@
                                 "description": "Refreshes members, activity and performance so every screen shows the new date",
                                 "source": {
                                   "file": "native/src/screens/staff/StaffContext.tsx",
-                                  "line": 59,
-                                  "endLine": 62
+                                  "line": 60,
+                                  "endLine": 63
                                 },
                                 "hash": "76d67ce57763cc95",
                                 "children": [

@@ -18,20 +18,20 @@
       "root": {
         "source": {
           "file": "native/src/screens/LoginScreen.tsx",
-          "line": 18,
-          "endLine": 67
+          "line": 20,
+          "endLine": 70
         },
-        "hash": "af92f54a4494c8b3",
-        "testReach": true,
+        "hash": "d0d8fc76a4dacc09",
+        "testReach": null,
         "children": [
           {
             "source": {
               "file": "native/src/screens/LoginScreen.tsx",
-              "line": 28,
-              "endLine": 28
+              "line": 30,
+              "endLine": 30
             },
             "hash": "03cf73dedec6d504",
-            "testReach": true,
+            "testReach": null,
             "children": [],
             "id": "LoginScreen/exit-1",
             "kind": "outcome",
@@ -42,11 +42,11 @@
           {
             "source": {
               "file": "native/src/screens/LoginScreen.tsx",
-              "line": 29,
-              "endLine": 29
+              "line": 31,
+              "endLine": 31
             },
             "hash": "557f03b43e05d660",
-            "testReach": true,
+            "testReach": null,
             "children": [],
             "id": "LoginScreen/exit-2",
             "kind": "outcome",
@@ -57,11 +57,11 @@
           {
             "source": {
               "file": "native/src/session/Session.tsx",
-              "line": 60,
-              "endLine": 60
+              "line": 64,
+              "endLine": 68
             },
-            "hash": "8c9ed06caa0a625f",
-            "testReach": true,
+            "hash": "382f6b4c95cf5ab5",
+            "testReach": null,
             "children": [
               {
                 "source": {
@@ -69,8 +69,8 @@
                   "line": 14,
                   "endLine": 25
                 },
-                "hash": "37ff3af349f7e9b1",
-                "testReach": true,
+                "hash": "32709f741ea511ad",
+                "testReach": null,
                 "children": [
                   {
                     "source": {
@@ -79,7 +79,7 @@
                       "endLine": 20
                     },
                     "hash": "894034d8d92de7df",
-                    "testReach": true,
+                    "testReach": null,
                     "children": [],
                     "id": "signIn/exit-1",
                     "kind": "outcome",
@@ -94,7 +94,7 @@
                       "endLine": 21
                     },
                     "hash": "4da2b8e54b3a1942",
-                    "testReach": true,
+                    "testReach": null,
                     "children": [],
                     "id": "signIn/exit-2",
                     "kind": "outcome",
@@ -108,12 +108,12 @@
                       "line": 22,
                       "endLine": 22
                     },
-                    "hash": "36f1a0a3d894ecd0",
-                    "testReach": true,
+                    "hash": "4078a9f2298d1168",
+                    "testReach": null,
                     "children": [],
                     "id": "signIn/exit-3",
                     "kind": "outcome",
-                    "label": "Show the server's message",
+                    "label": "Show a plain message, never the sign-in service's own words",
                     "outcome": "error",
                     "edgeLabel": "any other error"
                   }
@@ -129,10 +129,10 @@
                 "source": {
                   "file": "native/src/session/Session.tsx",
                   "line": 34,
-                  "endLine": 39
+                  "endLine": 40
                 },
-                "hash": "5080b93f98f917c0",
-                "testReach": true,
+                "hash": "cc998ef873c3be70",
+                "testReach": null,
                 "children": [
                   {
                     "source": {
@@ -141,7 +141,7 @@
                       "endLine": 62
                     },
                     "hash": "8b66b67427529006",
-                    "testReach": true,
+                    "testReach": null,
                     "children": [
                       {
                         "source": {
@@ -150,7 +150,7 @@
                           "endLine": 52
                         },
                         "hash": "5d46e7b216283a37",
-                        "testReach": true,
+                        "testReach": null,
                         "children": [],
                         "id": "loadMe/exit-1",
                         "kind": "outcome",
@@ -165,7 +165,7 @@
                           "endLine": 57
                         },
                         "hash": "8ab186da3ee0a6a4",
-                        "testReach": true,
+                        "testReach": null,
                         "children": [],
                         "id": "loadMe/exit-2",
                         "kind": "outcome",
@@ -185,10 +185,10 @@
                     "source": {
                       "file": "native/src/screens/Gate.tsx",
                       "line": 11,
-                      "endLine": 30
+                      "endLine": 32
                     },
-                    "hash": "c166a8f67d8914de",
-                    "testReach": true,
+                    "hash": "95dc5b705fc08fdb",
+                    "testReach": null,
                     "children": [
                       {
                         "source": {
@@ -197,7 +197,7 @@
                           "endLine": 12
                         },
                         "hash": "4fe54b3daa2e69e2",
-                        "testReach": true,
+                        "testReach": null,
                         "children": [
                           {
                             "source": {
@@ -206,7 +206,7 @@
                               "endLine": 11
                             },
                             "hash": "54dd6f417544477c",
-                            "testReach": true,
+                            "testReach": null,
                             "children": [],
                             "id": "StaffHome/exit-1",
                             "kind": "outcome",
@@ -231,11 +231,11 @@
                   {
                     "source": {
                       "file": "native/src/session/Session.tsx",
-                      "line": 38,
-                      "endLine": 38
+                      "line": 39,
+                      "endLine": 39
                     },
-                    "hash": "73362a1831c7cdd4",
-                    "testReach": true,
+                    "hash": "b876fb434d9ae975",
+                    "testReach": null,
                     "children": [],
                     "id": "boot/exit-1",
                     "kind": "outcome",
@@ -246,15 +246,30 @@
                 ],
                 "id": "boot",
                 "symbol": "boot",
-                "description": "Asks the server who this is and which gym they belong to. If that fails the app stays signed out and shows why.",
+                "description": "Asks the server who this is and which gym they belong to. If that fails the app stays signed out and shows why; the reason is returned (null when it worked).",
                 "layer": "client",
                 "kind": "step",
                 "label": "Load who signed in"
+              },
+              {
+                "source": {
+                  "file": "native/src/session/Session.tsx",
+                  "line": 67,
+                  "endLine": 67
+                },
+                "hash": "0aa81ea439638429",
+                "testReach": null,
+                "children": [],
+                "id": "signIn/exit-1#2",
+                "kind": "outcome",
+                "label": "Show why and let them try again",
+                "outcome": "error",
+                "edgeLabel": "loading who they are failed"
               }
             ],
             "id": "signIn#2",
             "symbol": "signIn",
-            "description": "Signs in with the server, then loads who the person is (their profile and gym) so the app can open.",
+            "description": "Signs in with the server, then loads who the person is (their profile and gym) so the app can open. If loading fails (for example the owner switched the login off) it throws the reason, so the sign-in screen shows it and lets them try again.",
             "layer": "client",
             "kind": "step",
             "label": "Start the sign-in"
@@ -283,20 +298,20 @@
       "root": {
         "source": {
           "file": "native/src/screens/LoginScreen.tsx",
-          "line": 18,
-          "endLine": 67
+          "line": 20,
+          "endLine": 70
         },
-        "hash": "af92f54a4494c8b3",
-        "testReach": true,
+        "hash": "d0d8fc76a4dacc09",
+        "testReach": null,
         "children": [
           {
             "source": {
               "file": "native/src/screens/LoginScreen.tsx",
-              "line": 28,
-              "endLine": 28
+              "line": 30,
+              "endLine": 30
             },
             "hash": "03cf73dedec6d504",
-            "testReach": true,
+            "testReach": null,
             "children": [],
             "id": "LoginScreen/exit-1",
             "kind": "outcome",
@@ -307,11 +322,11 @@
           {
             "source": {
               "file": "native/src/screens/LoginScreen.tsx",
-              "line": 29,
-              "endLine": 29
+              "line": 31,
+              "endLine": 31
             },
             "hash": "557f03b43e05d660",
-            "testReach": true,
+            "testReach": null,
             "children": [],
             "id": "LoginScreen/exit-2",
             "kind": "outcome",
@@ -322,11 +337,11 @@
           {
             "source": {
               "file": "native/src/session/Session.tsx",
-              "line": 60,
-              "endLine": 60
+              "line": 64,
+              "endLine": 68
             },
-            "hash": "8c9ed06caa0a625f",
-            "testReach": true,
+            "hash": "382f6b4c95cf5ab5",
+            "testReach": null,
             "children": [
               {
                 "source": {
@@ -334,8 +349,8 @@
                   "line": 14,
                   "endLine": 25
                 },
-                "hash": "37ff3af349f7e9b1",
-                "testReach": true,
+                "hash": "32709f741ea511ad",
+                "testReach": null,
                 "children": [
                   {
                     "source": {
@@ -344,7 +359,7 @@
                       "endLine": 20
                     },
                     "hash": "894034d8d92de7df",
-                    "testReach": true,
+                    "testReach": null,
                     "children": [],
                     "id": "signIn/exit-1",
                     "kind": "outcome",
@@ -359,7 +374,7 @@
                       "endLine": 21
                     },
                     "hash": "4da2b8e54b3a1942",
-                    "testReach": true,
+                    "testReach": null,
                     "children": [],
                     "id": "signIn/exit-2",
                     "kind": "outcome",
@@ -373,12 +388,12 @@
                       "line": 22,
                       "endLine": 22
                     },
-                    "hash": "36f1a0a3d894ecd0",
-                    "testReach": true,
+                    "hash": "4078a9f2298d1168",
+                    "testReach": null,
                     "children": [],
                     "id": "signIn/exit-3",
                     "kind": "outcome",
-                    "label": "Show the server's message",
+                    "label": "Show a plain message, never the sign-in service's own words",
                     "outcome": "error",
                     "edgeLabel": "any other error"
                   }
@@ -394,10 +409,10 @@
                 "source": {
                   "file": "native/src/session/Session.tsx",
                   "line": 34,
-                  "endLine": 39
+                  "endLine": 40
                 },
-                "hash": "5080b93f98f917c0",
-                "testReach": true,
+                "hash": "cc998ef873c3be70",
+                "testReach": null,
                 "children": [
                   {
                     "source": {
@@ -406,7 +421,7 @@
                       "endLine": 62
                     },
                     "hash": "8b66b67427529006",
-                    "testReach": true,
+                    "testReach": null,
                     "children": [
                       {
                         "source": {
@@ -415,7 +430,7 @@
                           "endLine": 52
                         },
                         "hash": "5d46e7b216283a37",
-                        "testReach": true,
+                        "testReach": null,
                         "children": [],
                         "id": "loadMe/exit-1",
                         "kind": "outcome",
@@ -430,7 +445,7 @@
                           "endLine": 57
                         },
                         "hash": "8ab186da3ee0a6a4",
-                        "testReach": true,
+                        "testReach": null,
                         "children": [],
                         "id": "loadMe/exit-2",
                         "kind": "outcome",
@@ -450,10 +465,10 @@
                     "source": {
                       "file": "native/src/screens/Gate.tsx",
                       "line": 11,
-                      "endLine": 30
+                      "endLine": 32
                     },
-                    "hash": "c166a8f67d8914de",
-                    "testReach": true,
+                    "hash": "95dc5b705fc08fdb",
+                    "testReach": null,
                     "children": [
                       {
                         "source": {
@@ -462,7 +477,7 @@
                           "endLine": 12
                         },
                         "hash": "4fe54b3daa2e69e2",
-                        "testReach": true,
+                        "testReach": null,
                         "children": [
                           {
                             "source": {
@@ -471,7 +486,7 @@
                               "endLine": 11
                             },
                             "hash": "54dd6f417544477c",
-                            "testReach": true,
+                            "testReach": null,
                             "children": [],
                             "id": "StaffHome/exit-1",
                             "kind": "outcome",
@@ -496,11 +511,11 @@
                   {
                     "source": {
                       "file": "native/src/session/Session.tsx",
-                      "line": 38,
-                      "endLine": 38
+                      "line": 39,
+                      "endLine": 39
                     },
-                    "hash": "73362a1831c7cdd4",
-                    "testReach": true,
+                    "hash": "b876fb434d9ae975",
+                    "testReach": null,
                     "children": [],
                     "id": "boot/exit-1",
                     "kind": "outcome",
@@ -511,15 +526,30 @@
                 ],
                 "id": "boot",
                 "symbol": "boot",
-                "description": "Asks the server who this is and which gym they belong to. If that fails the app stays signed out and shows why.",
+                "description": "Asks the server who this is and which gym they belong to. If that fails the app stays signed out and shows why; the reason is returned (null when it worked).",
                 "layer": "client",
                 "kind": "step",
                 "label": "Load who signed in"
+              },
+              {
+                "source": {
+                  "file": "native/src/session/Session.tsx",
+                  "line": 67,
+                  "endLine": 67
+                },
+                "hash": "0aa81ea439638429",
+                "testReach": null,
+                "children": [],
+                "id": "signIn/exit-1#2",
+                "kind": "outcome",
+                "label": "Show why and let them try again",
+                "outcome": "error",
+                "edgeLabel": "loading who they are failed"
               }
             ],
             "id": "signIn#2",
             "symbol": "signIn",
-            "description": "Signs in with the server, then loads who the person is (their profile and gym) so the app can open.",
+            "description": "Signs in with the server, then loads who the person is (their profile and gym) so the app can open. If loading fails (for example the owner switched the login off) it throws the reason, so the sign-in screen shows it and lets them try again.",
             "layer": "client",
             "kind": "step",
             "label": "Start the sign-in"
@@ -548,20 +578,20 @@
       "root": {
         "source": {
           "file": "native/src/screens/LoginScreen.tsx",
-          "line": 18,
-          "endLine": 67
+          "line": 20,
+          "endLine": 70
         },
-        "hash": "af92f54a4494c8b3",
-        "testReach": true,
+        "hash": "d0d8fc76a4dacc09",
+        "testReach": null,
         "children": [
           {
             "source": {
               "file": "native/src/screens/LoginScreen.tsx",
-              "line": 28,
-              "endLine": 28
+              "line": 30,
+              "endLine": 30
             },
             "hash": "03cf73dedec6d504",
-            "testReach": true,
+            "testReach": null,
             "children": [],
             "id": "LoginScreen/exit-1",
             "kind": "outcome",
@@ -572,11 +602,11 @@
           {
             "source": {
               "file": "native/src/screens/LoginScreen.tsx",
-              "line": 29,
-              "endLine": 29
+              "line": 31,
+              "endLine": 31
             },
             "hash": "557f03b43e05d660",
-            "testReach": true,
+            "testReach": null,
             "children": [],
             "id": "LoginScreen/exit-2",
             "kind": "outcome",
@@ -587,11 +617,11 @@
           {
             "source": {
               "file": "native/src/session/Session.tsx",
-              "line": 60,
-              "endLine": 60
+              "line": 64,
+              "endLine": 68
             },
-            "hash": "8c9ed06caa0a625f",
-            "testReach": true,
+            "hash": "382f6b4c95cf5ab5",
+            "testReach": null,
             "children": [
               {
                 "source": {
@@ -599,8 +629,8 @@
                   "line": 14,
                   "endLine": 25
                 },
-                "hash": "37ff3af349f7e9b1",
-                "testReach": true,
+                "hash": "32709f741ea511ad",
+                "testReach": null,
                 "children": [
                   {
                     "source": {
@@ -609,7 +639,7 @@
                       "endLine": 20
                     },
                     "hash": "894034d8d92de7df",
-                    "testReach": true,
+                    "testReach": null,
                     "children": [],
                     "id": "signIn/exit-1",
                     "kind": "outcome",
@@ -624,7 +654,7 @@
                       "endLine": 21
                     },
                     "hash": "4da2b8e54b3a1942",
-                    "testReach": true,
+                    "testReach": null,
                     "children": [],
                     "id": "signIn/exit-2",
                     "kind": "outcome",
@@ -638,12 +668,12 @@
                       "line": 22,
                       "endLine": 22
                     },
-                    "hash": "36f1a0a3d894ecd0",
-                    "testReach": true,
+                    "hash": "4078a9f2298d1168",
+                    "testReach": null,
                     "children": [],
                     "id": "signIn/exit-3",
                     "kind": "outcome",
-                    "label": "Show the server's message",
+                    "label": "Show a plain message, never the sign-in service's own words",
                     "outcome": "error",
                     "edgeLabel": "any other error"
                   }
@@ -659,10 +689,10 @@
                 "source": {
                   "file": "native/src/session/Session.tsx",
                   "line": 34,
-                  "endLine": 39
+                  "endLine": 40
                 },
-                "hash": "5080b93f98f917c0",
-                "testReach": true,
+                "hash": "cc998ef873c3be70",
+                "testReach": null,
                 "children": [
                   {
                     "source": {
@@ -671,7 +701,7 @@
                       "endLine": 62
                     },
                     "hash": "8b66b67427529006",
-                    "testReach": true,
+                    "testReach": null,
                     "children": [
                       {
                         "source": {
@@ -680,7 +710,7 @@
                           "endLine": 52
                         },
                         "hash": "5d46e7b216283a37",
-                        "testReach": true,
+                        "testReach": null,
                         "children": [],
                         "id": "loadMe/exit-1",
                         "kind": "outcome",
@@ -695,7 +725,7 @@
                           "endLine": 57
                         },
                         "hash": "8ab186da3ee0a6a4",
-                        "testReach": true,
+                        "testReach": null,
                         "children": [],
                         "id": "loadMe/exit-2",
                         "kind": "outcome",
@@ -715,28 +745,28 @@
                     "source": {
                       "file": "native/src/screens/Gate.tsx",
                       "line": 11,
-                      "endLine": 30
+                      "endLine": 32
                     },
-                    "hash": "c166a8f67d8914de",
-                    "testReach": true,
+                    "hash": "95dc5b705fc08fdb",
+                    "testReach": null,
                     "children": [
                       {
                         "source": {
                           "file": "native/src/app/(member)/_layout.tsx",
-                          "line": 49,
-                          "endLine": 52
+                          "line": 56,
+                          "endLine": 59
                         },
                         "hash": "0abbad04793cde1c",
-                        "testReach": true,
+                        "testReach": null,
                         "children": [
                           {
                             "source": {
                               "file": "native/src/app/(member)/_layout.tsx",
-                              "line": 51,
-                              "endLine": 51
+                              "line": 58,
+                              "endLine": 58
                             },
                             "hash": "09312f24ec4e824e",
-                            "testReach": true,
+                            "testReach": null,
                             "children": [],
                             "id": "MemberLayout/exit-1",
                             "kind": "outcome",
@@ -762,11 +792,11 @@
                   {
                     "source": {
                       "file": "native/src/session/Session.tsx",
-                      "line": 38,
-                      "endLine": 38
+                      "line": 39,
+                      "endLine": 39
                     },
-                    "hash": "73362a1831c7cdd4",
-                    "testReach": true,
+                    "hash": "b876fb434d9ae975",
+                    "testReach": null,
                     "children": [],
                     "id": "boot/exit-1",
                     "kind": "outcome",
@@ -777,15 +807,30 @@
                 ],
                 "id": "boot",
                 "symbol": "boot",
-                "description": "Asks the server who this is and which gym they belong to. If that fails the app stays signed out and shows why.",
+                "description": "Asks the server who this is and which gym they belong to. If that fails the app stays signed out and shows why; the reason is returned (null when it worked).",
                 "layer": "client",
                 "kind": "step",
                 "label": "Load who signed in"
+              },
+              {
+                "source": {
+                  "file": "native/src/session/Session.tsx",
+                  "line": 67,
+                  "endLine": 67
+                },
+                "hash": "0aa81ea439638429",
+                "testReach": null,
+                "children": [],
+                "id": "signIn/exit-1#2",
+                "kind": "outcome",
+                "label": "Show why and let them try again",
+                "outcome": "error",
+                "edgeLabel": "loading who they are failed"
               }
             ],
             "id": "signIn#2",
             "symbol": "signIn",
-            "description": "Signs in with the server, then loads who the person is (their profile and gym) so the app can open.",
+            "description": "Signs in with the server, then loads who the person is (their profile and gym) so the app can open. If loading fails (for example the owner switched the login off) it throws the reason, so the sign-in screen shows it and lets them try again.",
             "layer": "client",
             "kind": "step",
             "label": "Start the sign-in"

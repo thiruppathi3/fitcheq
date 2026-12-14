@@ -24,8 +24,8 @@
         "symbol": "useChangePassword → start",
         "source": {
           "file": "native/src/screens/staff/StaffShell.tsx",
-          "line": 73,
-          "endLine": 73
+          "line": 76,
+          "endLine": 76
         },
         "children": [
           {
@@ -169,8 +169,8 @@
         "symbol": "useChangePassword → start",
         "source": {
           "file": "native/src/screens/staff/StaffShell.tsx",
-          "line": 73,
-          "endLine": 73
+          "line": 76,
+          "endLine": 76
         },
         "children": [
           {
@@ -314,8 +314,8 @@
         "symbol": "useChangePassword → start",
         "source": {
           "file": "native/src/screens/member/GymScreen.tsx",
-          "line": 136,
-          "endLine": 136
+          "line": 72,
+          "endLine": 72
         },
         "children": [
           {
@@ -459,8 +459,8 @@
         "symbol": "signOut",
         "source": {
           "file": "native/src/screens/staff/StaffShell.tsx",
-          "line": 73,
-          "endLine": 73
+          "line": 76,
+          "endLine": 76
         },
         "children": [
           {
@@ -471,8 +471,8 @@
             "layer": "auth",
             "source": {
               "file": "native/src/session/Session.tsx",
-              "line": 62,
-              "endLine": 64
+              "line": 70,
+              "endLine": 72
             },
             "children": [
               {
@@ -483,8 +483,8 @@
                 "edgeLabel": "sample data",
                 "source": {
                   "file": "native/src/session/Session.tsx",
-                  "line": 63,
-                  "endLine": 63
+                  "line": 71,
+                  "endLine": 71
                 },
                 "children": [],
                 "hash": "6d9686d7171d7b64"
@@ -497,8 +497,8 @@
                 "edgeLabel": "signed in for real",
                 "source": {
                   "file": "native/src/session/Session.tsx",
-                  "line": 64,
-                  "endLine": 64
+                  "line": 72,
+                  "endLine": 72
                 },
                 "children": [],
                 "hash": "ce060182c058ffce"
@@ -528,8 +528,8 @@
         "symbol": "signOut",
         "source": {
           "file": "native/src/screens/staff/StaffShell.tsx",
-          "line": 73,
-          "endLine": 73
+          "line": 76,
+          "endLine": 76
         },
         "children": [
           {
@@ -540,8 +540,8 @@
             "layer": "auth",
             "source": {
               "file": "native/src/session/Session.tsx",
-              "line": 62,
-              "endLine": 64
+              "line": 70,
+              "endLine": 72
             },
             "children": [
               {
@@ -552,8 +552,8 @@
                 "edgeLabel": "sample data",
                 "source": {
                   "file": "native/src/session/Session.tsx",
-                  "line": 63,
-                  "endLine": 63
+                  "line": 71,
+                  "endLine": 71
                 },
                 "children": [],
                 "hash": "6d9686d7171d7b64"
@@ -566,8 +566,8 @@
                 "edgeLabel": "signed in for real",
                 "source": {
                   "file": "native/src/session/Session.tsx",
-                  "line": 64,
-                  "endLine": 64
+                  "line": 72,
+                  "endLine": 72
                 },
                 "children": [],
                 "hash": "ce060182c058ffce"
@@ -597,8 +597,8 @@
         "symbol": "signOut",
         "source": {
           "file": "native/src/screens/member/GymScreen.tsx",
-          "line": 137,
-          "endLine": 137
+          "line": 73,
+          "endLine": 73
         },
         "children": [
           {
@@ -609,8 +609,8 @@
             "layer": "auth",
             "source": {
               "file": "native/src/session/Session.tsx",
-              "line": 62,
-              "endLine": 64
+              "line": 70,
+              "endLine": 72
             },
             "children": [
               {
@@ -621,8 +621,8 @@
                 "edgeLabel": "sample data",
                 "source": {
                   "file": "native/src/session/Session.tsx",
-                  "line": 63,
-                  "endLine": 63
+                  "line": 71,
+                  "endLine": 71
                 },
                 "children": [],
                 "hash": "6d9686d7171d7b64"
@@ -635,8 +635,8 @@
                 "edgeLabel": "signed in for real",
                 "source": {
                   "file": "native/src/session/Session.tsx",
-                  "line": 64,
-                  "endLine": 64
+                  "line": 72,
+                  "endLine": 72
                 },
                 "children": [],
                 "hash": "ce060182c058ffce"
@@ -772,8 +772,8 @@
                                 "symbol": "showCredentials",
                                 "source": {
                                   "file": "native/src/screens/staff/member/MemberPage.tsx",
-                                  "line": 91,
-                                  "endLine": 91
+                                  "line": 94,
+                                  "endLine": 94
                                 },
                                 "children": [],
                                 "hash": "35754627b172216f"

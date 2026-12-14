@@ -26,8 +26,8 @@
         "symbol": "GymProfileScreen → save",
         "source": {
           "file": "native/src/screens/staff/GymProfileScreen.tsx",
-          "line": 75,
-          "endLine": 75
+          "line": 90,
+          "endLine": 90
         },
         "children": [
           {
@@ -38,8 +38,8 @@
             "layer": "client",
             "source": {
               "file": "native/src/screens/staff/GymProfileScreen.tsx",
-              "line": 53,
-              "endLine": 56
+              "line": 62,
+              "endLine": 65
             },
             "children": [
               {
@@ -50,8 +50,8 @@
                 "edgeLabel": "name or hours wrong",
                 "source": {
                   "file": "native/src/screens/staff/GymProfileScreen.tsx",
-                  "line": 54,
-                  "endLine": 54
+                  "line": 63,
+                  "endLine": 63
                 },
                 "children": [],
                 "hash": "913a2f33752d9906"
@@ -77,8 +77,8 @@
                     "edgeLabel": "refused or failed",
                     "source": {
                       "file": "native/src/screens/staff/GymProfileScreen.tsx",
-                      "line": 59,
-                      "endLine": 59
+                      "line": 68,
+                      "endLine": 68
                     },
                     "children": [],
                     "hash": "70e67836a41fc429"
@@ -91,8 +91,8 @@
                     "edgeLabel": "saved",
                     "source": {
                       "file": "native/src/screens/staff/GymProfileScreen.tsx",
-                      "line": 59,
-                      "endLine": 59
+                      "line": 68,
+                      "endLine": 68
                     },
                     "children": [],
                     "hash": "70e67836a41fc429"

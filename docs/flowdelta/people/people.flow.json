@@ -28,8 +28,8 @@
         "symbol": "MemberPage → setOpen(edit)",
         "source": {
           "file": "native/src/screens/staff/member/MemberPage.tsx",
-          "line": 72,
-          "endLine": 72
+          "line": 74,
+          "endLine": 74
         },
         "children": [
           {
@@ -175,8 +175,8 @@
         "symbol": "TrainersScreen → setOpen(add)",
         "source": {
           "file": "native/src/screens/staff/TrainersScreen.tsx",
-          "line": 40,
-          "endLine": 40
+          "line": 42,
+          "endLine": 42
         },
         "children": [
           {
@@ -322,8 +322,8 @@
         "symbol": "TrainersScreen → setOpen(edit)",
         "source": {
           "file": "native/src/screens/staff/TrainersScreen.tsx",
-          "line": 62,
-          "endLine": 62
+          "line": 66,
+          "endLine": 66
         },
         "children": [
           {
@@ -467,8 +467,8 @@
             "layer": "api",
             "source": {
               "file": "native/src/screens/staff/member/MemberPage.tsx",
-              "line": 50,
-              "endLine": 52
+              "line": 52,
+              "endLine": 54
             },
             "children": [
               {
@@ -492,8 +492,8 @@
                     "edgeLabel": "refused or failed",
                     "source": {
                       "file": "native/src/screens/staff/member/MemberPage.tsx",
-                      "line": 50,
-                      "endLine": 52
+                      "line": 52,
+                      "endLine": 54
                     },
                     "children": [],
                     "hash": "2859d2110b06626e"
@@ -506,8 +506,8 @@
                     "edgeLabel": "switched",
                     "source": {
                       "file": "native/src/screens/staff/member/MemberPage.tsx",
-                      "line": 52,
-                      "endLine": 52
+                      "line": 54,
+                      "endLine": 54
                     },
                     "children": [],
                     "hash": "7a7a3a1a51cd0b68"
@@ -543,8 +543,8 @@
         "symbol": "onToggle",
         "source": {
           "file": "native/src/screens/staff/TrainersScreen.tsx",
-          "line": 64,
-          "endLine": 64
+          "line": 68,
+          "endLine": 68
         },
         "children": [
           {
@@ -555,8 +555,8 @@
             "layer": "api",
             "source": {
               "file": "native/src/screens/staff/TrainersScreen.tsx",
-              "line": 27,
-              "endLine": 29
+              "line": 29,
+              "endLine": 31
             },
             "children": [
               {
@@ -580,8 +580,8 @@
                     "edgeLabel": "refused or failed",
                     "source": {
                       "file": "native/src/screens/staff/TrainersScreen.tsx",
-                      "line": 27,
-                      "endLine": 29
+                      "line": 29,
+                      "endLine": 31
                     },
                     "children": [],
                     "hash": "1ee8dc46c711dd0c"
@@ -594,8 +594,8 @@
                     "edgeLabel": "switched",
                     "source": {
                       "file": "native/src/screens/staff/TrainersScreen.tsx",
-                      "line": 29,
-                      "endLine": 29
+                      "line": 31,
+                      "endLine": 31
                     },
                     "children": [],
                     "hash": "5fc84265e9ffc9f1"
@@ -709,8 +709,8 @@
                         "edgeLabel": "removed",
                         "source": {
                           "file": "native/src/screens/staff/member/MemberPage.tsx",
-                          "line": 94,
-                          "endLine": 94
+                          "line": 98,
+                          "endLine": 98
                         },
                         "children": [],
                         "hash": "4d3fe90d6521583f"
@@ -748,8 +748,8 @@
         "symbol": "onRemove",
         "source": {
           "file": "native/src/screens/staff/TrainersScreen.tsx",
-          "line": 65,
-          "endLine": 65
+          "line": 69,
+          "endLine": 69
         },
         "children": [
           {
@@ -825,8 +825,8 @@
                         "edgeLabel": "removed",
                         "source": {
                           "file": "native/src/screens/staff/TrainersScreen.tsx",
-                          "line": 75,
-                          "endLine": 75
+                          "line": 80,
+                          "endLine": 80
                         },
                         "children": [],
                         "hash": "18d4f11fdc71c7e8"
@@ -865,8 +865,8 @@
         "symbol": "MemberPage → setOpen(body)",
         "source": {
           "file": "native/src/screens/staff/member/MemberPage.tsx",
-          "line": 71,
-          "endLine": 71
+          "line": 73,
+          "endLine": 73
         },
         "children": [
           {
@@ -983,8 +983,8 @@
         "symbol": "MemberPage → setOpen(body)",
         "source": {
           "file": "native/src/screens/staff/member/MemberPage.tsx",
-          "line": 71,
-          "endLine": 71
+          "line": 73,
+          "endLine": 73
         },
         "children": [
           {
