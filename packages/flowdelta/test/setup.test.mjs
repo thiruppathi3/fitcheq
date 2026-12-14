@@ -11,12 +11,14 @@ const sh = (cwd, cmd, args) => spawnSync(cmd, args, { cwd, encoding: 'utf8' });
 const run = (dir, ...extra) => sh(dir, 'node', [setup, '--root', dir, ...extra]);
 const project = () => { const d = mkdtempSync(join(tmpdir(), 'flowdelta-setup-')); sh(d, 'git', ['init', '-q']); return d; };
 
-test('--check reports what is missing, changes nothing, and exits 1', () => {
+test('--check reports what is missing, changes nothing, and exits 1; the commit hook is not part of it unless asked for', () => {
   const d = project();
   try {
     const r = run(d, '--check');
     assert.equal(r.status, 1);
-    assert.match(r.stdout, /MISSING\s+commit hook/);
+    assert.doesNotMatch(r.stdout, /MISSING\s+commit hook/);          // opt-in: a project that has no hook is not told it is missing one
+    assert.match(r.stdout, /skipped\s+commit hook/);
+    assert.match(run(d, '--check', '--hooks').stdout, /MISSING\s+commit hook/);
     assert.match(r.stdout, /MISSING\s+agent guard/);
     assert.match(r.stdout, /MISSING\s+skills/);
     assert.ok(!existsSync(join(d, '.githooks')) && !existsSync(join(d, '.claude')));
@@ -24,14 +26,13 @@ test('--check reports what is missing, changes nothing, and exits 1', () => {
   } finally { rmSync(d, { recursive: true, force: true }); }
 });
 
-test('setup fixes all three, then --check passes, and running it again changes nothing', () => {
+test('setup installs the guard and the skills but NOT the commit hook; --check passes, and running it again changes nothing', () => {
   const d = project();
   try {
     const r = run(d);
     assert.equal(r.status, 0, r.stdout + r.stderr);
-    assert.equal(sh(d, 'git', ['config', '--get', 'core.hooksPath']).stdout.trim(), '.githooks');
-    assert.ok(statSync(join(d, '.githooks/pre-commit')).mode & 0o111, 'the hook is executable');
-    assert.match(readFileSync(join(d, '.githooks/pre-commit'), 'utf8'), /npm run --silent flowdelta:check/);
+    assert.equal(sh(d, 'git', ['config', '--get', 'core.hooksPath']).stdout.trim(), '', 'git config is left alone');
+    assert.ok(!existsSync(join(d, '.githooks')), 'no hook file is created');
     const s = JSON.parse(readFileSync(join(d, '.claude/settings.json'), 'utf8'));
     assert.equal(s.hooks.PreToolUse.length, 1);
     assert.equal(s.hooks.PreToolUse[0].matcher, 'Bash');
@@ -44,11 +45,36 @@ test('setup fixes all three, then --check passes, and running it again changes n
   } finally { rmSync(d, { recursive: true, force: true }); }
 });
 
+test('--hooks installs the commit hook (executable, pointed at by core.hooksPath), --check --hooks then passes, and it is idempotent', () => {
+  const d = project();
+  try {
+    const r = run(d, '--hooks');
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.equal(sh(d, 'git', ['config', '--get', 'core.hooksPath']).stdout.trim(), '.githooks');
+    assert.ok(statSync(join(d, '.githooks/pre-commit')).mode & 0o111, 'the hook is executable');
+    assert.match(readFileSync(join(d, '.githooks/pre-commit'), 'utf8'), /npm run --silent flowdelta:check/);
+    assert.equal(run(d, '--check', '--hooks').status, 0);
+    assert.equal(run(d, '--hooks').status, 0);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test('plain setup does not bring the hook back after it was removed', () => {
+  const d = project();
+  try {
+    assert.equal(run(d, '--hooks').status, 0);
+    rmSync(join(d, '.githooks'), { recursive: true, force: true }); sh(d, 'git', ['config', '--unset', 'core.hooksPath']);
+    assert.equal(run(d).status, 0);
+    assert.ok(!existsSync(join(d, '.githooks')), 'still no hook');
+    assert.equal(sh(d, 'git', ['config', '--get', 'core.hooksPath']).stdout.trim(), '');
+    assert.equal(run(d, '--check').status, 0);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
 test('the installed hook really blocks a commit when its check fails, and allows one when it passes', () => {
   const d = project();
   try {
     sh(d, 'git', ['config', 'user.email', 't@example.com']); sh(d, 'git', ['config', 'user.name', 't']);
-    assert.equal(run(d, '--check-cmd', 'false').status, 0);
+    assert.equal(run(d, '--hooks', '--check-cmd', 'false').status, 0);
     writeFileSync(join(d, 'a.txt'), 'x'); sh(d, 'git', ['add', '.']);
     assert.notEqual(sh(d, 'git', ['commit', '-q', '-m', 'x']).status, 0, 'blocked');
     assert.equal(sh(d, 'git', ['commit', '-q', '--no-verify', '-m', 'x']).status, 0, 'a person can still skip it themselves');
@@ -75,10 +101,10 @@ test('existing settings are kept; an unreadable settings file is not overwritten
   } finally { rmSync(d, { recursive: true, force: true }); }
 });
 
-test('outside a git repository the hook cannot be set up, and it says so', () => {
+test('outside a git repository the hook cannot be set up (when asked for), and it says so', () => {
   const d = mkdtempSync(join(tmpdir(), 'flowdelta-nogit-'));
   try {
-    const r = run(d, '--check');
+    const r = run(d, '--check', '--hooks');
     assert.equal(r.status, 1);
     assert.match(r.stdout, /not a git repository/);
   } finally { rmSync(d, { recursive: true, force: true }); }

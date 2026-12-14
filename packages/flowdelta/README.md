@@ -72,13 +72,16 @@ The schemas are closed (`additionalProperties: false`) and versioned (`schemaVer
 ```bash
 node scripts/setup.mjs --root <project>            # fix what is missing
 node scripts/setup.mjs --root <project> --check    # change nothing; exit 1 if anything is missing
+node scripts/setup.mjs --root <project> --hooks    # also install the optional git pre-commit hook
 ```
-It makes sure three things are in place in the project:
-1. **The git pre-commit hook**, which runs the map check before every commit (`.githooks/pre-commit`, with `core.hooksPath` pointing at it). It is a setting of each clone, so everyone who clones the project runs setup once.
-2. **The agent guard**, a Claude Code hook in `.claude/settings.json` (`scripts/guard-commit.mjs`) that refuses `git commit --no-verify`, `-n`, and changes to `core.hooksPath` when an agent tries them. It does not affect a person's own terminal. It is a guard rail against shortcuts, not a security boundary.
-3. **The skills**, copied to where agents read them.
+It makes sure two things are in place in the project:
+1. **The agent guard**, a Claude Code hook in `.claude/settings.json` (`scripts/guard-commit.mjs`) that refuses `git commit --no-verify`, `-n`, and changes to `core.hooksPath` when an agent tries them. It does not affect a person's own terminal. It is a guard rail against shortcuts, not a security boundary.
+2. **The skills**, copied to where agents read them.
 
-The skills run `setup --check` before they start. The two that write (author and sync) stop until it passes, and the review skill, which is read-only, reports it as a finding. CI is the real backstop: it runs the same map check for commits that skipped the hook.
+And, **only if you pass `--hooks`**, a third:
+3. **The git pre-commit hook**, which runs the map check before every commit (`.githooks/pre-commit`, with `core.hooksPath` pointing at it). It is **opt-in and off by default**: plain setup never installs it, and `--check` does not report it missing, so a project that does not want a commit hook is never given one. It is a setting of each clone, so if you want it, everyone who clones the project runs `setup --hooks` once.
+
+The skills run `setup --check` before they start. The two that write (author and sync) stop until it passes, and the review skill, which is read-only, reports it as a finding. CI is the real backstop: it runs the same map check for commits that skipped a hook.
 
 ## Lint
 ESLint rules for tagged code: size ceilings on `@step` functions and vague names on `@step` and `@flow` functions. They read the limits from the `lint` section of the config and report warnings. See [Lint in the guide](docs/PARADIGM.md#lint).
@@ -98,7 +101,7 @@ The module must not know which project hosts it. `scripts/check-portable.mjs --r
 
 ## Integration steps
 The tool is not published yet, so today it is a folder you copy in (`packages/flowdelta/`) and run with `node scripts/<name>.mjs` (or npm scripts that wrap them).
-1. Run **setup** (above): the commit hook, the agent guard and the skills. This comes first.
+1. Run **setup** (above): the agent guard and the skills (add `--hooks` if you want the optional commit hook). This comes first.
 2. Fill in `flowdelta.config.json` (sources, actors, layers, entities, `layout`, `overviewPage`, `coverage`).
 3. Tag entry points (`@flow`, `@feature`, `@actor`, `@trigger`) and key steps (`@step`), or hand-write maps in the maps folder.
 4. `extract.mjs` reads tags, `sync.mjs` writes the pages and the whole-application page and files the maps, `check.mjs` verifies them, `gaps.mjs` lists code no flow covers.
@@ -139,7 +142,7 @@ node scripts/check.mjs --dir docs/flowdelta --root .     # exit 1 and a list of 
 node scripts/sync.mjs  --dir docs/flowdelta --root .     # re-render the pages
 node scripts/sync.mjs  --dir docs/flowdelta --root . --accept-hashes   # after confirming the map still describes the changed code
 ```
-Three layers keep it honest: a **git pre-commit hook** (`.githooks/pre-commit`, enabled per clone), the same check in **CI**, and an **agent skill** (`flowdelta-sync`) that tells an agent how to review a stale step and update the map. Optionally add a Claude Code hook that runs the check before any `git commit`:
+Three layers keep it honest: an optional **git pre-commit hook** (`.githooks/pre-commit`, opt-in with `setup --hooks`, enabled per clone), the same check in **CI**, and an **agent skill** (`flowdelta-sync`) that tells an agent how to review a stale step and update the map. Optionally add a Claude Code hook that runs the check before any `git commit`:
 ```json
 { "hooks": { "PreToolUse": [ { "matcher": "Bash", "hooks": [ { "type": "command", "command": "case \"$CLAUDE_TOOL_INPUT\" in *'git commit'*) npm run --silent flowdelta:check ;; esac" } ] } ] } }
 ```

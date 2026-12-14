@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-// Usage: node setup.mjs [--root .] [--check] [--hooks-dir .githooks] [--check-cmd "npm run --silent flowdelta:check"] [--settings .claude/settings.json] [--skills-to .claude/skills]
-// The first step of using flowdelta in a project. It makes sure three things are in place, and fixes what is missing:
-//   1. the git pre-commit hook, which runs the flow-map check before every commit (a hook file in --hooks-dir, and git's core.hooksPath pointing at it)
-//   2. the Claude Code guard, which stops an agent from skipping that hook with `git commit --no-verify` (an entry in .claude/settings.json)
-//   3. the flowdelta skills, copied into the folder an agent reads skills from
+// Usage: node setup.mjs [--root .] [--check] [--hooks] [--hooks-dir .githooks] [--check-cmd "npm run --silent flowdelta:check"] [--settings .claude/settings.json] [--skills-to .claude/skills]
+// The first step of using flowdelta in a project. It makes sure these are in place, and fixes what is missing:
+//   1. the Claude Code guard, which stops an agent from skipping a pre-commit check with `git commit --no-verify` (an entry in .claude/settings.json)
+//   2. the flowdelta skills, copied into the folder an agent reads skills from
+//   3. only with --hooks: the git pre-commit hook, which runs the flow-map check before every commit (a hook file in --hooks-dir, and git's core.hooksPath
+//      pointing at it). It is OFF by default: a project that does not want a commit hook is never given one, and --check does not report it missing.
 // With --check it changes nothing, prints what is missing, and exits 1 if anything is. The skills run it before they start.
 import { chmodSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
@@ -14,6 +15,7 @@ const args = process.argv.slice(2);
 const opt = (name, dflt) => (args.includes(name) ? args[args.indexOf(name) + 1] : dflt);
 const root = resolve(opt('--root', '.'));
 const checkOnly = args.includes('--check');
+const withHook = args.includes('--hooks');            // the git pre-commit hook is opt-in
 const hooksDir = opt('--hooks-dir', '.githooks');
 const checkCmd = opt('--check-cmd', 'npm run --silent flowdelta:check');
 const settingsFile = join(root, opt('--settings', '.claude/settings.json'));
@@ -27,7 +29,7 @@ const git = (...a) => spawnSync('git', a, { cwd: root, encoding: 'utf8' });
 const hookFile = join(root, hooksDir, 'pre-commit');
 const TEMPLATE = `#!/bin/sh
 # Blocks a commit when a committed flow map no longer matches the code behind it.
-# Enable once per clone: node <flowdelta>/scripts/setup.mjs
+# Enable once per clone: node <flowdelta>/scripts/setup.mjs --hooks
 if ! ${checkCmd}; then
   echo ""
   echo "Commit blocked: update the flow map first (see the flowdelta-sync skill), or skip once with: git commit --no-verify"
@@ -41,8 +43,7 @@ function readSettings() {
 }
 const hasGuard = (s) => (s?.hooks?.PreToolUse || []).some((g) => /Bash/.test(g.matcher || '') && (g.hooks || []).some((h) => /guard-commit\.mjs/.test(h.command || '')));
 
-const items = [
-  {
+const hookItem = {
     name: 'commit hook',
     state() {
       if (git('rev-parse', '--is-inside-work-tree').stdout.trim() !== 'true') return { ok: false, why: 'this folder is not a git repository', fixable: false };
@@ -57,7 +58,9 @@ const items = [
       chmodSync(hookFile, 0o755);
       git('config', 'core.hooksPath', hooksDir);
     },
-  },
+};
+
+const items = [
   {
     name: 'agent guard',
     state() {
@@ -82,10 +85,12 @@ const items = [
     },
     fix() { spawnSync('node', [join(here, 'install-skills.mjs'), '--to', join(root, skillsTo)], { encoding: 'utf8' }); },
   },
+  ...(withHook ? [hookItem] : []),
 ];
 
 let missing = 0;
 console.log('flowdelta setup' + (checkOnly ? ' (check only)' : ''));
+if (!withHook) console.log('  skipped  commit hook   opt-in: pass --hooks to install the git pre-commit hook');
 for (const it of items) {
   let s = it.state();
   if (!s.ok && !checkOnly && s.fixable !== false) { it.fix(); const was = s.why; s = it.state(); console.log(`  ${s.ok ? 'fixed  ' : 'FAILED '}  ${it.name.padEnd(12)} ${s.ok ? `${was} -> ${s.why}` : s.why}`); if (!s.ok) missing++; continue; }
