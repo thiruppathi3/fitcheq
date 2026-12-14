@@ -62,3 +62,6 @@ ul.next i{color:var(--mut);font-style:normal}
 .delta{padding:4px 10px;border-radius:12px;background:#f1f3f4;font-weight:700}.delta.up{background:#e6f4ea;color:#188038}.delta.down{background:#fce8e6;color:#c5221f}
 aside{position:relative}.sideclose{position:absolute;top:8px;right:10px;border:0;background:none;font-size:15px;padding:2px 6px;color:var(--mut)}aside h2{padding-right:26px}
 aside .back{margin:0 0 8px;padding:6px 8px;background:#e0f7fa;border-radius:6px}
+header button.back-btn{background:#00838f;border-color:#00838f;color:#fff;font-weight:600;box-shadow:0 1px 4px rgba(0,131,143,.45)}header button.back-btn:hover{background:#006b78}header button.back-btn b{font-family:ui-monospace,monospace;font-weight:600}
+aside .back{border-left:4px solid #00838f;background:#e0f7fa;padding:8px 10px;font-size:14px}
+#ctx button.go{color:#00636e}#ctx button.go b{font-weight:600}

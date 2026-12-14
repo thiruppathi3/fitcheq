@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased
-- Whole-application page: following a portal can now be undone. The target flow's side panel has **◂ Back to <the portal>** (it chains across several jumps), and a flow that portals point to lists **Called from**, every portal that continues in it, each one clickable.
+- Whole-application page: a portal can be followed with a right-click (**Go to flow**), and the way back is a teal **◂ Back to <portal>** button in the top bar (always visible), the key **B**, or **◂ Back** in the right-click menu; the side panel banner is stronger. (Earlier the same day: following a portal can now be undone.) The target flow's side panel has **◂ Back to <the portal>** (it chains across several jumps), and a flow that portals point to lists **Called from**, every portal that continues in it, each one clickable.
 - Setup: the git pre-commit hook is now opt-in. `setup` installs only the agent guard and the skills; `setup --hooks` also installs the hook. Plain `setup` and `setup --check` never create, require or report the hook, so a project that removed it is not given it back. The author and review skills no longer ask for it.
 - Docs: `docs/VIEWER.md` explains actor, feature, flow, step, outcome, portal and layer, the shapes, the colour codes (layers, outcomes, tests, changes) and the controls; the README has a short glossary, an up-to-date status and integration steps.
 - The tool manages the maps folder: config `layout` (`by-feature`, the default, or `flat`). `sync` moves each map and its page into a folder named after its feature and prunes empty folders; `check` reports a misplaced map and the place it belongs.

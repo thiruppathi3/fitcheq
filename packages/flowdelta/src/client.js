@@ -202,16 +202,29 @@
     document.querySelectorAll('.pane').forEach((p) => p.scrollTo(0, 0));
   }
   const inView = (id) => { let hit = false; walk(viewRoot(), (n) => { if (n.id === id) hit = true; }); return hit; };
+  // follow a portal: remember where from, so "Back" can return to that exact step
+  function followPortal(fromId, toId) {
+    if (fromId) st.back.push({ from: fromId, to: toId });
+    if (!inView(toId)) { st.rootId = null; st.expanded = defaultExpanded(); }
+    st.expanded.add(toId); go(toId);
+  }
+  function goBack() { const b = st.back.pop(); if (b) go(b.from); else render(); }
+  const backNode = () => (st.back.length ? find(st.back.at(-1).from) : null);
   function hideMenu() { const m = document.getElementById('ctx'); if (m) m.remove(); }
   function showMenu(x, y, id) {
     hideMenu();
     const n = find(id), m = document.createElement('div'); m.id = 'ctx'; m.setAttribute('role', 'menu');
     const here = id === viewRoot().id;
-    m.innerHTML = (n.children.length && !here ? `<button role="menuitem" data-act="root">Show flow from here</button>` : '')
-      + (st.rootId ? `<button role="menuitem" data-act="whole">Show entire view</button>` : '')
-      + (!(n.children.length && !here) && !st.rootId ? `<button role="menuitem" disabled>Nothing below this step</button>` : '');
-    m.style.left = Math.min(x, innerWidth - 220) + 'px'; m.style.top = Math.min(y, innerHeight - 90) + 'px';
-    m.onclick = (ev) => { const a = ev.target.dataset && ev.target.dataset.act; hideMenu(); if (a === 'root') setRoot(id); if (a === 'whole') setRoot(null); };
+    const target = n.jump ? find(n.jump) : null, from = backNode();
+    const items = [
+      target ? `<button role="menuitem" data-act="jump" class="go">Go to flow: <b>${esc(target.label)}</b> ▸</button>` : '',
+      from ? `<button role="menuitem" data-act="back" class="go">◂ Back to <b>${esc(nameOf(from))}</b></button>` : '',
+      n.children.length && !here ? `<button role="menuitem" data-act="root">Show flow from here</button>` : '',
+      st.rootId ? `<button role="menuitem" data-act="whole">Show entire view</button>` : '',
+    ].filter(Boolean);
+    m.innerHTML = items.length ? items.join('') : `<button role="menuitem" disabled>Nothing below this step</button>`;
+    m.style.left = Math.min(x, innerWidth - 300) + 'px'; m.style.top = Math.min(y, innerHeight - 140) + 'px';
+    m.onclick = (ev) => { const b = ev.target.closest('button'), a = b && b.dataset.act; hideMenu(); if (a === 'root') setRoot(id); if (a === 'whole') setRoot(null); if (a === 'jump') followPortal(id, n.jump); if (a === 'back') goBack(); };
     document.body.appendChild(m);
   }
 
@@ -297,6 +310,7 @@
         <span class="spacer"></span>
         ${hasDiff ? `<span class="seg"><button id="vMap" class="${dv ? '' : 'on'}">Map</button><button id="vDiff" class="${dv ? 'on' : ''}">Diff</button></span>` : ''}
         ${dv ? '<button id="bFocus" title="Open only the changed area">Focus changes</button>' : ''}
+        ${OV && backNode() ? `<button id="bBack" class="back-btn" title="Return to the portal you came from (key B)">◂ Back to <b>${esc(nameOf(backNode()))}</b></button>` : ''}
         ${OV && st.rootId ? '<button id="bWhole" title="Back to every flow in the application">Show entire view</button>' : ''}${OV ? '<button id="bReset" title="Open down to the flows, flows closed">Show flows</button>' : ''}${COV ? `<button id="bCov" class="${st.cov ? 'on' : ''}" title="What the flows cover">Coverage ${OV && st.rootId ? subtreeCov().files.length + ' files' : (COV.base ? pct(COV.base) + '% → ' : '') + pct(COV.head) + '%'}</button>` : ''}<span class="zoom" role="group" aria-label="Zoom"><button id="zOut" title="Zoom out (-)" aria-label="Zoom out">−</button><button id="zFit" title="Fit to width (0 resets to 100%)">${Math.round(st.zoom * 100)}%</button><button id="zIn" title="Zoom in (+)" aria-label="Zoom in">+</button></span><button id="bAll">Expand all</button><button id="bNone">Collapse all</button>
       </header>
       <div class="main">
@@ -398,14 +412,15 @@
     const sel = $('#flowSel'); if (sel) sel.onchange = () => { st.flow = +sel.value; st.expanded = defaultExpanded(); st.selected = null; st.dev = -1; render(); };
     if ($('#vMap')) { $('#vMap').onclick = () => setView('map'); $('#vDiff').onclick = () => setView('diff'); }
     if ($('#bFocus')) $('#bFocus').onclick = () => { st.expanded = defaultExpanded(); st.selected = null; render(); const d = deviations()[0]; if (d) reveal(d.path.at(-1), false); };
-    if ($('#bReset')) $('#bReset').onclick = () => { st.expanded = defaultExpanded(); st.selected = null; render(); };
+    if ($('#bReset')) $('#bReset').onclick = () => { st.expanded = defaultExpanded(); st.selected = null; st.back = []; render(); };
     $('#bAll').onclick = () => { st.expanded = allIds(); render(); };
     $('#bNone').onclick = () => { st.expanded = new Set([viewRoot().id]); render(); };
     if ($('#dPrev')) { $('#dPrev').onclick = () => focusDeviation(st.dev - 1); $('#dNext').onclick = () => focusDeviation(st.dev + 1); }
     document.querySelectorAll('[data-dev]').forEach((e) => { e.onclick = () => focusDeviation(+e.dataset.dev); });
     document.querySelectorAll('[data-go]').forEach((e) => { e.onclick = (ev) => { ev.preventDefault(); go(e.dataset.go); }; });
-    document.querySelectorAll('[data-back]').forEach((e) => { e.onclick = (ev) => { ev.preventDefault(); const b = st.back.pop(); if (b) go(b.from); }; });
-    document.querySelectorAll('[data-jump]').forEach((e) => { e.onclick = (ev) => { ev.preventDefault(); if (st.selected) st.back.push({ from: st.selected, to: e.dataset.jump }); if (!inView(e.dataset.jump)) { st.rootId = null; st.expanded = defaultExpanded(); } st.expanded.add(e.dataset.jump); go(e.dataset.jump); }; });
+    document.querySelectorAll('[data-back]').forEach((e) => { e.onclick = (ev) => { ev.preventDefault(); goBack(); }; });
+    if ($('#bBack')) $('#bBack').onclick = goBack;
+    document.querySelectorAll('[data-jump]').forEach((e) => { e.onclick = (ev) => { ev.preventDefault(); followPortal(st.selected, e.dataset.jump); }; });
     document.querySelectorAll('[data-root]').forEach((e) => { e.onclick = (ev) => { ev.preventDefault(); setRoot(e.dataset.root); }; });
     if ($('#bCov')) $('#bCov').onclick = () => { st.cov = !st.cov; render(); };
     if ($('#sideClose')) $('#sideClose').onclick = () => { st.selected = null; render(); };
@@ -434,6 +449,7 @@
     if (ev.key === 'Escape') { hideMenu(); if (st.cov) { st.cov = false; render(); } else if (st.selected) { st.selected = null; render(); } }
     if (!ev.ctrlKey && !ev.metaKey && !ev.altKey && !ev.target.closest('input,select,textarea')) { if (ev.key === '+' || ev.key === '=') zoomStep(1); else if (ev.key === '-') zoomStep(-1); else if (ev.key === '0') zoomTo(1); }
     if (ev.target.closest && ev.target.closest('select,input')) return;
+    if (ev.key === 'b' && !ev.ctrlKey && !ev.metaKey && !ev.altKey && st.back.length) return goBack();
     if (ev.key === 'j') return focusDeviation(st.dev + 1);
     if (ev.key === 'k') return focusDeviation(st.dev - 1);
     if (!st.selected || !['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown'].includes(ev.key)) return;
