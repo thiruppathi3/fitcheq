@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "generator": {
+    "name": "hand-mapped",
+    "version": "0.0.0"
+  },
+  "project": "Fitcheq",
+  "flows": [
+    {
+      "id": "people/trainerGymTab",
+      "label": "See the gym and a summary of my members",
+      "feature": "People",
+      "actor": "Trainer",
+      "description": "The trainer’s Gym tab is the member app’s Gym screen (opening hours, address and phone, events, messages, facilities, change password, sign out, and the Delete account button) with a summary of the trainer’s own members where a member sees “My trainer”: Clients, Came today, Away 3+ days and Plans ready for the next 3 days. It shows nothing about money. Tapping the summary opens Members. The owner has no Gym tab.",
+      "trigger": {
+        "type": "tap",
+        "text": "Gym"
+      },
+      "touches": [
+        "Gym",
+        "Trainer",
+        "Member"
+      ],
+      "root": {
+        "id": "gymTabEntry",
+        "kind": "entry",
+        "label": "Open the Gym tab",
+        "symbol": "GymTabScreen",
+        "source": {
+          "file": "native/src/screens/staff/GymTabScreen.tsx",
+          "line": 20,
+          "endLine": 20
+        },
+        "children": [
+          {
+            "id": "showMembersSummary",
+            "kind": "step",
+            "label": "Show the hours, events, messages and facilities, and the four numbers about my members",
+            "symbol": "clientTiles",
+            "layer": "ui",
+            "source": {
+              "file": "native/src/screens/staff/GymTabScreen.tsx",
+              "line": 43,
+              "endLine": 45
+            },
+            "children": [
+              {
+                "id": "membersOpened",
+                "kind": "outcome",
+                "label": "Tap the summary: the Members page opens",
+                "outcome": "ok",
+                "edgeLabel": "tap the summary",
+                "source": {
+                  "file": "native/src/screens/staff/GymTabScreen.tsx",
+                  "line": 43,
+                  "endLine": 45
+                },
+                "children": [],
+                "hash": "8a0800caff7c88b8"
+              }
+            ],
+            "hash": "8a0800caff7c88b8"
+          }
+        ],
+        "hash": "f91e4fec021ba4b1"
+      }
+    }
+  ]
+}

@@ -14,7 +14,7 @@ Two kinds of map live there. Check which one is stale by looking at `generator.n
 - **`hand-mapped`** (`record-payment`, and `create-login`, the server side of Add member) is written by hand, so keeping it right is a judgement: follow the steps below.
 
 ## Steps
-0. **Check flowdelta is set up first.** Run `npm run flowdelta:setup -- --check`. Setting up the commit hook is the first step of using flowdelta: without it a commit can leave these maps stale, and an agent can skip the check with `--no-verify`. If anything is missing, stop, tell the person what, and ask their OK to run `npm run flowdelta:setup` (it changes this clone's git config and adds one hook entry to `.claude/settings.json`). Do not carry on until the check passes, unless the person says to continue without it; then say so in your summary.
+0. **Check flowdelta is set up first.** Run `npm run flowdelta:setup -- --check`. Setup puts in place the agent guard (it stops an agent skipping a pre-commit check with `--no-verify`) and the installed skills. The git pre-commit hook is **optional and off by default**: setup does not install it and the check does not report it, so do not add it or ask for it. If the guard or the skills are missing, stop, tell the person what, and ask their OK to run `npm run flowdelta:setup` (it adds one hook entry to `.claude/settings.json` and copies the skills; no git config). Do not carry on until the check passes, unless the person says to continue without it; then say so in your summary.
 1. Run `npm run flowdelta:check`. If it says "up to date", stop.
 2. For each stale step it lists, open the code at `file:line` and the step in the JSON, and decide:
    - **The code changed but the step still describes it.** Nothing to edit.

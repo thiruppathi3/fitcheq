@@ -46,7 +46,8 @@
     "Weight",
     "Event",
     "Notice",
-    "Template"
+    "Template",
+    "DeletionRequest"
   ],
   "features": [
     "Sign in & account",
@@ -120,6 +121,14 @@
       {
         "glob": "native/src/lib/{body,dates,format,hours,hoursForm,links,password,perf,plan}.ts",
         "reason": "Shared helpers: reached through the steps that call them, not an entry point of their own."
+      },
+      {
+        "glob": "native/src/{lib/deletion.ts,screens/BannerSlot.tsx,screens/useMyDeletionRequest.ts}",
+        "reason": "Supporting code of the deletion-request flows: the date helpers, the place for the app-wide banner, and the hook that reads the person's own request. No action of their own."
+      },
+      {
+        "glob": "native/src/screens/{gymSections.tsx,staff/clientSummary.ts}",
+        "reason": "Read-only parts of the Gym tab and Today: the shared display sections and the four numbers about a trainer's members. No action to map."
       }
     ]
   }

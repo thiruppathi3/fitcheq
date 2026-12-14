@@ -1,0 +1,505 @@
+{
+  "schemaVersion": 1,
+  "generator": {
+    "name": "hand-mapped",
+    "version": "0.0.0"
+  },
+  "project": "Fitcheq",
+  "flows": [
+    {
+      "id": "account/requestDeletionMember",
+      "label": "Ask to delete my account (member)",
+      "feature": "Sign in & account",
+      "actor": "Member",
+      "description": "A member opens Delete account, reads that it cannot be undone and that all their data goes once the gym owner accepts, ticks the consent box and sends the request. Nothing is deleted: the owner removes the account (the usual Remove) or ignores the request, and the request can take up to 7 days. They cannot withdraw it; one request each. The owner has no Delete account.",
+      "trigger": {
+        "type": "tap",
+        "text": "Delete account"
+      },
+      "touches": [
+        "Member",
+        "DeletionRequest"
+      ],
+      "root": {
+        "id": "deleteEntry",
+        "kind": "entry",
+        "label": "Tap “Delete account” on the Gym tab",
+        "symbol": "DeleteAccountButton → navigate",
+        "source": {
+          "file": "native/src/screens/DeleteAccountButton.tsx",
+          "line": 29,
+          "endLine": 29
+        },
+        "children": [
+          {
+            "id": "consentPage",
+            "kind": "step",
+            "label": "Say it cannot be undone, say what is deleted, and ask for consent (the button stays off until the box is ticked)",
+            "symbol": "DeleteAccountBody",
+            "layer": "ui",
+            "source": {
+              "file": "native/src/screens/DeleteAccountScreen.tsx",
+              "line": 92,
+              "endLine": 95
+            },
+            "children": [
+              {
+                "id": "sendRequest",
+                "kind": "step",
+                "label": "Send the request",
+                "symbol": "send",
+                "layer": "client",
+                "source": {
+                  "file": "native/src/screens/DeleteAccountScreen.tsx",
+                  "line": 35,
+                  "endLine": 38
+                },
+                "children": [
+                  {
+                    "id": "saveRequest",
+                    "kind": "step",
+                    "label": "Save one request for this person (asking twice is the same as once)",
+                    "symbol": "requestDeletion",
+                    "layer": "api",
+                    "edgeLabel": "ok",
+                    "source": {
+                      "file": "native/src/data/deletion.ts",
+                      "line": 12,
+                      "endLine": 16
+                    },
+                    "children": [
+                      {
+                        "id": "requestFailed",
+                        "kind": "outcome",
+                        "label": "Show a plain message and let them try again",
+                        "outcome": "error",
+                        "edgeLabel": "refused or failed",
+                        "source": {
+                          "file": "native/src/screens/DeleteAccountScreen.tsx",
+                          "line": 37,
+                          "endLine": 37
+                        },
+                        "children": [],
+                        "hash": "e284aa46d6a84e9d"
+                      },
+                      {
+                        "id": "requestSent",
+                        "kind": "outcome",
+                        "label": "Say Request sent; the page says it is waiting for approval, a red banner shows, and the Gym button greys out",
+                        "outcome": "ok",
+                        "edgeLabel": "saved (or already asked)",
+                        "source": {
+                          "file": "native/src/screens/DeleteAccountScreen.tsx",
+                          "line": 37,
+                          "endLine": 37
+                        },
+                        "children": [],
+                        "hash": "e284aa46d6a84e9d"
+                      }
+                    ],
+                    "hash": "aa3624563d443e46"
+                  }
+                ],
+                "hash": "e90327376232927c"
+              }
+            ],
+            "hash": "bea28d9342938c9c"
+          }
+        ],
+        "hash": "f275e30a25cbe531"
+      }
+    },
+    {
+      "id": "account/requestDeletionTrainer",
+      "label": "Ask to delete my account (trainer)",
+      "feature": "Sign in & account",
+      "actor": "Trainer",
+      "description": "A trainer opens Delete account, reads that it cannot be undone and that all their data goes once the gym owner accepts, ticks the consent box and sends the request. Nothing is deleted: the owner removes the account (the usual Remove) or ignores the request, and the request can take up to 7 days. They cannot withdraw it; one request each. The owner has no Delete account.",
+      "trigger": {
+        "type": "tap",
+        "text": "Delete account"
+      },
+      "touches": [
+        "Trainer",
+        "DeletionRequest"
+      ],
+      "root": {
+        "id": "deleteEntry",
+        "kind": "entry",
+        "label": "Tap “Delete account” on the Gym tab",
+        "symbol": "DeleteAccountButton → navigate",
+        "source": {
+          "file": "native/src/screens/DeleteAccountButton.tsx",
+          "line": 29,
+          "endLine": 29
+        },
+        "children": [
+          {
+            "id": "consentPage",
+            "kind": "step",
+            "label": "Say it cannot be undone, say what is deleted, and ask for consent (the button stays off until the box is ticked)",
+            "symbol": "DeleteAccountBody",
+            "layer": "ui",
+            "source": {
+              "file": "native/src/screens/DeleteAccountScreen.tsx",
+              "line": 92,
+              "endLine": 95
+            },
+            "children": [
+              {
+                "id": "sendRequest",
+                "kind": "step",
+                "label": "Send the request",
+                "symbol": "send",
+                "layer": "client",
+                "source": {
+                  "file": "native/src/screens/DeleteAccountScreen.tsx",
+                  "line": 35,
+                  "endLine": 38
+                },
+                "children": [
+                  {
+                    "id": "saveRequest",
+                    "kind": "step",
+                    "label": "Save one request for this person (asking twice is the same as once)",
+                    "symbol": "requestDeletion",
+                    "layer": "api",
+                    "edgeLabel": "ok",
+                    "source": {
+                      "file": "native/src/data/deletion.ts",
+                      "line": 12,
+                      "endLine": 16
+                    },
+                    "children": [
+                      {
+                        "id": "requestFailed",
+                        "kind": "outcome",
+                        "label": "Show a plain message and let them try again",
+                        "outcome": "error",
+                        "edgeLabel": "refused or failed",
+                        "source": {
+                          "file": "native/src/screens/DeleteAccountScreen.tsx",
+                          "line": 37,
+                          "endLine": 37
+                        },
+                        "children": [],
+                        "hash": "e284aa46d6a84e9d"
+                      },
+                      {
+                        "id": "requestSent",
+                        "kind": "outcome",
+                        "label": "Say Request sent; the page says it is waiting for approval, a red banner shows, and the Gym button greys out",
+                        "outcome": "ok",
+                        "edgeLabel": "saved (or already asked)",
+                        "source": {
+                          "file": "native/src/screens/DeleteAccountScreen.tsx",
+                          "line": 37,
+                          "endLine": 37
+                        },
+                        "children": [],
+                        "hash": "e284aa46d6a84e9d"
+                      }
+                    ],
+                    "hash": "aa3624563d443e46"
+                  }
+                ],
+                "hash": "e90327376232927c"
+              }
+            ],
+            "hash": "bea28d9342938c9c"
+          }
+        ],
+        "hash": "f275e30a25cbe531"
+      }
+    },
+    {
+      "id": "account/ignoreDeletionRequest",
+      "label": "Ignore a request to delete an account",
+      "feature": "Sign in & account",
+      "actor": "Owner",
+      "description": "A member or trainer who asked to delete their account is marked in red on the owner’s Members and Trainers lists (and “overdue” after 7 days). The owner can remove the account with the usual Remove (see the People flows), or ignore the request here: the account is left alone and the person is told once.",
+      "trigger": {
+        "type": "tap",
+        "text": "Ignore request"
+      },
+      "touches": [
+        "DeletionRequest"
+      ],
+      "root": {
+        "id": "ignoreEntry",
+        "kind": "entry",
+        "label": "Tap “Ignore request” on the member’s page or the trainer’s card",
+        "symbol": "DeletionNotice → onIgnore",
+        "source": {
+          "file": "native/src/screens/staff/DeletionRequest.tsx",
+          "line": 25,
+          "endLine": 25
+        },
+        "children": [
+          {
+            "id": "confirmIgnore",
+            "kind": "step",
+            "label": "Ask first: their account stays as it is, and they will be told once",
+            "symbol": "IgnoreRequestSheet",
+            "layer": "ui",
+            "source": {
+              "file": "native/src/sheets/IgnoreRequestSheet.tsx",
+              "line": 17,
+              "endLine": 25
+            },
+            "children": [
+              {
+                "id": "markIgnored",
+                "kind": "step",
+                "label": "Mark the request ignored (only a waiting one)",
+                "symbol": "ignoreDeletionRequest",
+                "layer": "api",
+                "edgeLabel": "confirm",
+                "source": {
+                  "file": "native/src/data/deletion.ts",
+                  "line": 23,
+                  "endLine": 26
+                },
+                "children": [
+                  {
+                    "id": "ignoreFailed",
+                    "kind": "outcome",
+                    "label": "Show a plain message",
+                    "outcome": "error",
+                    "edgeLabel": "refused or failed",
+                    "source": {
+                      "file": "native/src/sheets/IgnoreRequestSheet.tsx",
+                      "line": 15,
+                      "endLine": 15
+                    },
+                    "children": [],
+                    "hash": "fa4e3315b3fc3379"
+                  },
+                  {
+                    "id": "ignored",
+                    "kind": "outcome",
+                    "label": "Say Request ignored; the label and highlight go from the owner’s lists",
+                    "outcome": "ok",
+                    "edgeLabel": "ignored",
+                    "source": {
+                      "file": "native/src/sheets/IgnoreRequestSheet.tsx",
+                      "line": 15,
+                      "endLine": 15
+                    },
+                    "children": [],
+                    "hash": "fa4e3315b3fc3379"
+                  }
+                ],
+                "hash": "4eab03dfa17494cc"
+              }
+            ],
+            "hash": "f429f2560909f010"
+          }
+        ],
+        "hash": "a9dd2071d505d0e8"
+      }
+    },
+    {
+      "id": "account/seeIgnoredRequest",
+      "label": "Be told the request was ignored",
+      "feature": "Sign in & account",
+      "actor": "Member",
+      "description": "After the owner ignores the request, the person (member or trainer) sees a one-time notice on every page. “Got it” clears the request and the banner for good; they may ask again later.",
+      "trigger": {
+        "type": "action",
+        "text": "Open the app after the owner ignored the request"
+      },
+      "touches": [
+        "Member",
+        "DeletionRequest"
+      ],
+      "root": {
+        "id": "bannerEntry",
+        "kind": "entry",
+        "label": "See the notice “Your gym owner ignored your request”",
+        "symbol": "DeletionBanner",
+        "source": {
+          "file": "native/src/screens/DeletionBanner.tsx",
+          "line": 23,
+          "endLine": 31
+        },
+        "children": [
+          {
+            "id": "acknowledge",
+            "kind": "step",
+            "label": "Tap “Got it”",
+            "symbol": "gotIt",
+            "layer": "client",
+            "source": {
+              "file": "native/src/screens/DeletionBanner.tsx",
+              "line": 19,
+              "endLine": 22
+            },
+            "children": [
+              {
+                "id": "clearRequest",
+                "kind": "step",
+                "label": "Clear the request (only one that was ignored)",
+                "symbol": "acknowledgeIgnored",
+                "layer": "api",
+                "edgeLabel": "ok",
+                "source": {
+                  "file": "native/src/data/deletion.ts",
+                  "line": 29,
+                  "endLine": 32
+                },
+                "children": [
+                  {
+                    "id": "clearFailed",
+                    "kind": "outcome",
+                    "label": "Show a plain message",
+                    "outcome": "error",
+                    "edgeLabel": "refused or failed",
+                    "source": {
+                      "file": "native/src/screens/DeletionBanner.tsx",
+                      "line": 21,
+                      "endLine": 21
+                    },
+                    "children": [],
+                    "hash": "4e21f335177d9d6d"
+                  },
+                  {
+                    "id": "cleared",
+                    "kind": "outcome",
+                    "label": "The banner goes; they can ask again later",
+                    "outcome": "ok",
+                    "edgeLabel": "cleared",
+                    "source": {
+                      "file": "native/src/screens/DeletionBanner.tsx",
+                      "line": 21,
+                      "endLine": 21
+                    },
+                    "children": [],
+                    "hash": "4e21f335177d9d6d"
+                  }
+                ],
+                "hash": "7bbfad389fd1d08f"
+              }
+            ],
+            "hash": "7c6a270b64ac914b"
+          }
+        ],
+        "hash": "7747a1c82c69053e"
+      }
+    },
+    {
+      "id": "account/installApp",
+      "label": "Put the app on the home screen",
+      "feature": "Sign in & account",
+      "actor": "Member",
+      "description": "On the sign-in screen (web only) a card offers to install the app: an Install button where the browser allows it (Android Chrome, desktop Chrome and Edge), or a hint to use Share, then Add to Home Screen on an iPhone. It disappears once the app is installed or the person taps Not now. The installed app opens full screen with its own icon, and the app itself opens without a network.",
+      "trigger": {
+        "type": "tap",
+        "text": "Install"
+      },
+      "touches": [
+        "Member"
+      ],
+      "root": {
+        "id": "installEntry",
+        "kind": "entry",
+        "label": "See the card “Add Fitcheq to your home screen” on the sign-in screen",
+        "symbol": "InstallHint",
+        "source": {
+          "file": "native/src/screens/InstallHint.tsx",
+          "line": 7,
+          "endLine": 11
+        },
+        "children": [
+          {
+            "id": "askBrowser",
+            "kind": "step",
+            "label": "Ask the browser to install the app",
+            "symbol": "useInstallPrompt → install",
+            "layer": "client",
+            "source": {
+              "file": "native/src/lib/pwa.ts",
+              "line": 39,
+              "endLine": 39
+            },
+            "children": [
+              {
+                "id": "installed",
+                "kind": "outcome",
+                "label": "The browser installs it; the card goes and the app opens full screen from the home screen",
+                "outcome": "ok",
+                "edgeLabel": "installed",
+                "source": {
+                  "file": "native/src/screens/InstallHint.tsx",
+                  "line": 19,
+                  "endLine": 19
+                },
+                "children": [],
+                "hash": "ab16b23436f8d601"
+              }
+            ],
+            "hash": "c38e90dfddd65449"
+          }
+        ],
+        "hash": "a3d59bb9b3520d1f"
+      }
+    },
+    {
+      "id": "account/registerOfflineSupport",
+      "label": "Let the app open without a network",
+      "feature": "Sign in & account",
+      "actor": "System",
+      "description": "When the built web app starts it registers its service worker (not in a development run, and not on phones). The service worker saves only the app’s own files, so the app opens offline and starts fast; it never sees sign-in or gym data, which always go straight to the network. If registering fails the app works the same without it.",
+      "trigger": {
+        "type": "action",
+        "text": "The web app starts"
+      },
+      "touches": [
+        "Member"
+      ],
+      "root": {
+        "id": "swEntry",
+        "kind": "entry",
+        "label": "The web app starts",
+        "symbol": "RootLayout",
+        "source": {
+          "file": "native/src/app/_layout.tsx",
+          "line": 16,
+          "endLine": 16
+        },
+        "children": [
+          {
+            "id": "registerWorker",
+            "kind": "step",
+            "label": "Register the service worker (web, built app only)",
+            "symbol": "registerServiceWorker",
+            "layer": "client",
+            "source": {
+              "file": "native/src/lib/pwa.ts",
+              "line": 7,
+              "endLine": 10
+            },
+            "children": [
+              {
+                "id": "offlineReady",
+                "kind": "outcome",
+                "label": "The app’s files are saved, so it opens offline",
+                "outcome": "ok",
+                "edgeLabel": "registered",
+                "source": {
+                  "file": "native/src/lib/pwa.ts",
+                  "line": 7,
+                  "endLine": 10
+                },
+                "children": [],
+                "hash": "59b251c623231bfb"
+              }
+            ],
+            "hash": "59b251c623231bfb"
+          }
+        ],
+        "hash": "82ee2899b85d84ae"
+      }
+    }
+  ]
+}
