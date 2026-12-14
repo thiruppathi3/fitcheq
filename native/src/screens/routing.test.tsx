@@ -13,7 +13,7 @@ import MemberLayout, { unstable_settings } from '@/app/(member)/_layout';
 import { StaffProvider } from './staff/StaffContext';
 
 const mockLinks = { preview: null as string | null };
-jest.mock('@/lib/links', () => ({ previewFromLocation: () => mockLinks.preview, asFromLocation: () => null, clearHash: () => undefined }));
+jest.mock('@/lib/links', () => ({ previewFromLocation: () => mockLinks.preview, sampleRequestsFromLocation: () => false, asFromLocation: () => null, clearHash: () => undefined }));
 
 jest.mock('expo-router', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -53,12 +53,15 @@ describe('the root gate picks the app by role', () => {
     await screen.findByText('screen:login');
     expect(screen.queryByText('screen:(staff)')).toBeNull();
     expect(screen.queryByText('screen:(member)')).toBeNull();
+    expect(screen.queryByText('screen:delete-account')).toBeNull();
   });
-  test.each([['owner', '(staff)'], ['trainer', '(staff)'], ['member', '(member)']])('a signed-in %s gets the %s app and nothing else', async (role, shown) => {
+  // FIT-123: members and trainers also get the one delete-account page; the owner does not
+  test.each([['owner', '(staff)', false], ['trainer', '(staff)', true], ['member', '(member)', true]])('a signed-in %s gets the %s app (delete-account page: %s) and nothing else', async (role, shown, deletePage) => {
     mockLinks.preview = role;
     await app(<Gate />);
     await screen.findByText('screen:' + shown);
     for (const other of ['login', '(staff)', '(member)'].filter((x) => x !== shown)) expect(screen.queryByText('screen:' + other)).toBeNull();
+    expect(screen.queryByText('screen:delete-account') !== null).toBe(deletePage);
   });
 });
 
