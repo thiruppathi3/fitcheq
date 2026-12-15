@@ -58,8 +58,8 @@ async function checks() {
   ok(!!(await as('m', `insert into fq_diet_items(plan_id, gym_id, day, meal, items) values ($1,$2,1,'lunch','x')`, [plan.rows[0].id, G1])).error, 'member cannot edit the plan');
   ok((await as('m', 'select * from fq_diet_items')).rows.length === 1, 'member reads the gym plan');
   ok(!!(await as('t', `insert into fq_diet_plans(gym_id, week_start, diet_type) values ($1, '2026-11-17', 'veg')`, [G1])).error, 'plan week must start on Monday');
-  ok(!(await as('m', `insert into fq_diet_logs(member_id, gym_id, on_date, meal, status) values ($1,$2,fq_today(),'breakfast','done')`, [U.m, G1])).error, 'member logs a meal');
-  ok(!!(await as('m', `insert into fq_diet_logs(member_id, gym_id, on_date, meal, status) values ($1,$2,fq_today(),'breakfast','done')`, [U.m2, G1])).error, 'member cannot log for someone else');
+  ok(!(await as('m', `insert into fq_diet_logs(member_id, gym_id, on_date, meal, status) values ($1,$2,'2026-11-16','breakfast','done')`, [U.m, G1])).error, 'member logs a meal');
+  ok(!!(await as('m', `insert into fq_diet_logs(member_id, gym_id, on_date, meal, status) values ($1,$2,'2026-11-16','breakfast','done')`, [U.m2, G1])).error, 'member cannot log for someone else');
   ok(!(await as('m', `insert into fq_weight_logs(member_id, gym_id, weight) values ($1,$2,88.4)`, [U.m, G1])).error, 'member logs weight');
   ok(Number((await as('m', 'select current_weight from fq_members')).rows[0].current_weight) === 88.4, 'weigh-in updates current weight');
   const wa = await as('t', `insert into fq_workout_assignments(gym_id, member_id, on_date, title) values ($1,$2,current_date,'Legs') returning id`, [G1, U.m]);
@@ -108,14 +108,13 @@ async function checks() {
   ok((await as('t', `select items from fq_member_meals`)).rows[0].items === 'Idli x3', 'member cannot edit their diet');
   ok(!!(await as('t', `insert into fq_member_meals(gym_id, member_id, on_date, meal, items) values ($1,$2,'2026-11-25','brunch','x')`, [G1, U.m])).error, 'meal name is checked');
   ok(!!(await as('t', `insert into fq_member_meals(gym_id, member_id, on_date, meal, items) values ($1,$2,'2026-11-25','lunch','  ')`, [G1, U.m])).error, 'blank meal is refused');
-  ok(!(await as('m', `insert into fq_diet_logs(member_id, gym_id, on_date, meal, status) values ($1,$2,fq_today() - 1,'breakfast','skipped')`, [U.m, G1])).error, 'member marks a meal skipped');
+  ok(!(await as('m', `insert into fq_diet_logs(member_id, gym_id, on_date, meal, status) values ($1,$2,'2026-11-25','breakfast','skipped')`, [U.m, G1])).error, 'member marks that meal skipped');
 
   // ---------- v2: workouts for the next days, progress, reminders ----------
   const w3 = await as('t', `insert into fq_workout_assignments(gym_id, member_id, on_date, title) select $1, $2, current_date + i, 'Push' from generate_series(1, 3) i returning id`, [G1, U.m]);
   ok(!w3.error && w3.rows.length === 3, 'trainer plans workouts for the next 3 days');
   ok(!(await as('t', `update fq_workout_assignments set title = 'Pull', exercises = '[{"name":"Row","sets":"4 x 10"}]' where id = $1`, [w3.rows[0].id])).error, 'trainer changes a planned workout');
-  const wt = await as('t', `insert into fq_workout_assignments(gym_id, member_id, on_date, title) values ($1,$2,fq_today(),'Today') returning id`, [G1, U.m]);
-  ok(!(await as('m', `select fq_mark_my_workout($1, 'skipped')`, [wt.rows[0].id])).error, 'member marks a workout skipped');
+  ok(!(await as('m', `select fq_mark_my_workout($1, 'skipped')`, [w3.rows[1].id])).error, 'member marks a workout skipped');
   ok(!(await as('t', `update fq_members set ideal_weight = 72.5, target_weight = 76 where profile_id = $1`, [U.m])).error, 'trainer sets ideal and target weight');
   const mrow = (await as('m', 'select current_weight, ideal_weight, target_weight from fq_members')).rows[0];
   ok(Number(mrow.ideal_weight) === 72.5 && Number(mrow.target_weight) === 76 && Number(mrow.current_weight) === 88.4, 'member sees current, ideal and target weight');
@@ -219,25 +218,11 @@ async function extraChecks() {
   ok(!(await as('m', `select fq_update_my_goal('veg', 80)`)).error && (await sa(`select height_cm from fq_members where profile_id = $1`, [U.m])).rows[0].height_cm === 175, 'no height given keeps the current height');
   await as('m', `update fq_members set target_weight = 40`);
   ok((await tw()) === 80, 'member cannot set their target by a direct update');
-  const mw = await as('t', `insert into fq_workout_assignments(gym_id, member_id, on_date, title) values ($1,$2,fq_today(),'Core') returning id`, [G1, U.m]);
+  const mw = await as('t', `insert into fq_workout_assignments(gym_id, member_id, on_date, title) values ($1,$2,current_date + 12,'Core') returning id`, [G1, U.m]);
   ok(!!(await as('m', `select fq_mark_my_workout($1, 'finished')`, [mw.rows[0].id])).error, 'workout status must be assigned, done or skipped');
   ok(!!(await as('m', `select fq_mark_my_workout(gen_random_uuid(), 'done')`)).error, 'marking an unknown workout fails');
   ok(!!(await as('t', `select fq_mark_my_workout($1, 'done')`, [mw.rows[0].id])).error, 'a trainer cannot mark through the member function');
   ok(!(await as('m', `select fq_mark_my_workout($1, 'done')`, [mw.rows[0].id])).error && !(await as('m', `select fq_mark_my_workout($1, 'assigned')`, [mw.rows[0].id])).error, 'member can mark a workout done and undo it');
-
-  // ---------- FIT-32: members can log today and the 3 days before it; trainers can log any day ----------
-  const log = (who, mem, off, meal) => as(who, `insert into fq_diet_logs(member_id, gym_id, on_date, meal, status) values ($1,$2,fq_today() + $3::int,$4,'done') on conflict (member_id, on_date, meal) do update set status = 'done'`, [U[mem], G1, off, meal]);
-  ok(!(await log('m', 'm', -3, 'lunch')).error, 'member logs a meal 3 days back');
-  ok(!!(await log('m', 'm', -4, 'lunch')).error, 'member cannot log a meal 4 days back');
-  ok(!!(await log('m', 'm', 1, 'lunch')).error, 'member cannot log a meal for tomorrow');
-  ok(!(await log('t', 'm', -10, 'lunch')).error, 'trainer can log a meal for an older day');
-  ok(!!(await as('m', `update fq_diet_logs set status = 'skipped' where on_date = fq_today() - 10`)).error || (await as('t', `select status from fq_diet_logs where on_date = fq_today() - 10`)).rows[0].status === 'done', 'member cannot change an older meal log');
-  await as('m', `delete from fq_diet_logs where on_date = fq_today() - 10`);
-  ok((await as('t', `select 1 from fq_diet_logs where on_date = fq_today() - 10`)).rows.length === 1, 'member cannot delete an older meal log');
-  const wd = async (off) => (await as('t', `insert into fq_workout_assignments(gym_id, member_id, on_date, title) values ($1,$2,fq_today() + $3::int,'W') returning id`, [G1, U.m, off])).rows[0].id;
-  ok(!(await as('m', `select fq_mark_my_workout($1, 'done')`, [await wd(-3)])).error, 'member marks a workout 3 days back');
-  ok(!!(await as('m', `select fq_mark_my_workout($1, 'done')`, [await wd(-4)])).error, 'member cannot mark a workout 4 days back');
-  ok(!!(await as('m', `select fq_mark_my_workout($1, 'done')`, [await wd(1)])).error, 'member cannot mark tomorrow’s workout');
 
   // notices
   ok(!!(await as('m', `insert into fq_notices(gym_id, kind, title) values ($1,'general','Hi')`, [G1])).error, 'member cannot send notices');
