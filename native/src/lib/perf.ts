@@ -12,7 +12,7 @@ export interface PerfMeal { member_id: string; on_date: string; updated_by: stri
 export interface PerfNext { member_id: string; on_date: string; assigned_by: string | null; created_at: string | null }
 export interface PerfData { days: number; from: string; wa: PerfWorkout[]; logs: PerfLog[]; weights: PerfWeight[]; notes: PerfNote[]; meals: PerfMeal[]; nextWa: PerfNext[] }
 
-export const SCORE_HELP = 'Follow-up score: plans set for the next 3 days (35%), away clients reminded within 3 days (25%), client workouts done (25%), client meals had (15%).';
+export const SCORE_HELP = 'Follow-up score: plans set for the next 3 days (35%), away clients reminded by their trainer within 3 days (25%), client workouts done (25%), client meals had (15%).';
 export const pctTxt = (v: number | null | undefined): string => (v == null ? '—' : Math.round(v * 100) + '%');
 export const mean = (a: (number | null | undefined)[]): number | null => { const v = a.filter((x): x is number => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
 // "today", "yesterday" or "3 days ago", for a timestamp
@@ -53,7 +53,7 @@ export interface TrainerStats {
 export function trainerStats(tid: string, members: Person[], D: PerfData): TrainerStats {
   const t = today(), mine = members.filter((m) => m.trainer_id === tid && m.p.active).map((m) => ({ m, s: clientStats(m, D) }));
   const away = mine.filter((x) => x.s.c.daysSince == null || x.s.c.daysSince >= 3);
-  const reminded = (id: string) => D.notes.some((n) => n.member_id === id && new Date(n.created_at) >= addDays(t, -3));
+  const reminded = (id: string) => D.notes.some((n) => n.member_id === id && n.created_by === tid && new Date(n.created_at) >= addDays(t, -3));
   const followed = away.filter((x) => reminded(x.m.profile_id)).length;
   const planCov = mine.length ? mine.filter((x) => x.s.next3 === 3).length / mine.length : null;
   const avgAtt = mean(mine.map((x) => x.s.att)), avgMeals = mean(mine.map((x) => x.s.c.mealPct)), avgGoal = mean(mine.map((x) => (x.s.g ? x.s.g.pct / 100 : null)));

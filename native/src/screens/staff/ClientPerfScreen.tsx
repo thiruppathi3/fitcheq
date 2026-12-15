@@ -34,7 +34,7 @@ export default function ClientPerfScreen() {
           { head: 'Status', label: 'Status', width: 146, render: ({ s }) => <Pill tone={s.st.cls || 'plain'}>{s.st.label}</Pill> },
           { head: 'Workouts done', label: 'Workouts', width: 126, render: ({ s }) => <T size={14}>{s.c.woDone + '/' + s.c.woPlanned + (s.att != null ? ' · ' + pctTxt(s.att) : '')}</T> },
           { head: 'Meals had', label: 'Meals', width: 94, render: ({ s }) => <T size={14}>{pctTxt(s.c.mealPct)}</T> },
-          { head: 'Last came', label: 'Last came', width: 102, render: ({ s }) => <T size={14}>{(s.c.lastDone == null ? '—' : s.c.daysSince === 0 ? 'Today' : s.c.daysSince + 'd ago') + (s.c.streak > 1 ? ' · ' + s.c.streak + ' in a row' : '')}</T> },
+          { head: 'Last workout', label: 'Last workout', width: 102, render: ({ s }) => <T size={14}>{(s.c.lastDone == null ? '—' : s.c.daysSince === 0 ? 'Today' : s.c.daysSince + 'd ago') + (s.c.streak > 1 ? ' · ' + s.c.streak + ' in a row' : '')}</T> },
           { head: 'Weight, ' + win + ' days', label: 'Weight', width: 120, render: ({ s }) => (s.change == null ? <T size={14}>—</T> : <T size={14} color={s.rightWay ? colors.ok : colors.no}>{(s.change > 0 ? '+' : '') + s.change.toFixed(1) + ' kg'}</T>) },
           { head: 'To target', label: 'To target', width: 118, render: ({ s }) => <T size={14}>{s.g ? Math.round(s.g.pct) + '% · ' + s.g.toGo.toFixed(1) + ' kg to go' : '—'}</T> },
           { head: 'Next 3 days', label: 'Next 3 days', width: 112, render: ({ s }) => (s.next3 === 3 ? <Pill tone="ok">Planned</Pill> : <Pill tone="wa">{s.next3 + ' of 3'}</Pill>) },

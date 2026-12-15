@@ -54,7 +54,7 @@ export default function OverviewScreen() {
               <Panel title="Fees collected" aside="Last 6 months" pad><RevenueChart values={rev} months={months.map((d) => MO[d.getMonth()])} /></Panel>
               <Panel title="Trainers" right={<Button small label="Details" onPress={() => router.navigate(staffPath('trainer-performance') as never)} />}>
                 {board.length ? board.map(({ x, s }, i) => (
-                  <ListRow key={x.p.id} first={i === 0} title={x.p.full_name} sub={s.mine.length + ' clients · ' + pctTxt(s.avgAtt) + ' workouts done · ' + (s.away ? s.followed + ' of ' + s.away + ' away reminded' : 'none away')}>
+                  <ListRow key={x.p.id} first={i === 0} title={x.p.full_name} sub={s.mine.length + ' client' + (s.mine.length === 1 ? '' : 's') + ' · ' + pctTxt(s.avgAtt) + ' workouts done · ' + (s.away ? s.followed + ' of ' + s.away + ' away reminded' : 'none away')}>
                     <ScoreBar value={s.score} />
                   </ListRow>
                 )) : <Empty>No trainers yet.</Empty>}
@@ -64,7 +64,7 @@ export default function OverviewScreen() {
               <Panel title="Members at risk" right={<Button small label="All clients" onPress={() => router.navigate(staffPath('client-performance') as never)} />}>
                 {risk.length ? risk.map(({ m, s }, i) => (
                   <ListRow key={m.profile_id} first={i === 0} title={m.p.full_name} onPress={() => open(m.profile_id)}
-                    sub={(s.c.lastDone ? 'Last came ' + s.c.daysSince + ' days ago' : 'No workout marked yet') + ' · ' + trainerName(P, m.trainer_id)}>
+                    sub={(s.c.lastDone ? 'Last workout ' + s.c.daysSince + ' days ago' : 'No workout marked yet') + ' · ' + trainerName(P, m.trainer_id)}>
                     <Button small icon="wa" label="Remind" onPress={() => setMissed(m)} />
                   </ListRow>
                 )) : <Empty>No one is at risk.</Empty>}

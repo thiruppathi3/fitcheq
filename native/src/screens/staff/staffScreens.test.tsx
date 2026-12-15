@@ -22,7 +22,7 @@ describe('Today (trainer)', () => {
   test('starts with the day, the client count and the four numbers', async () => {
     await mountStaff('trainer', <TodayScreen />, 'Attendance');
     expect(screen.getByText('6 Dec 2026 · your 3 clients')).toBeTruthy();
-    for (const k of ['Clients', 'Came today', 'Away 3+ days', 'Plans ready, next 3 days']) expect(screen.getByText(k)).toBeTruthy();
+    for (const k of ['Clients', 'Worked out today', 'No workout 3+ days', 'Plans ready, next 3 days']) expect(screen.getByText(k)).toBeTruthy();
     expect(screen.getByText('100%')).toBeTruthy();   // every client has meals planned for the next 3 days
   });
 
@@ -34,7 +34,7 @@ describe('Today (trainer)', () => {
     const dump = text(screen.toJSON());
     expect(dump.indexOf('Sameer Khan')).toBeLessThan(dump.indexOf('Arjun Mehta'));
     expect(dump.indexOf('Arjun Mehta')).toBeLessThan(dump.indexOf('Divya Krishnan'));
-    expect(screen.getByText('Not seen 3 days')).toBeTruthy(); expect(screen.getByText('Not seen 2 days')).toBeTruthy(); expect(screen.getByText('Came yesterday')).toBeTruthy();
+    expect(screen.getByText('No workout for 3 days')).toBeTruthy(); expect(screen.getByText('No workout for 2 days')).toBeTruthy(); expect(screen.getByText('Worked out yesterday')).toBeTruthy();
     expect(screen.getByText('3 of 6 workouts · 76% meals had · 14 days')).toBeTruthy();
     expect(screen.getByText('5 of 6 workouts · 86% meals had · 14 days · reminded 5 Dec')).toBeTruthy();
   });
@@ -145,10 +145,16 @@ describe('Members', () => {
   test('a trainer sees their 3 clients with the web app’s columns', async () => {
     await mountStaff('trainer', <MembersScreen />, '3 members assigned to you');
     expect(screen.getByText('3 members assigned to you')).toBeTruthy();
-    for (const h of ['Member', 'Last came', '14 days', 'Weight now / ideal / target']) expect(screen.getByText(h)).toBeTruthy();
+    for (const h of ['Member', 'Last workout', '14 days', 'Weight now / ideal / target']) expect(screen.getByText(h)).toBeTruthy();
     expect(screen.queryByText('Membership')).toBeNull();           // fees are the owner’s column
     for (const n of ['Sameer Khan', 'Arjun Mehta', 'Divya Krishnan']) expect(screen.getByText(n)).toBeTruthy();
     expect(screen.getAllByText(/· Priya Raman · /)).toHaveLength(3);
+  });
+
+  test('FIT-132: each member has a call link and a WhatsApp icon', async () => {
+    await mountStaff('trainer', <MembersScreen />, '3 members assigned to you');
+    expect(screen.getAllByRole('link', { name: /^Call \+91/ })).toHaveLength(3);
+    expect(screen.getAllByRole('link', { name: 'WhatsApp' })).toHaveLength(3);
   });
 
   test('"Show all members" lists the whole gym', async () => {
@@ -186,7 +192,7 @@ describe('Members', () => {
 
   test('on a phone each member is a card, with the labels in front of the values', async () => {
     await mountStaff('owner', <MembersScreen />, '5 members', 390);
-    expect(screen.getAllByText('Last came: ').length).toBe(5);
+    expect(screen.getAllByText('Last workout: ').length).toBe(5);
     expect(screen.getAllByText('Fees: ').length).toBe(5);
     expect(screen.getAllByText('Weight: ').length).toBe(5);
     expect(screen.queryByText('Membership')).toBeNull();            // no header row on phones

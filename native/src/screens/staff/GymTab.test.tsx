@@ -34,7 +34,7 @@ test('nothing about one member or about money: no membership, plan, fee plans or
 test('the Members summary has the four numbers of Today, and tapping it opens Members', async () => {
   await open();
   expect(screen.getByText('Members summary')).toBeTruthy();
-  for (const k of ['Clients', 'Came today', 'Away 3+ days', 'Plans ready, next 3 days']) expect(screen.getByText(k)).toBeTruthy();
+  for (const k of ['Clients', 'Worked out today', 'No workout 3+ days', 'Plans ready, next 3 days']) expect(screen.getByText(k)).toBeTruthy();
   expect(screen.getAllByText('3').length).toBeGreaterThan(0);                       // Priya's three clients
   expect(screen.getByText('100%')).toBeTruthy();                                    // every client has meals planned for the next 3 days
   await fireEvent.press(screen.getByRole('button', { name: 'Open members' }));

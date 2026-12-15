@@ -41,7 +41,7 @@ describe('the header', () => {
     expect(screen.getByText('Arjun Mehta')).toBeTruthy();
     expect(screen.getByText('+91 90000 00101')).toBeTruthy();
     expect(screen.getByText('· Non-veg · Lose weight · trainer Priya Raman')).toBeTruthy();
-    expect(screen.getByText('Not seen 2 days')).toBeTruthy();
+    expect(screen.getByText('No workout for 2 days')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'WhatsApp reminder' })).toBeTruthy();
   });
   test('"All members" goes back to the list', async () => {

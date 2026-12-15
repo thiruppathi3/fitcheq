@@ -102,6 +102,10 @@ describe('trainerStats: the follow-up score', () => {
     const wa = [wo('a', -1), wo('a', -2, 'skipped')], logs = [{ member_id: 'a', on_date: D(-1), status: 'done' }, { member_id: 'a', on_date: D(-2), status: 'skipped' }];
     expect(trainerStats('t1', [member('a')], data({ wa, logs })).score).toBe(45);
   });
+  test('FIT-144: a reminder from someone else does not count for this trainer', () => {
+    const s = trainerStats('t1', [member('a')], data({ notes: [{ member_id: 'a', created_by: 'owner', created_at: new Date(2026, 11, 4, 9).toISOString() }] }));
+    expect(s.away).toBe(1); expect(s.followed).toBe(0); expect(s.reminders).toBe(0);  // "reminded" and "reminders sent" agree
+  });
   test('clients who have been away 3+ days count, and a reminder in the last 3 days counts as following up', () => {
     const away = member('a'), here = member('b');
     const wa = [wo('b', -1), wo('b', -2)];                                           // b came; a has no workout done at all (away)
