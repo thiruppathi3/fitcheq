@@ -20,21 +20,21 @@ const text = (el: unknown) => JSON.stringify((el as { toJSON?: () => unknown }).
 
 describe('Today (trainer)', () => {
   test('starts with the day, the client count and the four numbers', async () => {
-    await mountStaff('trainer', <TodayScreen />, 'Attendance');
+    await mountStaff('trainer', <TodayScreen />, 'Recent workouts');
     expect(screen.getByText('6 Dec 2026 · your 3 clients')).toBeTruthy();
     for (const k of ['Clients', 'Worked out today', 'No workout 3+ days', 'Plans ready, next 3 days']) expect(screen.getByText(k)).toBeTruthy();
     expect(screen.getByText('100%')).toBeTruthy();   // every client has meals planned for the next 3 days
   });
 
   test('attendance shows only this trainer’s clients, the longest away first', async () => {
-    await mountStaff('trainer', <TodayScreen />, 'Attendance');
+    await mountStaff('trainer', <TodayScreen />, 'Recent workouts');
     const names = ['Sameer Khan', 'Arjun Mehta', 'Divya Krishnan'];
     for (const n of names) expect(screen.getByText(n)).toBeTruthy();
     expect(screen.queryByText('Rahul', { exact: false })).toBeNull();
     const dump = text(screen.toJSON());
     expect(dump.indexOf('Sameer Khan')).toBeLessThan(dump.indexOf('Arjun Mehta'));
     expect(dump.indexOf('Arjun Mehta')).toBeLessThan(dump.indexOf('Divya Krishnan'));
-    expect(screen.getByText('No workout for 3 days')).toBeTruthy(); expect(screen.getByText('No workout for 2 days')).toBeTruthy(); expect(screen.getByText('Worked out yesterday')).toBeTruthy();
+    expect(screen.getByText('3 days ago')).toBeTruthy(); expect(screen.getByText('2 days ago')).toBeTruthy(); expect(screen.getByText('Yesterday')).toBeTruthy();
     expect(screen.getByText('3 of 6 workouts · 76% meals had · 14 days')).toBeTruthy();
     expect(screen.getByText('5 of 6 workouts · 86% meals had · 14 days · reminded 5 Dec')).toBeTruthy();
   });
@@ -54,7 +54,7 @@ describe('Today (trainer)', () => {
   });
 
   test('"Show all members" adds everyone, and Plans missing then lists Rahul, who has no meals for the next 3 days', async () => {
-    await mountStaff('trainer', <TodayScreen />, 'Attendance');
+    await mountStaff('trainer', <TodayScreen />, 'Recent workouts');
     expect(screen.getByText('Every client has meals for the next 3 days.')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Show all members' }));
     await waitFor(() => expect(screen.getAllByText('Rahul', { exact: false }).length).toBeGreaterThan(0));
@@ -67,7 +67,7 @@ describe('Today (trainer)', () => {
   });
 
   test('tapping a client’s name opens their page', async () => {
-    await mountStaff('trainer', <TodayScreen />, 'Attendance');
+    await mountStaff('trainer', <TodayScreen />, 'Recent workouts');
     await fireEvent.press(screen.getByRole('button', { name: 'Arjun Mehta' }));
     expect(mockNavigate).toHaveBeenCalledWith(expect.stringMatching(/^\/staff\/members\/.+/));
   });
@@ -75,7 +75,7 @@ describe('Today (trainer)', () => {
 
 describe('Today (owner)', () => {
   test('the owner sees every member and no personal follow-up score', async () => {
-    await mountStaff('owner', <TodayScreen />, 'Attendance');
+    await mountStaff('owner', <TodayScreen />, 'Recent workouts');
     expect(screen.getByText('6 Dec 2026 · all members')).toBeTruthy();
     expect(screen.queryByText('Your follow-up score, 14 days')).toBeNull();
     expect(screen.getAllByText('Rahul', { exact: false }).length).toBeGreaterThan(0);
@@ -84,19 +84,19 @@ describe('Today (owner)', () => {
 
 describe('Today on a phone', () => {
   test('the same content is there, and the Remind button still works', async () => {
-    await mountStaff('trainer', <TodayScreen />, 'Attendance', 390);
+    await mountStaff('trainer', <TodayScreen />, 'Recent workouts', 390);
     expect(screen.getByText('Sameer Khan')).toBeTruthy(); expect(screen.getAllByRole('button', { name: 'Remind' })).toHaveLength(2);
   });
 });
 
 describe('the "we missed you" reminder', () => {
   test('only members who have been away 2+ days have a Remind button', async () => {
-    await mountStaff('trainer', <TodayScreen />, 'Attendance');
+    await mountStaff('trainer', <TodayScreen />, 'Recent workouts');
     expect(screen.getAllByRole('button', { name: 'Remind' })).toHaveLength(2);   // Sameer (3 days) and Arjun (2 days), not Divya (came yesterday)
   });
 
   test('opens a ready-made message for that member; editing it changes what WhatsApp gets', async () => {
-    await mountStaff('trainer', <TodayScreen />, 'Attendance');
+    await mountStaff('trainer', <TodayScreen />, 'Recent workouts');
     await fireEvent.press(screen.getAllByRole('button', { name: 'Remind' })[0]);
     await screen.findByText('Remind Sameer Khan');
     expect(screen.getByText('Opens WhatsApp with this message. It is also saved in their app.')).toBeTruthy();
@@ -113,7 +113,7 @@ describe('the "we missed you" reminder', () => {
   });
 
   test('the first message mentions we missed them and carries the trainer’s name', async () => {
-    await mountStaff('trainer', <TodayScreen />, 'Attendance');
+    await mountStaff('trainer', <TodayScreen />, 'Recent workouts');
     await fireEvent.press(screen.getAllByRole('button', { name: 'Remind' })[0]);
     await screen.findByText('Remind Sameer Khan');
     await fireEvent.press(screen.getByRole('button', { name: 'Send on WhatsApp' }));
@@ -121,7 +121,7 @@ describe('the "we missed you" reminder', () => {
   });
 
   test('"Send in app only" saves it without opening WhatsApp, and the list then says they were reminded', async () => {
-    await mountStaff('trainer', <TodayScreen />, 'Attendance');
+    await mountStaff('trainer', <TodayScreen />, 'Recent workouts');
     expect(screen.queryByText('3 of 6 workouts · 76% meals had · 14 days · reminded 6 Dec')).toBeNull();
     await fireEvent.press(screen.getAllByRole('button', { name: 'Remind' })[0]);
     await screen.findByText('Remind Sameer Khan');
@@ -132,7 +132,7 @@ describe('the "we missed you" reminder', () => {
   });
 
   test('closing the sheet sends nothing', async () => {
-    await mountStaff('trainer', <TodayScreen />, 'Attendance');
+    await mountStaff('trainer', <TodayScreen />, 'Recent workouts');
     await fireEvent.press(screen.getAllByRole('button', { name: 'Remind' })[0]);
     await screen.findByText('Remind Sameer Khan');
     await fireEvent.press(screen.getAllByRole('button', { name: 'Close' })[0]);
@@ -192,7 +192,7 @@ describe('Members', () => {
 
   test('on a phone each member is a card, with the labels in front of the values', async () => {
     await mountStaff('owner', <MembersScreen />, '5 members', 390);
-    expect(screen.getAllByText('Last workout: ').length).toBe(5);
+    expect(screen.getAllByText('Last: ').length).toBe(5);
     expect(screen.getAllByText('Fees: ').length).toBe(5);
     expect(screen.getAllByText('Weight: ').length).toBe(5);
     expect(screen.queryByText('Membership')).toBeNull();            // no header row on phones

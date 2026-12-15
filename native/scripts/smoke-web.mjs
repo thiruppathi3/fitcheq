@@ -36,7 +36,7 @@ const PAGES = {
     ['Diets', '/staff/diets', 'Starting points only'], ['Workouts', '/staff/workouts', 'Full body A'],
   ],
   trainer: [
-    ['Today', '/staff/today', 'Attendance'], ['Members', '/staff/members', 'Arjun Mehta'], ['Client performance', '/staff/client-performance', 'Arjun Mehta'], ['Diets', '/staff/diets', 'Starting points only'], ['Workouts', '/staff/workouts', 'Full body A'], ['Gym', '/staff/gym', 'Members summary'],
+    ['Today', '/staff/today', 'Recent workouts'], ['Members', '/staff/members', 'Arjun Mehta'], ['Client performance', '/staff/client-performance', 'Arjun Mehta'], ['Diets', '/staff/diets', 'Starting points only'], ['Workouts', '/staff/workouts', 'Full body A'], ['Gym', '/staff/gym', 'Members summary'],
   ],
   member: [
     ['Today', '/member/today', 'Hi, Arjun'], ['Diet', '/member/diet', 'Your own plan from'], ['Workouts', '/member/workouts', 'workouts done in the last 2 weeks'], ['Progress', '/member/progress', 'Log today’s weight'], ['Gym', '/member/gym', 'Opening hours'],
@@ -50,7 +50,7 @@ const PHONE = {
       ['Diets', '/staff/diets', 'Starting points only'], ['Workouts', '/staff/workouts', 'Full body A']],
   },
   trainer: {
-    tabs: [['Members', '/staff/members', 'Arjun Mehta'], ['Today', '/staff/today', 'Attendance'], ['Diets', '/staff/diets', 'Starting points only'], ['Workouts', '/staff/workouts', 'Full body A'], ['Gym', '/staff/gym', 'Members summary']],
+    tabs: [['Members', '/staff/members', 'Arjun Mehta'], ['Today', '/staff/today', 'Recent workouts'], ['Diets', '/staff/diets', 'Starting points only'], ['Workouts', '/staff/workouts', 'Full body A'], ['Gym', '/staff/gym', 'Members summary']],
     menu: [['Client performance', '/staff/client-performance', 'Arjun Mehta']],
   },
 };
@@ -257,9 +257,9 @@ async function layoutChecks(role, { s, ev, ok, until, click, text }) {
   if (role === 'owner') {
     await width(390);
     await show('/staff/members', 'Arjun Mehta');
-    const badge = await box(leaf('Not seen 3 days') + '?.parentElement || ' + leaf('Not seen 2 days') + '?.parentElement'), next = await box(leaf('14 days: '));
+    const badge = await box(leaf('3 days ago') + '?.parentElement || ' + leaf('2 days ago') + '?.parentElement'), next = await box(leaf('14 days: '));
     const label = next || await box(`[...document.querySelectorAll('div,span')].find((x) => !x.children.length && x.textContent.startsWith('14 days'))`);
-    ok(!!badge && !!label && (label.left >= badge.right - 1 || label.top >= badge.bottom - 1), 'on a phone the "14 days" label does not cover the attendance badge');
+    ok(!!badge && !!label && (label.left >= badge.right - 1 || label.top >= badge.bottom - 1), 'on a phone the "14 days" label does not cover the last-workout badge');
     ok(!!label && label.bottom - label.top < 26, 'on a phone the "14 days" label stays on one line');
     await click('Arjun Mehta');
     await until(async () => ((await text()) || '').includes('Fill from template'));

@@ -53,7 +53,7 @@ export default function ClientPerfScreen() {
               { label: 'Workouts done', value: pctTxt(mean(list.map((x) => x.s.att))), sub: pctTxt(mean(list.map((x) => x.s.c.mealPct))) + ' of meals had' },
             ]} />
             <DataTable cols={cols} rows={list} rowKey={(r) => r.m.profile_id} onRow={(r) => router.navigate(staffPath('members/' + r.m.profile_id) as never)} empty="No members." />
-            <T size={12.5} muted style={{ marginTop: 12 }}>On track: 70%+ of workouts and meals and seen in the last 2 days. At risk: away 5+ days or under 40% of workouts.</T>
+            <T size={12.5} muted style={{ marginTop: 12 }}>On track: 70%+ of workouts and meals and a workout in the last 2 days. At risk: no workout for 5+ days or under 40% of workouts.</T>
           </StaffPage>
         );
       }}

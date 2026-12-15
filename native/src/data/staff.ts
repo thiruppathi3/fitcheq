@@ -53,10 +53,10 @@ export const loadWorkouts = (): Promise<WorkoutTemplate[]> => q<WorkoutTemplate[
 export interface Seen { cls: 'ok' | 'wa' | 'no'; label: string; rank: number }
 // how recently a member came, from their consistency summary
 export function seen(c: Consistency): Seen {
-  if (c.lastDone == null) return { cls: 'no', label: 'No workout marked yet', rank: 99 };
-  if (c.daysSince === 0) return { cls: 'ok', label: 'Worked out today', rank: 0 };
-  if (c.daysSince === 1) return { cls: 'ok', label: 'Worked out yesterday', rank: 1 };
-  return { cls: (c.daysSince as number) >= 4 ? 'no' : 'wa', label: 'No workout for ' + c.daysSince + ' days', rank: c.daysSince as number };
+  if (c.lastDone == null) return { cls: 'no', label: 'No workout yet', rank: 99 };
+  if (c.daysSince === 0) return { cls: 'ok', label: 'Today', rank: 0 };
+  if (c.daysSince === 1) return { cls: 'ok', label: 'Yesterday', rank: 1 };
+  return { cls: (c.daysSince as number) >= 4 ? 'no' : 'wa', label: c.daysSince + ' days ago', rank: c.daysSince as number };
 }
 export const first = (n: unknown): string => String(n || '').split(' ')[0];
 export const trainerName = (P: People | undefined, id: string | null | undefined): string => (P && id && P.byId[id] ? P.byId[id].full_name : '—');

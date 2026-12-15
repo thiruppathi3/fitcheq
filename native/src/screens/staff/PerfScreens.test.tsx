@@ -174,7 +174,7 @@ describe('Client performance', () => {
     await open();
     await fireEvent.press(screen.getByRole('button', { name: /^Sameer Khan/ }));
     expect(mockNavigate).toHaveBeenLastCalledWith(expect.stringMatching(/^\/staff\/members\/.+/));
-    expect(screen.getByText('On track: 70%+ of workouts and meals and seen in the last 2 days. At risk: away 5+ days or under 40% of workouts.')).toBeTruthy();
+    expect(screen.getByText('On track: 70%+ of workouts and meals and a workout in the last 2 days. At risk: no workout for 5+ days or under 40% of workouts.')).toBeTruthy();
   });
 
   test('the owner can pick one trainer, and back to all', async () => {

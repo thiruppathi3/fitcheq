@@ -68,7 +68,7 @@ export default function TodayScreen() {
               </Panel>
             )}
             <Cols2>
-              <Panel title="Attendance" aside="From workouts marked done">
+              <Panel title="Recent workouts" aside="Who has marked a workout done">
                 <Attendance list={list} people={P} activity={A} isAdmin={isAdmin} onOpen={open} onRemind={setRemind} />
               </Panel>
               <Panel title="Plans missing" aside="Meals not set for the next 3 days">

@@ -26,7 +26,7 @@ appId: com.inraasolution.fitcheq
 - takeScreenshot: shots/trainer-members
 - tapOn: "Today(, tab.*)?"
 - extendedWaitUntil:
-    visible: "(?i).*Attendance.*"
+    visible: "(?i).*Recent workouts.*"
     timeout: 20000
 - takeScreenshot: shots/trainer-today
 - tapOn: "Diet(, tab.*)?"

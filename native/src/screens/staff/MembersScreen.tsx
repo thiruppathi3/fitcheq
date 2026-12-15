@@ -41,7 +41,7 @@ export default function MembersScreen() {
               {P.requests[m.profile_id] ? <View style={{ marginTop: 4 }}><DeletionPill r={P.requests[m.profile_id]} /></View> : null}
             </View>
           ) },
-          { head: 'Last workout', render: (m) => { const s = seen(actOf(A, m.profile_id)); return <Pill tone={s.cls}>{s.label}</Pill>; } },
+          { head: 'Last workout', label: 'Last', render: (m) => { const s = seen(actOf(A, m.profile_id)); return <Pill tone={s.cls}>{s.label}</Pill>; } },
           { head: '14 days', flex: 1.4, render: (m) => { const c = actOf(A, m.profile_id); return <T size={14}>{c.woDone + '/' + c.woPlanned + ' workouts · ' + (c.mealPct == null ? '—' : Math.round(c.mealPct * 100) + '% meals')}</T>; } },
           { head: 'Weight now / ideal / target', label: 'Weight', flex: 1.6, render: (m) => { const id = idealOf(m); return <T size={14}>{kg(m.current_weight) + ' / ' + (id ? kg(id.w) : '—') + ' / ' + kg(m.target_weight)}</T>; } },
           ...(isAdmin ? [{ head: 'Membership', label: 'Fees', render: (m: Person) => { const p = paidState(m); return <Pill tone={p.cls}>{p.label}</Pill>; } } as Col<Person>] : []),
