@@ -13,9 +13,10 @@ export function useLogActions() {
   const [busy, setBusy] = useState<string | null>(null);
 
   async function onMeal(dk: string, meal: string, v: 'done' | 'skipped') {
+    const had = S.logs.find((l) => l.on_date === dk && l.meal === meal)?.status;
+    if (had === v) return;   // already marked that way: a mark cannot be cleared
     setBusy(dk + meal);
     try {
-      const had = S.logs.find((l) => l.on_date === dk && l.meal === meal)?.status;
       const next = await setMeal(S, dk, meal, v);
       update(next);
       void qc.invalidateQueries({ queryKey: [CALENDAR_KEY] });
@@ -24,9 +25,10 @@ export function useLogActions() {
       }
     } catch (e) { fail(e); } finally { setBusy(null); }
   }
-  async function onWorkout(id: string, v: 'assigned' | 'done' | 'skipped') {
+  async function onWorkout(id: string, v: 'done' | 'skipped') {
+    if (S.wa.find((w) => w.id === id)?.status === v) return;   // already marked that way: a mark cannot be cleared
     setBusy(id);
-    try { update(await markWorkout(S, id, v)); void qc.invalidateQueries({ queryKey: [CALENDAR_KEY] }); toast(v === 'done' ? 'Workout done. Well played.' : v === 'skipped' ? 'Marked as skipped' : 'Cleared'); } catch (e) { fail(e); } finally { setBusy(null); }
+    try { update(await markWorkout(S, id, v)); void qc.invalidateQueries({ queryKey: [CALENDAR_KEY] }); toast(v === 'done' ? 'Workout done. Well played.' : 'Marked as skipped'); } catch (e) { fail(e); } finally { setBusy(null); }
   }
   return { busy, onMeal, onWorkout };
 }

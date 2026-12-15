@@ -119,8 +119,9 @@ describe('Today screen', () => {
     await waitFor(() => expect(screen.getByText('1 of 5 had')).toBeTruthy());
     expect(screen.getByText(/Logged\. 43% to your goal, 7\.1 kg to go/)).toBeTruthy();
     expect(screen.getByRole('radio', { name: 'I had Breakfast' }).props.accessibilityState.selected).toBe(true);
-    await fireEvent.press(screen.getByRole('radio', { name: 'I had Breakfast' })); // again clears it
-    await waitFor(() => expect(screen.getByText('0 of 5 had')).toBeTruthy());
+    await fireEvent.press(screen.getByRole('radio', { name: 'I had Breakfast' })); // again: a mark is never cleared
+    expect(screen.getByText('1 of 5 had')).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'I had Breakfast' }).props.accessibilityState.selected).toBe(true);
   });
 
   test('skipping a meal says so', async () => {

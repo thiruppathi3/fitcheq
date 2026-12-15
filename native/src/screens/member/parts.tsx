@@ -62,7 +62,7 @@ export function WeekCard({ S }: { S: MemberData }) {
   );
 }
 
-// The Done | Skip choice for a meal or a workout. The chosen side is filled in (green tick or red cross), the other stays plain, and pressing the chosen side again clears it.
+// The Done | Skip choice for a meal or a workout. The chosen side is filled in (green tick or red cross) and the other stays plain. Once chosen it can be switched to the other side, never cleared.
 export function DoneSkip({ value, onChange, busy, doneLabel, skipLabel, big }: { value?: 'done' | 'skipped' | 'assigned'; onChange: (v: 'done' | 'skipped') => void; busy?: boolean; doneLabel: string; skipLabel: string; big?: boolean }) {
   const opts = [['done', 'Done', doneLabel, colors.ok, 'check'], ['skipped', 'Skip', skipLabel, colors.no, 'x']] as const;
   return (
@@ -107,7 +107,7 @@ export function MealRows({ S, d, editable, onSet, busyKey }: { S: MemberData; d:
   );
 }
 
-export function WorkoutCard({ w, editable, onSet, busy }: { w: WorkoutAssignment; editable: boolean; onSet: (id: string, v: 'assigned' | 'done' | 'skipped') => void; busy?: boolean }) {
+export function WorkoutCard({ w, editable, onSet, busy }: { w: WorkoutAssignment; editable: boolean; onSet: (id: string, v: 'done' | 'skipped') => void; busy?: boolean }) {
   const ex = Array.isArray(w.exercises) ? w.exercises : [];
   return (
     <Card tint={w.status === 'done' ? 'ok' : w.status === 'skipped' ? 'no' : undefined}>
@@ -124,7 +124,7 @@ export function WorkoutCard({ w, editable, onSet, busy }: { w: WorkoutAssignment
       ) : null}
       {editable ? (
         <View style={{ marginTop: 12 }}>
-          <DoneSkip big value={w.status} busy={busy} doneLabel={'Workout done'} skipLabel={'Skip workout'} onChange={(v) => onSet(w.id, w.status === v ? 'assigned' : v)} />
+          <DoneSkip big value={w.status} busy={busy} doneLabel={'Workout done'} skipLabel={'Skip workout'} onChange={(v) => onSet(w.id, v)} />
         </View>
       ) : w.status !== 'assigned' ? (
         <View style={{ alignSelf: 'flex-start', marginTop: 10 }}><Pill tone={w.status === 'done' ? 'ok' : 'no'}>{w.status === 'done' ? 'Done' : 'Skipped'}</Pill></View>

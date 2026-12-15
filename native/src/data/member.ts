@@ -63,19 +63,18 @@ export const goalOf = (S: MemberData) => goalStats(S.m, adherence(S));
 export const consistencyOf = (S: MemberData, days: number) => consistency(S.wa, S.logs, days);
 
 // ---------- writes: each returns the updated data, so the screen can show it straight away ----------
+// A member marks a meal or workout Done or Skipped and can change their mind between the two, but a mark is never taken back to "not marked".
 export async function setMeal(S: MemberData, d: string, meal: string, v: MealStatus): Promise<MemberData> {
   const sb = getClient(), uid = S.me.user.id;
   const cur = S.logs.find((l) => l.on_date === d && l.meal === meal)?.status;
-  if (cur === v) { // tapping the same choice again clears it
-    await q(sb.from('fq_diet_logs').delete().eq('member_id', uid).eq('on_date', d).eq('meal', meal));
-    return { ...S, logs: S.logs.filter((l) => !(l.on_date === d && l.meal === meal)) };
-  }
+  if (cur === v) return S;   // a marked meal can be switched between had and skipped, but never cleared
   const row: DietLog = { member_id: uid, gym_id: S.me.profile.gym_id, on_date: d, meal, status: v, updated_at: new Date().toISOString() };
   await q(sb.from('fq_diet_logs').upsert(row));
   return { ...S, logs: S.logs.filter((l) => !(l.on_date === d && l.meal === meal)).concat(row) };
 }
 
 export async function markWorkout(S: MemberData, id: string, v: WorkoutStatus): Promise<MemberData> {
+  if (S.wa.find((w) => w.id === id)?.status === v) return S;
   await q(getClient().rpc('fq_mark_my_workout', { p_id: id, p_status: v }));
   return { ...S, wa: S.wa.map((w) => (w.id === id ? { ...w, status: v } : w)) };
 }

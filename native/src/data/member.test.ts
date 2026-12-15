@@ -58,11 +58,11 @@ test('period reports the weight change since the start of the period', () => {
   expect(period({ ...S, weights: [] }, key(today())).change).toBeNull();
 });
 
-test('ticking a meal logs it, ticking again clears it, and skipping replaces a tick', async () => {
+test('ticking a meal logs it, ticking again leaves it marked, and skipping replaces a tick', async () => {
   const dk = key(today());
   const had = await setMeal(S, dk, 'lunch', 'done');
   expect(logOf(had, today(), 'lunch')).toBe('done');
-  expect(logOf(await setMeal(had, dk, 'lunch', 'done'), today(), 'lunch')).toBeUndefined();
+  expect(logOf(await setMeal(had, dk, 'lunch', 'done'), today(), 'lunch')).toBe('done');   // never cleared
   expect(logOf(await setMeal(had, dk, 'lunch', 'skipped'), today(), 'lunch')).toBe('skipped');
   expect(S.logs.filter((l) => l.on_date === dk)).toHaveLength(0); // the original data is not changed in place
 });
@@ -73,6 +73,7 @@ test('marking a workout updates that workout only', async () => {
   expect(next.wa.find((x) => x.id === w.id)!.status).toBe('done');
   expect(next.wa.filter((x) => x.status === 'done')).toHaveLength(S.wa.filter((x) => x.status === 'done').length + 1);
   await expect(markWorkout(S, 'missing', 'done')).rejects.toMatchObject({ message: 'Workout not found' });
+  expect(await markWorkout(next, w.id, 'done')).toBe(next);   // marking it the same way again changes nothing
 });
 
 test('saving a weight checks the range, replaces today’s entry and updates current weight', async () => {

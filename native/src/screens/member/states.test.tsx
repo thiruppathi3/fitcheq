@@ -70,15 +70,19 @@ describe('Today', () => {
     await fireEvent.press(screen.getByRole('radio', { name: 'Skip Lunch' }));
     await screen.findByText('Marked as skipped');
   });
-  test('pressing a meal that is already ticked clears it quietly', async () => {
+  test('a meal that is already marked cannot be cleared; pressing the other side switches it', async () => {
     const S = show();
     const first = mealsFor(S, t())[0];
     mockApi.S = { ...S, logs: [...S.logs, { member_id: S.me.user.id, gym_id: S.me.profile.gym_id, on_date: iso(t()), meal: first.id, status: 'done' }] };
     await mount(<TodayScreen />, 'Hi, Arjun');
-    await fireEvent.press(screen.getByRole('radio', { name: 'I had ' + first.name }));
+    expect(screen.getByRole('radio', { name: 'I had ' + first.name }).props.accessibilityState.selected).toBe(true);
+    await fireEvent.press(screen.getByRole('radio', { name: 'I had ' + first.name }));   // the same side again: nothing happens
+    expect(setMealMock).not.toHaveBeenCalled(); expect(mockApi.update).not.toHaveBeenCalled();
+    expect(screen.queryByText(/Logged/)).toBeNull();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Skip ' + first.name }));    // the other side: switches
     await waitFor(() => expect(mockApi.update).toHaveBeenCalledTimes(1));
-    expect(mockApi.update.mock.calls[0][0].logs.some((l: { meal: string; on_date: string }) => l.meal === first.id && l.on_date === iso(t()))).toBe(false);
-    expect(screen.queryByText(/Logged/)).toBeNull(); expect(screen.queryByText('Marked as skipped')).toBeNull();
+    expect(mockApi.update.mock.calls[0][0].logs.find((l: { meal: string; on_date: string }) => l.meal === first.id && l.on_date === iso(t())).status).toBe('skipped');
+    await screen.findByText('Marked as skipped');
   });
   test('a meal that cannot be saved shows the reason', async () => {
     show(); setMealMock.mockRejectedValueOnce(new Error('Disk full'));
@@ -88,7 +92,7 @@ describe('Today', () => {
     expect(mockApi.update).not.toHaveBeenCalled();
   });
 
-  test('today’s workout lists its exercises and can be marked done, skipped or cleared', async () => {
+  test('today’s workout lists its exercises and can be marked done or skipped', async () => {
     const S = show({ wa: [...base.wa, aWorkout('assigned')] });
     await mount(<TodayScreen />, 'Hi, Arjun');
     for (const x of ['Leg day', '2 exercises · Warm up first', 'Squat', '4 × 8', 'Lunge']) expect(screen.getByText(x)).toBeTruthy();
@@ -102,22 +106,27 @@ describe('Today', () => {
     await screen.findByText('Marked as skipped');
     expect(markWorkoutMock).toHaveBeenLastCalledWith(S, 'w-today', 'skipped');
   });
-  test('a finished workout shows Done and pressing it puts it back to not marked', async () => {
+  test('a finished workout shows Done; pressing Done again does nothing and Skip switches it', async () => {
     const S = show({ wa: [...base.wa, aWorkout('done')] });
     await mount(<TodayScreen />, 'Hi, Arjun');
-    markWorkoutMock.mockResolvedValueOnce(S);
+    expect(screen.getByRole('radio', { name: 'Workout done' }).props.accessibilityState.selected).toBe(true);
     await fireEvent.press(screen.getByRole('radio', { name: 'Workout done' }));
-    await screen.findByText('Cleared');
-    expect(markWorkoutMock).toHaveBeenLastCalledWith(S, 'w-today', 'assigned');
+    expect(markWorkoutMock).not.toHaveBeenCalled(); expect(screen.queryByText('Cleared')).toBeNull();
+    markWorkoutMock.mockResolvedValueOnce(S);
+    await fireEvent.press(screen.getByRole('radio', { name: 'Skip workout' }));
+    await screen.findByText('Marked as skipped');
+    expect(markWorkoutMock).toHaveBeenLastCalledWith(S, 'w-today', 'skipped');
   });
-  test('a skipped workout shows Skipped and pressing it puts it back to not marked', async () => {
+  test('a skipped workout shows Skipped; pressing Skip again does nothing and Done switches it', async () => {
     const S = show({ wa: [...base.wa, aWorkout('skipped', { exercises: null, note: null })] });
     await mount(<TodayScreen />, 'Hi, Arjun');
     expect(screen.getAllByText('Skipped').length).toBeGreaterThan(0);
-    markWorkoutMock.mockResolvedValueOnce(S);
     await fireEvent.press(screen.getByRole('radio', { name: 'Skip workout' }));
-    await screen.findByText('Cleared');
-    expect(markWorkoutMock).toHaveBeenLastCalledWith(S, 'w-today', 'assigned');
+    expect(markWorkoutMock).not.toHaveBeenCalled();
+    markWorkoutMock.mockResolvedValueOnce(S);
+    await fireEvent.press(screen.getByRole('radio', { name: 'Workout done' }));
+    await screen.findByText('Workout done. Well played.');
+    expect(markWorkoutMock).toHaveBeenLastCalledWith(S, 'w-today', 'done');
   });
   test('a workout that cannot be saved shows the reason', async () => {
     show({ wa: [...base.wa, aWorkout('assigned')] });
@@ -215,7 +224,7 @@ describe('Workouts', () => {
     expect(parts('Saturday 5 Dec')).toEqual({ dot: colors.fg, num: colors.fg });
     expect(parts('Friday 4 Dec')).toEqual({ dot: 'transparent', num: colors.faint });
   });
-  test('today’s workout can be done, skipped, cleared, and shows an error if it fails', async () => {
+  test('today’s workout can be done or skipped, and shows an error if it fails', async () => {
     const S = show({ wa: [...base.wa.filter((w) => w.on_date >= iso(t())), aWorkout('assigned')] });
     await mount(<WorkoutsScreen />, 'Workouts');
     markWorkoutMock.mockResolvedValueOnce(S);
@@ -228,13 +237,11 @@ describe('Workouts', () => {
     await fireEvent.press(screen.getByRole('radio', { name: 'Workout done' }));
     await screen.findByText('We can’t connect right now. Please check your internet connection and try again.');   // a plain sentence, never the library's own words
   });
-  test('a done workout can be put back to not marked', async () => {
-    const S = show({ wa: [...base.wa.filter((w) => w.on_date >= iso(t())), aWorkout('done')] });
+  test('a done workout stays done when Done is pressed again', async () => {
+    show({ wa: [...base.wa.filter((w) => w.on_date >= iso(t())), aWorkout('done')] });
     await mount(<WorkoutsScreen />, 'Workouts');
-    markWorkoutMock.mockResolvedValueOnce(S);
     await fireEvent.press(screen.getByRole('radio', { name: 'Workout done' }));
-    await screen.findByText('Cleared');
-    expect(markWorkoutMock).toHaveBeenLastCalledWith(S, 'w-today', 'assigned');
+    expect(markWorkoutMock).not.toHaveBeenCalled();
   });
 });
 
