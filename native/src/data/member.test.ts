@@ -3,7 +3,7 @@ import { addDays, key, today } from '@/lib/dates';
 import { createMockClient } from '@/lib/mockClient';
 import { setClient } from '@/lib/supabase';
 import { loadMe } from '@/auth/auth';
-import { adherence, coachOf, loadMemberData, logOf, markWorkout, mealsFor, monthPeriod, period, saveGoal, saveWeight, setMeal, weekPeriod } from './member';
+import { adherence, coachOf, loadMemberData, logOf, markWorkout, mealTally, mealsFor, monthPeriod, period, saveGoal, saveWeight, setMeal, weekPeriod } from './member';
 import type { MemberData } from './types';
 
 const NOW = { now: new Date(2026, 11, 6, 10, 0, 0), doNotFake: ['setTimeout', 'setInterval', 'setImmediate', 'clearTimeout', 'clearInterval', 'clearImmediate', 'nextTick', 'queueMicrotask', 'performance'] as never };
@@ -35,20 +35,36 @@ test('mealsFor lists the planned meals in meal order, with their names and times
   expect(mealsFor(S, new Date(2020, 0, 1))).toEqual([]);
 });
 
-test('adherence is the share of logged meals that were had, or null with no logs', () => {
+const logAt = (offset: number, meal: string, status: 'done' | 'skipped') => ({ member_id: 'x', gym_id: 'g', on_date: key(addDays(today(), offset)), meal, status });
+const planAt = (offset: number, meal: string) => ({ id: `${offset}${meal}`, member_id: 'x', gym_id: 'g', on_date: key(addDays(today(), offset)), meal, items: 'Food', kcal: 300, protein_g: 20 });
+
+test('adherence is the share of planned meals that were had, or null when nothing was planned or marked', () => {
   const a = adherence(S)!;
-  expect(a).toBeGreaterThan(0.5); expect(a).toBeLessThanOrEqual(1);
-  expect(adherence({ ...S, logs: [] })).toBeNull();
-  const two = { ...S, logs: [{ member_id: 'x', gym_id: 'g', on_date: key(addDays(today(), -1)), meal: 'lunch', status: 'done' as const }, { member_id: 'x', gym_id: 'g', on_date: key(addDays(today(), -1)), meal: 'dinner', status: 'skipped' as const }] };
-  expect(adherence(two)).toBe(0.5);
+  expect(a).toBeGreaterThan(0); expect(a).toBeLessThanOrEqual(1);
+  expect(adherence({ ...S, meals: [], logs: [] })).toBeNull();
+  const marked = { ...S, meals: [], logs: [logAt(-1, 'lunch', 'done'), logAt(-1, 'dinner', 'skipped')] };   // no plan rows: the marked meals are the total
+  expect(adherence(marked)).toBe(0.5);
+  const planned = { ...S, meals: [planAt(-1, 'lunch'), planAt(-1, 'dinner'), planAt(-2, 'lunch'), planAt(-2, 'dinner')], logs: [logAt(-1, 'lunch', 'done')] };   // 1 had of 4 planned
+  expect(adherence(planned)).toBe(0.25);
 });
 
-test('this week and this month count only marked workouts for today', () => {
+test('meals not yet marked count against the plan, today included, and a marked meal is never counted twice', () => {
+  const t = key(today());
+  const S1 = { ...S, meals: [planAt(0, 'breakfast'), planAt(0, 'lunch'), planAt(1, 'lunch')], logs: [logAt(0, 'breakfast', 'done')] };
+  expect(mealTally(S1, t, t)).toEqual({ had: 1, total: 2 });   // tomorrow's meal is not counted yet
+  expect(period(S1, t).meals).toBe(0.5);
+  expect(mealTally({ ...S1, meals: [], logs: [] }, t, t)).toEqual({ had: 0, total: 0 });
+  expect(period({ ...S1, meals: [], logs: [] }, t).meals).toBeNull();
+});
+
+test('this week and this month count the workouts that were planned, today’s included', () => {
   const w = weekPeriod(S), m = monthPeriod(S);
-  expect([w.done, w.planned]).toEqual([5, 6]); // the old app shows 5/6 on the same sample data
+  expect(w.done).toBe(5); expect(w.planned).toBeGreaterThanOrEqual(w.done);
   expect(m.planned).toBeGreaterThan(0); expect(m.done).toBeLessThanOrEqual(m.planned);
   const todays = { ...S, wa: [{ id: 'a', on_date: key(today()), title: 'T', exercises: [], note: null, status: 'assigned' as const }] };
-  expect(period(todays, key(today())).planned).toBe(0); // not marked yet, so it is not counted against them
+  expect(period(todays, key(today())).planned).toBe(1);   // not marked yet, but it was planned: 0 of 1 (FIT-128)
+  expect(period(todays, key(today())).done).toBe(0);
+  expect(period({ ...todays, wa: [{ ...todays.wa[0], status: 'skipped' as const }] }, key(today()))).toMatchObject({ done: 0, planned: 1 });
   expect(period({ ...todays, wa: [{ ...todays.wa[0], status: 'done' as const }] }, key(today())).done).toBe(1);
 });
 

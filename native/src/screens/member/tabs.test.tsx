@@ -117,9 +117,9 @@ describe('Progress calendar', () => {
 describe('Progress', () => {
   test('shows current, ideal and target weight and the month so far', async () => {
     await mount(<ProgressScreen />, 'Progress');
-    for (const t of ['87.1 kg', '66.6 kg', '80.0 kg', '43% there', '4', '72%', '-1.1 kg', '40d']) expect(screen.getAllByText(new RegExp(t.replace('.', '\\.'))).length).toBeGreaterThan(0);
+    for (const t of ['87.1 kg', '66.6 kg', '80.0 kg', '43% there', '4', '60%', '-1.1 kg', '40d']) expect(screen.getAllByText(new RegExp(t.replace('.', '\\.'))).length).toBeGreaterThan(0);
     expect(screen.getByText(/Healthy range 57–71 kg, your BMI is 28\.1/)).toBeTruthy();
-    expect(screen.getByText(/around 8 Mar 2027/)).toBeTruthy();
+    expect(screen.getByText(/around 21 Mar 2027/)).toBeTruthy();   // 7.1 kg to go at 78% of planned meals had: 105 days from 6 Dec (was 8 Mar when only marked meals counted)
   });
 
   test('logging a weight checks the range, then saves it', async () => {

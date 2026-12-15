@@ -109,7 +109,7 @@ describe('Today screen', () => {
 
   test('greets the member and shows the goal, the week and today’s meals', async () => {
     await mount();
-    for (const t of ['Sunday, 6 Dec', '43% there', '5.3 kg', '7.1 kg', 'This week', '77%', '0 of 5 had', 'Breakfast', 'Egg bhurji, 1 phulka', 'No workout today. Rest, walk and sleep well.', 'Sunday bootcamp', 'Welcome to the Prozone app']) expect(screen.getAllByText(new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).length).toBeGreaterThan(0);
+    for (const t of ['Sunday, 6 Dec', '43% there', '5.3 kg', '7.1 kg', 'This week', '66%', '0 of 5 had', 'Breakfast', 'Egg bhurji, 1 phulka', 'No workout today. Rest, walk and sleep well.', 'Sunday bootcamp', 'Welcome to the Prozone app']) expect(screen.getAllByText(new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).length).toBeGreaterThan(0);
     expect(screen.queryByText(/Membership:/)).toBeNull(); // paid up for 40 more days
   });
 

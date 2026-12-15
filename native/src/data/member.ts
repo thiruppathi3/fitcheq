@@ -41,21 +41,29 @@ export function mealsFor(S: MemberData, d: Date): PlannedMeal[] {
   return out;
 }
 
-// share of logged meals that were had, over the last `days` days; null when nothing is logged
+// Meals on a planned basis: every meal the trainer planned from `fromKey` up to `toKey`, plus any meal the member marked on a day where no plan row exists.
+// A planned meal nobody marked counts as not had. Returns how many were had out of how many there were.
+export function mealTally(S: MemberData, fromKey: string, toKey: string): { had: number; total: number } {
+  const all = new Set<string>(), had = new Set<string>();
+  for (const m of S.meals) if (m.on_date >= fromKey && m.on_date <= toKey) all.add(m.on_date + '|' + m.meal);
+  for (const l of S.logs) if (l.on_date >= fromKey && l.on_date <= toKey) { all.add(l.on_date + '|' + l.meal); if (l.status === 'done') had.add(l.on_date + '|' + l.meal); }
+  return { had: had.size, total: all.size };
+}
+
+// share of planned meals that were had over the last `days` days, today included; null when nothing was planned or marked
 export function adherence(S: MemberData, days = 14): number | null {
-  const since = key(addDays(today(), -days));
-  const l = S.logs.filter((x) => x.on_date >= since);
-  return l.length ? l.filter((x) => x.status === 'done').length / l.length : null;
+  const { had, total } = mealTally(S, key(addDays(today(), -days)), key(today()));
+  return total ? had / total : null;
 }
 
 export interface Period { done: number; planned: number; meals: number | null; change: number | null }
-// workouts, meals and weight change from `fromKey` up to today (today's workout counts only once it is marked)
+// workouts, meals and weight change from `fromKey` up to today. Workouts and meals are counted against what was planned, today's included, so a workout or meal not yet marked is still in the total.
 export function period(S: MemberData, fromKey: string): Period {
   const tk = key(today());
-  const wa = S.wa.filter((w) => w.on_date >= fromKey && w.on_date <= tk && (w.on_date < tk || w.status !== 'assigned'));
-  const l = S.logs.filter((x) => x.on_date >= fromKey && x.on_date <= tk), had = l.filter((x) => x.status === 'done').length;
+  const wa = S.wa.filter((w) => w.on_date >= fromKey && w.on_date <= tk);
+  const { had, total } = mealTally(S, fromKey, tk);
   const before = S.weights.filter((w) => w.on_date < fromKey).pop() || S.weights.find((w) => w.on_date >= fromKey), last = S.weights[S.weights.length - 1];
-  return { done: wa.filter((w) => w.status === 'done').length, planned: wa.length, meals: l.length ? had / l.length : null, change: before && last && before !== last ? Number(last.weight) - Number(before.weight) : null };
+  return { done: wa.filter((w) => w.status === 'done').length, planned: wa.length, meals: total ? had / total : null, change: before && last && before !== last ? Number(last.weight) - Number(before.weight) : null };
 }
 export const weekPeriod = (S: MemberData): Period => period(S, key(monday(today())));
 export const monthPeriod = (S: MemberData): Period => period(S, key(new Date(today().getFullYear(), today().getMonth(), 1)));
