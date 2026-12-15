@@ -129,7 +129,7 @@ export function ActivityCalendar({ memberId, renderDay, split }: { memberId: str
   return <View>{calendar}{glance ? <View style={{ marginTop: 12 }}>{glance}</View> : null}<View style={{ marginTop: 12 }}>{dayBlock}</View></View>;
 }
 
-// the calendar is never wider than this, so the dates stay close together however wide the page is
+// the calendar's width when the month at a glance sits beside it, so the dates stay close together however wide the page is. Anywhere else it fills its column like the cards around it.
 const CAL_MAX = 460;
 // What a staff page takes from the window before the calendar gets any: the sidebar on a wide screen, and the page and panel padding. A rough figure; it only picks the layout.
 const CHROME_WIDE = 290, CHROME_NARROW = 84;
@@ -138,7 +138,7 @@ const ROOM_BESIDE = CAL_MAX + 24 + 240;
 
 const s = StyleSheet.create({
   split: { flexDirection: 'row', alignItems: 'stretch', gap: 24 },
-  calCol: { width: '100%', maxWidth: CAL_MAX },
+  calCol: { width: '100%' },
   calSide: { width: CAL_MAX, flexShrink: 0 },
   glanceSide: { flex: 1, minWidth: 0 },
   fill: { flex: 1 },
