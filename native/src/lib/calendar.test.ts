@@ -33,6 +33,10 @@ describe('dayInfo', () => {
   test('both dots when the workout was done and a meal was had', () => { expect(at(1)).toMatchObject({ planned: true, workoutDone: true, mealsHad: true, words: 'workout done, meals had' }); });
   test('skipped things get no dot', () => { expect(at(2)).toMatchObject({ planned: true, workoutDone: false, mealsHad: false, words: 'nothing done' }); });
   test('planned but not marked has no dots either', () => { expect(at(3)).toMatchObject({ planned: true, workoutDone: false, mealsHad: false }); expect(at(4)).toMatchObject({ planned: true, workoutDone: false }); });
+  test('a day where meals were marked but no plan rows exist is not greyed out', () => {
+    const logged: CalData = { meals: [], logs: [log('2026-12-01', 'lunch', 'done')], wa: [] };
+    expect(dayInfo(logged, new Date(2026, 11, 1))).toMatchObject({ planned: true, mealsHad: true, workoutDone: false });
+  });
   test('a day with no meals and no workout planned is greyed out', () => { expect(at(5)).toMatchObject({ planned: false, words: 'nothing planned' }); expect(dayInfo(emptyCal, new Date(2026, 11, 1)).planned).toBe(false); });
   test('only one of the two done gives one dot', () => {
     const only = dayInfo({ ...c, logs: [] }, new Date(2026, 11, 1));

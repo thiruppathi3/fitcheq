@@ -39,7 +39,7 @@ const PAGES = {
     ['Today', '/staff/today', 'Recent workouts'], ['Members', '/staff/members', 'Arjun Mehta'], ['Client performance', '/staff/client-performance', 'Arjun Mehta'], ['Diets', '/staff/diets', 'Starting points only'], ['Workouts', '/staff/workouts', 'Full body A'], ['Gym', '/staff/gym', 'Members summary'],
   ],
   member: [
-    ['Today', '/member/today', 'Hi, Arjun'], ['Diet', '/member/diet', 'Your own plan from'], ['Workouts', '/member/workouts', 'workouts done in the last 2 weeks'], ['Progress', '/member/progress', 'Log today’s weight'], ['Gym', '/member/gym', 'Opening hours'],
+    ['Today', '/member/today', 'Hi, Arjun'], ['Diet', '/member/diet', 'Your own plan from'], ['Workouts', '/member/workouts', 'Next week'], ['Progress', '/member/progress', 'Log today’s weight'], ['Gym', '/member/gym', 'Opening hours'],
   ],
 };
 // below 900 px the owner and trainer get a bottom tab bar and a slide-out menu: [label, route, text that only that page has]
@@ -55,7 +55,7 @@ const PHONE = {
   },
 };
 // reloading on these must keep the page, not fall back to Home
-const DEEP = { owner: ['/staff/workouts', 'Full body A'], trainer: ['/staff/workouts', 'Full body A'], member: ['/member/workouts', 'workouts done in the last 2 weeks'] };
+const DEEP = { owner: ['/staff/workouts', 'Full body A'], trainer: ['/staff/workouts', 'Full body A'], member: ['/member/workouts', 'Next week'] };
 // where every person lands when an address is not theirs: the first page of their menu
 const HOME = { owner: '/staff/business', trainer: '/staff/today', member: '/member/today' };
 const STAFF_PAGES = ['today', 'members', 'client-performance', 'diets', 'workouts', 'business', 'trainer-performance', 'trainers', 'fee-plans', 'gym-profile', 'facilities', 'events', 'messages'];

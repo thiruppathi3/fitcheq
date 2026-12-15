@@ -14,23 +14,23 @@ import { Button, Card, Empty, Group, Pill, Row, T } from './primitives';
 
 export const CALENDAR_KEY = 'calendar';
 
-// what was planned and marked on one day, read-only
+// what was planned and marked on one day, read-only. A meal the member marked still shows when the trainer's plan row for that day is gone.
 export function DayDetail({ c, d }: { c: CalData; d: Date }) {
   const dk = key(d), wos = c.wa.filter((w) => w.on_date === dk);
-  const meals = MEALS.map(([id, name, time]) => ({ id, name, time, m: c.meals.find((x) => x.on_date === dk && x.meal === id) })).filter((x) => x.m);
+  const meals = MEALS.map(([id, name, time]) => ({ id, name, time, m: c.meals.find((x) => x.on_date === dk && x.meal === id), st: c.logs.find((l) => l.on_date === dk && l.meal === id)?.status }))
+    .filter((x) => x.m || x.st);
   if (!meals.length && !wos.length) return <Empty>Nothing was planned for this day.</Empty>;
   return (
     <View style={{ gap: 10 }}>
       {meals.length ? (
         <Group>
-          {meals.map(({ id, name, time, m }, i) => {
-            const st = c.logs.find((l) => l.on_date === dk && l.meal === id)?.status;
-            const facts = [time, m!.kcal ? m!.kcal + ' kcal' : '', m!.protein_g ? m!.protein_g + ' g protein' : ''].filter(Boolean).join(' · ');
+          {meals.map(({ id, name, time, m, st }, i) => {
+            const facts = m ? [time, m.kcal ? m.kcal + ' kcal' : '', m.protein_g ? m.protein_g + ' g protein' : ''].filter(Boolean).join(' · ') : time;
             return (
               <Row key={id} first={i === 0}>
                 <View style={{ flex: 1 }}>
                   <T weight={600}>{name} <T muted small weight={600}>{facts}</T></T>
-                  <T muted style={{ fontSize: 13.5, lineHeight: 19 }}>{m!.items}</T>
+                  <T muted style={{ fontSize: 13.5, lineHeight: 19 }}>{m ? m.items : 'No plan details were saved for this day'}</T>
                 </View>
                 <Pill tone={st === 'done' ? 'ok' : st === 'skipped' ? 'no' : 'plain'}>{st === 'done' ? 'Had' : st === 'skipped' ? 'Skipped' : 'Not marked'}</Pill>
               </Row>

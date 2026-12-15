@@ -17,14 +17,14 @@ export function monthDays(anchor: Date): Date[] {
 export const weekDays = (anchor: Date): Date[] => Array.from({ length: 7 }, (_, i) => addDays(monday(anchor), i));
 
 export interface DayInfo {
-  planned: boolean;      // the trainer set a meal or a workout for this day; if not, the day is greyed out
+  planned: boolean;      // something is on record for this day (a planned meal or workout, or a meal the member marked); if not, the day is greyed out
   workoutDone: boolean;  // a dot: the workout was done
   mealsHad: boolean;     // a dot: at least one meal was had
   words: string;         // the same thing for a screen reader
 }
 export function dayInfo(c: CalData, d: Date): DayInfo {
   const dk = key(d);
-  const planned = c.meals.some((m) => m.on_date === dk) || c.wa.some((w) => w.on_date === dk);
+  const planned = c.meals.some((m) => m.on_date === dk) || c.wa.some((w) => w.on_date === dk) || c.logs.some((l) => l.on_date === dk);
   const workoutDone = c.wa.some((w) => w.on_date === dk && w.status === 'done');
   const mealsHad = c.logs.some((l) => l.on_date === dk && l.status === 'done');
   const words = !planned ? 'nothing planned' : workoutDone && mealsHad ? 'workout done, meals had' : workoutDone ? 'workout done' : mealsHad ? 'meals had' : 'nothing done';

@@ -31,7 +31,7 @@ appId: com.inraasolution.fitcheq
 - takeScreenshot: shots/member-diet
 - tapOn: "Workouts(, tab.*)?"
 - extendedWaitUntil:
-    visible: "(?i).*workouts done in the last 2 weeks.*"
+    visible: "(?i).*Next week.*"
     timeout: 20000
 - takeScreenshot: shots/member-workouts
 - tapOn: "Progress(, tab.*)?"
