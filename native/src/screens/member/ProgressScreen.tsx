@@ -5,7 +5,7 @@ import { fmt, key, today, MO } from '@/lib/dates';
 import { bmiOf, idealOf } from '@/lib/body';
 import { kg, num } from '@/lib/format';
 import { paidState } from '@/lib/consistency';
-import { consistencyOf, goalOf, monthPeriod, saveGoal, saveWeight } from '@/data/member';
+import { consistencyOf, goalOf, mealsFor, monthPeriod, saveGoal, saveWeight } from '@/data/member';
 import type { DietType, Goal } from '@/data/types';
 import { breakpoints, colors } from '@/theme/tokens';
 import { Field, Segmented, SelectField } from '@/ui/Field';
@@ -19,7 +19,6 @@ import { GoalCard, MealRows, WorkoutCard } from './parts';
 import { useLogActions } from './useLogActions';
 import { ActivityCalendar } from '@/ui/ActivityCalendar';
 import { canLog } from '@/lib/logWindow';
-import { mealsFor } from '@/data/member';
 
 export function ProgressScreen() {
   const { S, update } = useMember();
