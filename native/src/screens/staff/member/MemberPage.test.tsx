@@ -68,6 +68,19 @@ describe('the tabs', () => {
   });
 });
 
+describe('Progress tab calendar', () => {
+  test('a trainer sees the client’s month with dots, greyed days and the day’s detail', async () => {
+    await show('trainer'); await tab('Progress');
+    await screen.findByText('December 2026');   // a wide screen always shows the whole month
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Monday 30 Nov, workout done, meals had' })).toBeTruthy());
+    expect(screen.queryByRole('button', { name: 'Show month' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Saturday 5 Dec, meals had' }));
+    await screen.findByText('Saturday 5 Dec 2026');
+    expect(screen.getAllByText('Had').length).toBeGreaterThan(0);
+    expect(screen.queryByRole('radio', { name: /^I had / })).toBeNull();   // staff see it read-only here; they plan and mark days on the Diet and workouts tab
+  });
+});
+
 describe('Progress tab', () => {
   test('shows weights, the goal and how far along they are', async () => {
     await show('owner'); await tab('Progress');

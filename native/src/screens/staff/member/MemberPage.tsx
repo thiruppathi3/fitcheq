@@ -28,6 +28,7 @@ import { MembershipTab } from './MembershipTab';
 import { PlanTab } from './PlanTab';
 import { ProgressTab } from './ProgressTab';
 import { staffPath } from '@/lib/paths';
+import { LiveBar, useLive } from '../useLive';
 
 type Tab = 'plan' | 'progress' | 'membership';
 type Open = null | 'weigh' | 'pay' | 'remind' | 'reset' | 'remove' | 'missed' | 'body' | 'edit' | 'ignore';
@@ -36,7 +37,7 @@ const GOAL = { lose: 'Lose weight', gain: 'Gain', fit: 'Stay fit' } as const;
 export default function MemberPage({ id, day }: { id: string; day?: string }) {
   const { isAdmin, showCredentials } = useStaff();
   const router = useRouter();
-  const detail = useMemberDetail(id), activity = useActivity();
+  const detail = useMemberDetail(id), activity = useActivity(), live = useLive([detail]);
   const { toast, fail } = useToast(), refresh = useRefresh();
   const [tab, setTab] = useState<Tab>('plan'), [pday, setPday] = useState(day || key(today())), [open, setOpen] = useState<Open>(null), [busy, setBusy] = useState(false);
   const close = () => setOpen(null);
@@ -72,6 +73,7 @@ export default function MemberPage({ id, day }: { id: string; day?: string }) {
             )}
             actions={(
               <>
+                <LiveBar live={live} />
                 <Button icon="wa" label="WhatsApp reminder" onPress={() => { if (!activity.data) void activity.refetch(); setOpen('missed'); }} />
                 <Button label="Body and goal" onPress={() => setOpen('body')} />
                 {isAdmin ? <Button label="Edit" onPress={() => setOpen('edit')} /> : null}

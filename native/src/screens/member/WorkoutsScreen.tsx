@@ -1,40 +1,32 @@
-// Member tab 3: today and the next 7 days of workouts set by the coach, with a two-week summary.
-import { Fragment, useState } from 'react';
-import { WDL, addDays, dayIdx, fmt, key, today } from '@/lib/dates';
-import { coachOf, markWorkout } from '@/data/member';
-import { Bar, Card, Empty, Section, T } from '@/ui/primitives';
-import { useToast } from '@/ui/Toast';
+// Member tab 3: this week's and next week's workouts at a glance, a card per day, and Done / Skip for today and the last 3 days.
+import { key, today } from '@/lib/dates';
+import { coachOf } from '@/data/member';
+import { colors } from '@/theme/tokens';
+import { Empty } from '@/ui/primitives';
 import { useMember } from './MemberContext';
-import { Cols, Page } from './Page';
+import { useLogActions } from './useLogActions';
+import { Page } from './Page';
 import { WorkoutCard } from './parts';
+import { useWeekPlan } from './WeekPlan';
 
 export function WorkoutsScreen() {
-  const { S, update } = useMember();
-  const { toast, fail } = useToast();
-  const [busy, setBusy] = useState<string | null>(null);
+  const { S } = useMember();
+  const { busy, onWorkout } = useLogActions();
   const t = today();
-  const past = S.wa.filter((w) => w.on_date < key(t) && w.on_date >= key(addDays(t, -14))), done = past.filter((w) => w.status === 'done').length;
+  const on = (d: Date) => S.wa.filter((w) => w.on_date === key(d));
 
-  async function onSet(id: string, v: 'assigned' | 'done' | 'skipped') {
-    setBusy(id);
-    try { update(await markWorkout(S, id, v)); toast(v === 'done' ? 'Workout done. Well played.' : v === 'skipped' ? 'Marked as skipped' : 'Cleared'); } catch (e) { fail(e); } finally { setBusy(null); }
-  }
+  const summary = (d: Date) => {
+    const ws = on(d);
+    if (!ws.length) return 'Rest day';
+    const st = ws[0].status;
+    return ws.map((w) => w.title).join(', ') + (st === 'done' ? ' · Done' : st === 'skipped' ? ' · Skipped' : d < t ? ' · Not marked' : '');
+  };
+
+  const wp = useWeekPlan({ planned: (d) => on(d).length > 0, dot: colors.fg, summary, renderBody: (d, editable) => on(d).length ? on(d).map((w) => <WorkoutCard key={w.id} w={w} editable={editable} busy={busy === w.id} onSet={onWorkout} />) : <Empty slim>Rest day</Empty> });
 
   return (
-    <Page eyebrow={'Set by ' + (coachOf(S)?.full_name || 'your coach')} title="Workouts">
-      {past.length ? (
-        <Card><T><T weight={700}>{done} of {past.length}</T> workouts done in the last 2 weeks</T><Bar pct={(done / past.length) * 100} green /></Card>
-      ) : null}
-      {(() => { const days = Array.from({ length: 8 }, (_, i) => {
-        const d = addDays(t, i), ws = S.wa.filter((w) => w.on_date === key(d));
-        return (
-          <Fragment key={i}>
-            <Section title={i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : WDL[dayIdx(d)]} aside={fmt(d)} />
-            {ws.length ? ws.map((w) => <WorkoutCard key={w.id} w={w} editable={i === 0} busy={busy === w.id} onSet={onSet} />) : <Empty slim>Rest day</Empty>}
-          </Fragment>
-        );
-      });
-      return <Cols pullLeft pullRight left={days.slice(0, 4)} right={days.slice(4)} />; })()}
+    <Page {...wp.page} eyebrow={'Set by ' + (coachOf(S)?.full_name || 'your coach')} title="Workouts">
+      {wp.cards}
     </Page>
   );
 }

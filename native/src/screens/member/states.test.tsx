@@ -11,6 +11,7 @@ import { setClient } from '@/lib/supabase';
 import { loadMemberData, markWorkout, mealsFor, saveGoal, saveWeight, setMeal } from '@/data/member';
 import type { Facility, MemberData } from '@/data/types';
 import { colors } from '@/theme/tokens';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ToastProvider } from '@/ui/Toast';
 import { DietScreen } from './DietScreen';
 import { GymScreen } from './GymScreen';
@@ -37,7 +38,7 @@ const t = () => today();
 const iso = (d: Date) => key(d);
 const show = (patch: Partial<MemberData> = {}, m: Partial<MemberData['m']> = {}) => { mockApi.S = { ...base, ...patch, m: { ...base.m, ...m } }; return mockApi.S; };
 const mount = async (node: ReactNode, ready: string) => {
-  await render(<SafeAreaProvider initialMetrics={frame}><ToastProvider>{node}</ToastProvider></SafeAreaProvider>);
+  await render(<SafeAreaProvider initialMetrics={frame}><QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><ToastProvider>{node}</ToastProvider></QueryClientProvider></SafeAreaProvider>);
   await screen.findByText(ready);
 };
 const aWorkout = (status: 'assigned' | 'done' | 'skipped', over = {}) => ({ id: 'w-today', on_date: iso(t()), title: 'Leg day', exercises: [{ name: 'Squat', sets: '4 × 8' }, { name: 'Lunge' }], note: 'Warm up first', status, ...over });
@@ -63,10 +64,10 @@ describe('Today', () => {
   test('ticking a meal with no goal just says Logged; skipping says so', async () => {
     show({}, { target_weight: null });
     await mount(<TodayScreen />, 'Hi, Arjun');
-    await fireEvent.press(screen.getByRole('checkbox', { name: 'I had Breakfast' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'I had Breakfast' }));
     await screen.findByText('Logged');
     expect(mockApi.update).toHaveBeenCalledTimes(1);
-    await fireEvent.press(screen.getByRole('button', { name: 'Skip Lunch' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Skip Lunch' }));
     await screen.findByText('Marked as skipped');
   });
   test('pressing a meal that is already ticked clears it quietly', async () => {
@@ -74,7 +75,7 @@ describe('Today', () => {
     const first = mealsFor(S, t())[0];
     mockApi.S = { ...S, logs: [...S.logs, { member_id: S.me.user.id, gym_id: S.me.profile.gym_id, on_date: iso(t()), meal: first.id, status: 'done' }] };
     await mount(<TodayScreen />, 'Hi, Arjun');
-    await fireEvent.press(screen.getByRole('checkbox', { name: 'I had ' + first.name }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'I had ' + first.name }));
     await waitFor(() => expect(mockApi.update).toHaveBeenCalledTimes(1));
     expect(mockApi.update.mock.calls[0][0].logs.some((l: { meal: string; on_date: string }) => l.meal === first.id && l.on_date === iso(t()))).toBe(false);
     expect(screen.queryByText(/Logged/)).toBeNull(); expect(screen.queryByText('Marked as skipped')).toBeNull();
@@ -82,7 +83,7 @@ describe('Today', () => {
   test('a meal that cannot be saved shows the reason', async () => {
     show(); setMealMock.mockRejectedValueOnce(new Error('Disk full'));
     await mount(<TodayScreen />, 'Hi, Arjun');
-    await fireEvent.press(screen.getByRole('checkbox', { name: 'I had Breakfast' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'I had Breakfast' }));
     await screen.findByText('Disk full');
     expect(mockApi.update).not.toHaveBeenCalled();
   });
@@ -93,11 +94,11 @@ describe('Today', () => {
     for (const x of ['Leg day', '2 exercises · Warm up first', 'Squat', '4 × 8', 'Lunge']) expect(screen.getByText(x)).toBeTruthy();
     expect(screen.queryByText('No workout today. Rest, walk and sleep well.')).toBeNull();
     markWorkoutMock.mockResolvedValueOnce(S);
-    await fireEvent.press(screen.getByRole('button', { name: 'Mark as done' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Workout done' }));
     await screen.findByText('Workout done. Well played.');
     expect(markWorkoutMock).toHaveBeenLastCalledWith(S, 'w-today', 'done');
     markWorkoutMock.mockResolvedValueOnce(S);
-    await fireEvent.press(screen.getByRole('button', { name: 'Skip' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Skip workout' }));
     await screen.findByText('Marked as skipped');
     expect(markWorkoutMock).toHaveBeenLastCalledWith(S, 'w-today', 'skipped');
   });
@@ -105,7 +106,7 @@ describe('Today', () => {
     const S = show({ wa: [...base.wa, aWorkout('done')] });
     await mount(<TodayScreen />, 'Hi, Arjun');
     markWorkoutMock.mockResolvedValueOnce(S);
-    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Workout done' }));
     await screen.findByText('Cleared');
     expect(markWorkoutMock).toHaveBeenLastCalledWith(S, 'w-today', 'assigned');
   });
@@ -114,7 +115,7 @@ describe('Today', () => {
     await mount(<TodayScreen />, 'Hi, Arjun');
     expect(screen.getAllByText('Skipped').length).toBeGreaterThan(0);
     markWorkoutMock.mockResolvedValueOnce(S);
-    await fireEvent.press(screen.getByRole('button', { name: 'Skipped' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Skip workout' }));
     await screen.findByText('Cleared');
     expect(markWorkoutMock).toHaveBeenLastCalledWith(S, 'w-today', 'assigned');
   });
@@ -122,7 +123,7 @@ describe('Today', () => {
     show({ wa: [...base.wa, aWorkout('assigned')] });
     await mount(<TodayScreen />, 'Hi, Arjun');
     markWorkoutMock.mockRejectedValueOnce(new Error('Offline'));
-    await fireEvent.press(screen.getByRole('button', { name: 'Mark as done' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Workout done' }));
     await screen.findByText('We can’t connect right now. Please check your internet connection and try again.');   // a plain sentence, never the library's own words
   });
 
@@ -155,13 +156,13 @@ describe('Diet', () => {
     await mount(<DietScreen />, 'Your own plan from your trainer · vegetarian');
   });
   test.each([
-    ['only calories', { kcal: 300, protein_g: null }, /^\d+ kcal$/],
-    ['only protein', { kcal: null, protein_g: 20 }, /^\d+ g protein$/],
+    ['only calories', { kcal: 300, protein_g: null }, / · \d+ kcal$/],
+    ['only protein', { kcal: null, protein_g: 20 }, / · \d+ g protein$/],
   ])('the day’s totals with %s', async (_n, patch, expected) => {
     const S = show();
     mockApi.S = { ...S, meals: S.meals.map((x) => ({ ...x, ...patch })) };
     await mount(<DietScreen />, 'Diet');
-    expect(screen.getByText(expected)).toBeTruthy();
+    expect(screen.getAllByText(expected).length).toBeGreaterThan(0);
   });
   test('with no calories or protein the totals line is empty', async () => {
     const S = show();
@@ -169,67 +170,69 @@ describe('Diet', () => {
     await mount(<DietScreen />, 'Diet');
     expect(screen.queryByText(/kcal|protein/)).toBeNull();
   });
-  test('the week strip dots show how well each day went', async () => {
-    const S = show(), uid = S.me.user.id, gym = S.me.profile.gym_id, t0 = t();
-    const log = (d: Date, n: number) => mealsFor(S, d).slice(0, n).map((m) => ({ member_id: uid, gym_id: gym, on_date: iso(d), meal: m.id, status: 'done' as const }));
-    const mon = addDays(t0, -6), tue = addDays(t0, -5), wed = addDays(t0, -4);
-    mockApi.S = { ...S, logs: [...log(mon, 5), ...log(tue, 3), ...log(wed, 1), ...log(t0, 1)] };
+  test('the week strip puts a dot on days with a meal plan and greys out days without one', async () => {
+    const S = show(), noPlan = iso(addDays(t(), -4));   // Wednesday 2 Dec: the trainer set no meals
+    mockApi.S = { ...S, meals: S.meals.filter((m) => m.on_date !== noPlan) };
     await mount(<DietScreen />, 'Diet');
-    const dot = (name: string) => { const kids = screen.getByRole('button', { name }).children.filter((c) => typeof c !== 'string') as unknown as { props: { style: never } }[]; return StyleSheet.flatten(kids[kids.length - 1].props.style).backgroundColor; };
-    expect(dot('Monday 30 Nov')).toBe(colors.ok);          // nearly everything had
-    expect(dot('Tuesday 1 Dec')).toBe(colors.wa);          // about half
-    expect(dot('Wednesday 2 Dec')).toBe(colors.no);        // little had
-    expect(dot('Thursday 3 Dec')).toBe('transparent');     // nothing logged
-    expect(dot('Sunday 6 Dec')).toBe('transparent');       // today is still in progress
+    const parts = (name: string) => { const kids = screen.getByRole('button', { name: new RegExp('^' + name + ',') }).children.filter((c) => typeof c !== 'string') as unknown as { props: { style: never }; children: { props: { style: never } }[] }[]; return { dot: StyleSheet.flatten(kids[kids.length - 1].props.style).backgroundColor, num: StyleSheet.flatten(kids[1].children[0].props.style).color }; };
+    expect(parts('Tuesday 1 Dec')).toEqual({ dot: colors.ok, num: colors.fg });                  // planned: the meals colour of the Progress calendar
+    expect(parts('Wednesday 2 Dec')).toEqual({ dot: 'transparent', num: colors.faint });         // nothing planned: greyed out, no dot
+    expect(screen.getByRole('button', { name: /^Wednesday 2 Dec,.*No meals planned/ })).toBeTruthy();
   });
   test('Next week then This week brings back today', async () => {
     show();
     await mount(<DietScreen />, 'Diet');
     await fireEvent.press(screen.getByRole('radio', { name: 'Next week' }));
-    expect(screen.getByRole('button', { name: 'Monday 7 Dec' }).props.accessibilityState.selected).toBe(true);
+    expect(screen.getByRole('button', { name: /^Monday 7 Dec,/ }).props.accessibilityState.selected).toBe(true);
     await fireEvent.press(screen.getByRole('radio', { name: 'This week' }));
-    expect(screen.getByRole('button', { name: 'Sunday 6 Dec' }).props.accessibilityState.selected).toBe(true);
+    expect(screen.getByRole('button', { name: /^Sunday 6 Dec,/ }).props.accessibilityState.selected).toBe(true);
   });
   test('ticking with no goal says Logged, and skipping says so', async () => {
     show({}, { target_weight: null });
     await mount(<DietScreen />, 'Diet');
-    await fireEvent.press(screen.getByRole('checkbox', { name: 'I had Breakfast' }));
+    await fireEvent.press(screen.getAllByRole('radio', { name: 'I had Breakfast' }).at(-1)!);
     await screen.findByText('Logged');
-    await fireEvent.press(screen.getByRole('button', { name: 'Skip Lunch' }));
+    await fireEvent.press(screen.getAllByRole('radio', { name: 'Skip Lunch' }).at(-1)!);
     await screen.findByText('Marked as skipped');
   });
   test('a meal that cannot be saved shows the reason', async () => {
     show(); setMealMock.mockRejectedValueOnce(new Error('Disk full'));
     await mount(<DietScreen />, 'Diet');
-    await fireEvent.press(screen.getByRole('checkbox', { name: 'I had Breakfast' }));
+    await fireEvent.press(screen.getAllByRole('radio', { name: 'I had Breakfast' }).at(-1)!);
     await screen.findByText('Disk full');
   });
 });
 
 describe('Workouts', () => {
-  test('without a trainer it says it was set by your coach, and with no past workouts there is no summary', async () => {
-    show({ wa: base.wa.filter((w) => w.on_date >= iso(t())) }, { trainer_id: null });
+  test('without a trainer it says it was set by your coach', async () => {
+    show({}, { trainer_id: null });
     await mount(<WorkoutsScreen />, 'Set by your coach');
-    expect(screen.queryByText(/workouts done in the last 2 weeks/)).toBeNull();
+  });
+  test('the week strip puts a dark dot on days with a workout and greys out rest days', async () => {
+    show({ wa: [aWorkout('assigned', { id: 'w1', on_date: iso(addDays(t(), -1)) })] });
+    await mount(<WorkoutsScreen />, 'Workouts');
+    const parts = (name: string) => { const kids = screen.getByRole('button', { name: new RegExp('^' + name + ',') }).children.filter((c) => typeof c !== 'string') as unknown as { props: { style: never }; children: { props: { style: never } }[] }[]; return { dot: StyleSheet.flatten(kids[kids.length - 1].props.style).backgroundColor, num: StyleSheet.flatten(kids[1].children[0].props.style).color }; };
+    expect(parts('Saturday 5 Dec')).toEqual({ dot: colors.fg, num: colors.fg });
+    expect(parts('Friday 4 Dec')).toEqual({ dot: 'transparent', num: colors.faint });
   });
   test('today’s workout can be done, skipped, cleared, and shows an error if it fails', async () => {
-    const S = show({ wa: [...base.wa, aWorkout('assigned')] });
+    const S = show({ wa: [...base.wa.filter((w) => w.on_date >= iso(t())), aWorkout('assigned')] });
     await mount(<WorkoutsScreen />, 'Workouts');
     markWorkoutMock.mockResolvedValueOnce(S);
-    await fireEvent.press(screen.getByRole('button', { name: 'Mark as done' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Workout done' }));
     await screen.findByText('Workout done. Well played.');
     markWorkoutMock.mockResolvedValueOnce(S);
-    await fireEvent.press(screen.getByRole('button', { name: 'Skip' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Skip workout' }));
     await screen.findByText('Marked as skipped');
     markWorkoutMock.mockRejectedValueOnce(new Error('Offline'));
-    await fireEvent.press(screen.getByRole('button', { name: 'Mark as done' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Workout done' }));
     await screen.findByText('We can’t connect right now. Please check your internet connection and try again.');   // a plain sentence, never the library's own words
   });
   test('a done workout can be put back to not marked', async () => {
-    const S = show({ wa: [...base.wa, aWorkout('done')] });
+    const S = show({ wa: [...base.wa.filter((w) => w.on_date >= iso(t())), aWorkout('done')] });
     await mount(<WorkoutsScreen />, 'Workouts');
     markWorkoutMock.mockResolvedValueOnce(S);
-    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Workout done' }));
     await screen.findByText('Cleared');
     expect(markWorkoutMock).toHaveBeenLastCalledWith(S, 'w-today', 'assigned');
   });
@@ -254,22 +257,23 @@ describe('Progress', () => {
   ])('the ideal-weight line when it is %s', async (_n, m, expected) => {
     show({}, m);
     await mount(<ProgressScreen />, 'Progress');
-    expect(screen.getByText(expected)).toBeTruthy();
+    expect(screen.getAllByText(expected).length).toBeGreaterThan(0);
   });
   test('the month’s weight change is green when it moves toward the goal and red when it does not, and the fee shows Due when overdue', async () => {
     const first = new Date(t().getFullYear(), t().getMonth(), 1), before = iso(addDays(first, -3)), now = iso(t());
     const up = [{ on_date: before, weight: 80 }, { on_date: now, weight: 81.2 }], down = [{ on_date: before, weight: 80 }, { on_date: now, weight: 78.8 }];
     const color = (txt: string) => StyleSheet.flatten(screen.getByText(txt).props.style).color;
     show({ weights: up }, { goal: 'gain', paid_until: iso(addDays(t(), -1)) });
-    const view = await render(<SafeAreaProvider initialMetrics={frame}><ToastProvider><ProgressScreen /></ToastProvider></SafeAreaProvider>);
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const view = await render(<SafeAreaProvider initialMetrics={frame}><QueryClientProvider client={qc}><ToastProvider><ProgressScreen /></ToastProvider></QueryClientProvider></SafeAreaProvider>);
     await screen.findByText('+1.2 kg');
     expect(color('+1.2 kg')).toBe(colors.ok); expect(screen.getByText('Due')).toBeTruthy();
     show({ weights: up }, { goal: 'lose', paid_until: iso(addDays(t(), 10)) });
-    await view.rerender(<SafeAreaProvider initialMetrics={frame}><ToastProvider><ProgressScreen key="b" /></ToastProvider></SafeAreaProvider>);
+    await view.rerender(<SafeAreaProvider initialMetrics={frame}><QueryClientProvider client={qc}><ToastProvider><ProgressScreen key="b" /></ToastProvider></QueryClientProvider></SafeAreaProvider>);
     await screen.findByText('+1.2 kg');
     expect(color('+1.2 kg')).toBe(colors.no); expect(screen.getByText('10d')).toBeTruthy();
     show({ weights: down }, { goal: 'gain' });
-    await view.rerender(<SafeAreaProvider initialMetrics={frame}><ToastProvider><ProgressScreen key="c" /></ToastProvider></SafeAreaProvider>);
+    await view.rerender(<SafeAreaProvider initialMetrics={frame}><QueryClientProvider client={qc}><ToastProvider><ProgressScreen key="c" /></ToastProvider></QueryClientProvider></SafeAreaProvider>);
     await screen.findByText('-1.2 kg');
     expect(color('-1.2 kg')).toBe(colors.no);
   });

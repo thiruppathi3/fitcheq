@@ -115,24 +115,24 @@ describe('Today screen', () => {
 
   test('ticking a meal counts it and tells them how close they are', async () => {
     await mount();
-    await fireEvent.press(screen.getByRole('checkbox', { name: 'I had Breakfast' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'I had Breakfast' }));
     await waitFor(() => expect(screen.getByText('1 of 5 had')).toBeTruthy());
     expect(screen.getByText(/Logged\. 43% to your goal, 7\.1 kg to go/)).toBeTruthy();
-    expect(screen.getByRole('checkbox', { name: 'I had Breakfast' }).props.accessibilityState.checked).toBe(true);
-    await fireEvent.press(screen.getByRole('checkbox', { name: 'I had Breakfast' })); // again clears it
+    expect(screen.getByRole('radio', { name: 'I had Breakfast' }).props.accessibilityState.selected).toBe(true);
+    await fireEvent.press(screen.getByRole('radio', { name: 'I had Breakfast' })); // again clears it
     await waitFor(() => expect(screen.getByText('0 of 5 had')).toBeTruthy());
   });
 
   test('skipping a meal says so', async () => {
     await mount();
-    await fireEvent.press(screen.getByRole('button', { name: 'Skip Lunch' }));
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Skipped Lunch' })).toBeTruthy());
+    await fireEvent.press(screen.getByRole('radio', { name: 'Skip Lunch' }));
+    await waitFor(() => expect(screen.getByRole('radio', { name: 'Skip Lunch' }).props.accessibilityState.selected).toBe(true));
     expect(screen.getByText('Marked as skipped')).toBeTruthy();
   });
 
   test('toasts go away on their own', async () => {
     await mount();
-    await fireEvent.press(screen.getByRole('button', { name: 'Skip Dinner' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Skip Dinner' }));
     await waitFor(() => expect(screen.getByText('Marked as skipped')).toBeTruthy());
     await act(async () => { await new Promise((r) => setTimeout(r, 2400)); });
     expect(screen.queryByText('Marked as skipped')).toBeNull();

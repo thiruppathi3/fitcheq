@@ -10,6 +10,7 @@ import { ConsistencyChart } from '@/ui/charts/ConsistencyChart';
 import { WeightChart } from '@/ui/charts/WeightChart';
 import { Bar, Button, T } from '@/ui/primitives';
 import { Cols2, Kpis, ListRow, Panel, Stat4 } from '@/ui/staff';
+import { ActivityCalendar } from '@/ui/ActivityCalendar';
 
 export function ProgressTab({ m, c, weights, onWeigh }: { m: Person; c: Consistency; weights: MemberDetail['weights']; onWeigh: () => void }) {
   const width = useWindowDimensions().width;
@@ -30,6 +31,9 @@ export function ProgressTab({ m, c, weights, onWeigh }: { m: Person; c: Consiste
           <T size={13} muted>{g.eta ? 'At this pace: target around ' + fmt(g.eta, true) + '.' : 'At this pace the target is not in reach yet.'}</T>
         </Panel>
       ) : <Panel pad style={{ marginBottom: 16 }}><T muted>Add start and target weight in “Body and goal” to track progress.</T></Panel>}
+      <Panel title="History" aside="Workouts and meals by day" pad style={{ marginBottom: 16 }}>
+        <ActivityCalendar memberId={m.profile_id} />
+      </Panel>
       <Cols2>
         <Panel title="Consistency" aside="Last 14 days">
           <View style={{ padding: 14, paddingHorizontal: 16 }}>

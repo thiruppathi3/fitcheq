@@ -1970,6 +1970,14 @@
     "fq_weight_logs.fq_weight_logs_sync"
   ],
   "functions": {
+    "fq_today()": {
+      "execute": {
+        "anon": false,
+        "authenticated": true
+      },
+      "returns": "date",
+      "securityDefiner": false
+    },
     "fq_app_gym()": {
       "execute": {
         "anon": false,
@@ -2017,6 +2025,14 @@
       },
       "returns": "trigger",
       "securityDefiner": true
+    },
+    "fq_in_log_window(d date)": {
+      "execute": {
+        "anon": false,
+        "authenticated": true
+      },
+      "returns": "boolean",
+      "securityDefiner": false
     },
     "fq_mark_my_workout(p_id uuid, p_status text)": {
       "execute": {

@@ -35,8 +35,8 @@ describe('Today (trainer)', () => {
     expect(dump.indexOf('Sameer Khan')).toBeLessThan(dump.indexOf('Arjun Mehta'));
     expect(dump.indexOf('Arjun Mehta')).toBeLessThan(dump.indexOf('Divya Krishnan'));
     expect(screen.getByText('3 days ago')).toBeTruthy(); expect(screen.getByText('2 days ago')).toBeTruthy(); expect(screen.getByText('Yesterday')).toBeTruthy();
-    expect(screen.getByText('3 of 6 workouts · 76% meals had · 14 days')).toBeTruthy();
-    expect(screen.getByText('5 of 6 workouts · 86% meals had · 14 days · reminded 5 Dec')).toBeTruthy();
+    expect(screen.getByText(/ · 3 of 6 workouts · 76% meals had · 14 days$/)).toBeTruthy();
+    expect(screen.getByText(/ · 5 of 6 workouts · 86% meals had · 14 days · reminded 5 Dec$/)).toBeTruthy();
   });
 
   test('a trainer sees their own follow-up score and what it is made of', async () => {
@@ -122,13 +122,13 @@ describe('the "we missed you" reminder', () => {
 
   test('"Send in app only" saves it without opening WhatsApp, and the list then says they were reminded', async () => {
     await mountStaff('trainer', <TodayScreen />, 'Recent workouts');
-    expect(screen.queryByText('3 of 6 workouts · 76% meals had · 14 days · reminded 6 Dec')).toBeNull();
+    expect(screen.queryByText(/3 of 6 workouts · 76% meals had · 14 days · reminded 6 Dec$/)).toBeNull();
     await fireEvent.press(screen.getAllByRole('button', { name: 'Remind' })[0]);
     await screen.findByText('Remind Sameer Khan');
     await fireEvent.press(screen.getByRole('button', { name: 'Send in app only' }));
     await waitFor(() => expect(screen.getByText('Reminder sent in the app')).toBeTruthy());
     expect(openURL).not.toHaveBeenCalled();
-    await waitFor(() => expect(screen.getByText('3 of 6 workouts · 76% meals had · 14 days · reminded 6 Dec')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(/3 of 6 workouts · 76% meals had · 14 days · reminded 6 Dec$/)).toBeTruthy());
   });
 
   test('closing the sheet sends nothing', async () => {

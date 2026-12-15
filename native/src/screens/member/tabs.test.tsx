@@ -31,49 +31,86 @@ beforeEach(() => jest.useFakeTimers(FAKE));
 afterEach(() => { jest.useRealTimers(); setClient(null); });
 
 describe('Diet', () => {
-  test('opens on today with the week strip and the day’s totals', async () => {
+  test('shows the week at a glance: a card for each day with its totals, today marked', async () => {
     await mount(<DietScreen />, 'Your own plan from Priya Raman · non-veg');
-    for (const t of ['Diet', 'Today', '1520 kcal']) expect(screen.getAllByText(t).length).toBeGreaterThan(0);
+    for (const d of ['Monday 30 Nov', 'Wednesday 2 Dec', 'Sunday 6 Dec']) expect(screen.getByText(d)).toBeTruthy();
+    expect(screen.getAllByText('Today').length).toBe(1);
+    expect(screen.getAllByText(/1520 kcal/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Breakfast/).length).toBeGreaterThan(0);
-    expect(screen.getByRole('button', { name: 'Sunday 6 Dec' }).props.accessibilityState.selected).toBe(true);
-    expect(screen.getByRole('button', { name: 'Monday 30 Nov' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Sunday 6 Dec, today,/ }).props.accessibilityState.selected).toBe(true);
   });
 
-  test('an earlier day this week can still be ticked; next week cannot', async () => {
+  test('meals can be marked for today and 3 days back, not older days, and not next week', async () => {
     await mount(<DietScreen />, 'Your own plan from Priya Raman · non-veg');
-    await fireEvent.press(screen.getByRole('button', { name: 'Friday 4 Dec' }));
-    expect(screen.getAllByRole('checkbox').length).toBe(5);
+    expect(screen.getAllByRole('radio', { name: /^I had / })).toHaveLength(4 * 5);   // Thu, Fri, Sat and Sun
+    expect(screen.getAllByText('Had').length).toBeGreaterThan(0);                    // the older days show what was marked, read-only
     await fireEvent.press(screen.getByRole('radio', { name: 'Next week' }));
-    expect(screen.getByRole('button', { name: 'Monday 7 Dec' }).props.accessibilityState.selected).toBe(true);
-    expect(screen.getByText('You can tick meals on the day.')).toBeTruthy();
-    expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
-  });
-
-  test('days older than a week can’t be changed', async () => {
-    await mount(<DietScreen />, 'Your own plan from Priya Raman · non-veg');
-    await fireEvent.press(screen.getByRole('button', { name: 'Monday 30 Nov' })); // 6 days back: still allowed
-    expect(screen.getAllByRole('checkbox').length).toBe(5);
-    expect(screen.queryByText('Days older than a week can’t be changed.')).toBeNull();
+    expect(screen.getByRole('button', { name: /^Monday 7 Dec,/ }).props.accessibilityState.selected).toBe(true);
+    expect(screen.queryAllByRole('radio', { name: /^I had / })).toHaveLength(0);
+    expect(screen.getByText('Monday 7 Dec')).toBeTruthy();
   });
 
   test('ticking a meal tells them how close they are', async () => {
     await mount(<DietScreen />, 'Your own plan from Priya Raman · non-veg');
-    await fireEvent.press(screen.getByRole('checkbox', { name: 'I had Lunch' }));
+    await fireEvent.press(screen.getAllByRole('radio', { name: 'I had Lunch' }).at(-1)!);   // today's card is the last one
     await waitFor(() => expect(screen.getByText(/Logged\. 43% to your goal/)).toBeTruthy());
   });
 });
 
 describe('Workouts', () => {
-  test('shows the two-week summary, today and the week ahead', async () => {
+  test('shows the week at a glance, and next week one tap away', async () => {
     await mount(<WorkoutsScreen />, 'Set by Priya Raman');
-    for (const t of ['TODAY', 'TOMORROW', 'Full body A', 'HIIT 30 \\+ core', 'SUNDAY', 'Goblet squat']) expect(screen.getAllByText(new RegExp(t, 'i')).length).toBeGreaterThan(0);
-    expect(screen.getByText(/workouts done in the last 2 weeks/)).toBeTruthy();
+    for (const d of ['Monday 30 Nov', 'Sunday 6 Dec']) expect(screen.getByText(d)).toBeTruthy();
+    expect(screen.getAllByText('Today').length).toBe(1);
+    expect(screen.queryByText(/workouts done in the last 2 weeks/)).toBeNull();
     expect(screen.getAllByText('Rest day').length).toBeGreaterThan(0);
+    await fireEvent.press(screen.getByRole('radio', { name: 'Next week' }));
+    for (const t of ['Full body A', 'Goblet squat']) expect(screen.getAllByText(new RegExp(t, 'i')).length).toBeGreaterThan(0);
   });
 
-  test('only today’s workout can be marked, so tomorrow’s has no buttons', async () => {
+  test('workouts can be marked for today and the 3 days before it, and next week’s have no buttons', async () => {
     await mount(<WorkoutsScreen />, 'Set by Priya Raman');
-    expect(screen.queryByRole('button', { name: 'Mark as done' })).toBeNull(); // today (Sunday) is a rest day in the sample data
+    // today (Sunday) is a rest day in the sample data; the earlier days inside the 3-day window can still be marked
+    expect(screen.getAllByRole('radio', { name: 'Workout done' }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('radio', { name: 'Workout done' }).length).toBeLessThanOrEqual(3);
+    await fireEvent.press(screen.getByRole('radio', { name: 'Next week' }));
+    expect(screen.queryAllByRole('radio', { name: 'Workout done' })).toHaveLength(0);
+  });
+});
+
+describe('Progress calendar', () => {
+  test('on a phone it opens as a week, with a dot for what was done and grey for days with nothing planned', async () => {
+    await mount(<ProgressScreen />, 'Progress');
+    await screen.findByRole('button', { name: /^Sunday 6 Dec,/ });
+    expect(screen.getByText('30 Nov – 6 Dec 2026')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Previous month' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Previous week' })).toBeTruthy();
+    // the sample data has a workout and meals done on Monday and only meals on Saturday
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Monday 30 Nov, workout done, meals had' })).toBeTruthy());
+    expect(screen.getByRole('button', { name: 'Saturday 5 Dec, meals had' })).toBeTruthy();
+  });
+  test('"Show month" opens the whole month and "Show week" folds it back', async () => {
+    await mount(<ProgressScreen />, 'Progress');
+    await screen.findByRole('button', { name: /^Sunday 6 Dec,/ });
+    await fireEvent.press(screen.getByRole('button', { name: 'Show month' }));
+    await screen.findByText('December 2026');
+    expect(screen.getByRole('button', { name: 'Next month' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Tuesday 1 Dec,/ })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Next month' }));
+    await screen.findByText('January 2027');
+    await fireEvent.press(screen.getByRole('button', { name: 'Show week' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Previous week' })).toBeTruthy());
+  });
+  test('opening a day shows what was planned and marked, even for a greyed-out day', async () => {
+    await mount(<ProgressScreen />, 'Progress');
+    await screen.findByRole('button', { name: 'Saturday 5 Dec, meals had' });
+    await fireEvent.press(screen.getByRole('button', { name: 'Saturday 5 Dec, meals had' }));
+    await screen.findByText('Saturday 5 Dec 2026');
+    expect(screen.getAllByText(/Done|Had/).length).toBeGreaterThan(0);
+    await fireEvent.press(screen.getByRole('button', { name: 'Show month' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Next month' }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Friday 1 Jan,/ }));   // nothing planned for it
+    await screen.findByText('Nothing was planned for this day.');
   });
 });
 

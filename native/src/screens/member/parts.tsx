@@ -62,6 +62,25 @@ export function WeekCard({ S }: { S: MemberData }) {
   );
 }
 
+// The Done | Skip choice for a meal or a workout. The chosen side is filled in (green tick or red cross), the other stays plain, and pressing the chosen side again clears it.
+export function DoneSkip({ value, onChange, busy, doneLabel, skipLabel, big }: { value?: 'done' | 'skipped' | 'assigned'; onChange: (v: 'done' | 'skipped') => void; busy?: boolean; doneLabel: string; skipLabel: string; big?: boolean }) {
+  const opts = [['done', 'Done', doneLabel, colors.ok, 'check'], ['skipped', 'Skip', skipLabel, colors.no, 'x']] as const;
+  return (
+    <View accessibilityRole="radiogroup" style={[s.tog, big && { alignSelf: 'stretch' }]}>
+      {opts.map(([v, text, label, fill, icon]) => {
+        const on = value === v;
+        return (
+          <Pressable key={v} accessibilityRole="radio" accessibilityState={{ selected: on, disabled: !!busy }} aria-checked={on} accessibilityLabel={label} disabled={busy} onPress={() => onChange(v)}
+            style={[s.togBtn, big && { flex: 1, height: 40 }, on && { backgroundColor: fill }]}>
+            <Icon name={on ? icon : v === 'done' ? 'check' : 'x'} size={14} color={on ? '#fff' : colors.faint} strokeWidth={3} />
+            <Text style={{ fontFamily: fw[600], fontSize: 13.5, color: on ? '#fff' : colors.muted }}>{v === 'skipped' && on ? 'Skipped' : text}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 export function MealRows({ S, d, editable, onSet, busyKey }: { S: MemberData; d: Date; editable: boolean; onSet: (dk: string, meal: string, v: 'done' | 'skipped') => void; busyKey?: string | null }) {
   const ms = mealsFor(S, d);
   if (!ms.length) return <Empty>Your trainer hasn’t set your meals for this day yet.</Empty>;
@@ -69,22 +88,18 @@ export function MealRows({ S, d, editable, onSet, busyKey }: { S: MemberData; d:
     <Group>
       {ms.map((x, i) => {
         const st = logOf(S, d, x.id), dk = key(d), busy = busyKey === dk + x.id;
+        const facts = [x.time, x.kcal ? x.kcal + ' kcal' : '', x.protein_g ? x.protein_g + ' g protein' : ''].filter(Boolean).join(' · ');
         return (
           <Row key={x.id} first={i === 0}>
-            {editable ? (
-              <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: st === 'done', disabled: busy }} aria-checked={st === 'done'} accessibilityLabel={'I had ' + x.name} disabled={busy} onPress={() => onSet(dk, x.id, 'done')} style={[s.chk, st === 'done' && s.chkOn]}>
-                {st === 'done' ? <Icon name="check" size={16} color="#fff" strokeWidth={3} /> : null}
-              </Pressable>
-            ) : <View style={[s.chk, s.chkGhost]} />}
-            <View style={{ flex: 1 }}>
-              <T weight={600} style={st === 'skipped' ? s.struck : undefined}>{x.name} <T muted small weight={600}>{x.time}{x.kcal ? ' · ' + x.kcal + ' kcal' : ''}</T></T>
-              <T muted style={[{ fontSize: 13.5, lineHeight: 19 }, st === 'skipped' && s.struck]}>{x.items}</T>
+            <View style={{ flex: 1, gap: 2 }}>
+              <T weight={600}>{x.name} <T muted small weight={600}>{facts}</T></T>
+              <T muted style={{ fontSize: 13.5, lineHeight: 19 }}>{x.items}</T>
+              {editable ? (
+                <View style={{ marginTop: 8 }}><DoneSkip value={st} busy={busy} doneLabel={'I had ' + x.name} skipLabel={'Skip ' + x.name} onChange={(v) => onSet(dk, x.id, v)} /></View>
+              ) : st ? (
+                <View style={{ alignSelf: 'flex-start', marginTop: 6 }}><Pill tone={st === 'done' ? 'ok' : 'no'}>{st === 'done' ? 'Had' : 'Skipped'}</Pill></View>
+              ) : null}
             </View>
-            {editable ? (
-              <Pressable accessibilityRole="button" accessibilityLabel={(st === 'skipped' ? 'Skipped ' : 'Skip ') + x.name} disabled={busy} onPress={() => onSet(dk, x.id, 'skipped')} style={[s.skip, st === 'skipped' && { backgroundColor: colors.noSoft }]}>
-                <Text style={{ fontFamily: fw[600], fontSize: 13, color: st === 'skipped' ? colors.no : colors.muted }}>{st === 'skipped' ? 'Skipped' : 'Skip'}</Text>
-              </Pressable>
-            ) : null}
           </Row>
         );
       })}
@@ -96,25 +111,23 @@ export function WorkoutCard({ w, editable, onSet, busy }: { w: WorkoutAssignment
   const ex = Array.isArray(w.exercises) ? w.exercises : [];
   return (
     <Card tint={w.status === 'done' ? 'ok' : w.status === 'skipped' ? 'no' : undefined}>
-      <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
-        <View style={{ flex: 1 }}>
-          <T weight={700}>{w.title}</T>
-          <T muted small>{ex.length ? ex.length + ' exercises' : ''}{w.note ? ' · ' + w.note : ''}</T>
-        </View>
-        {w.status === 'done' ? <Pill tone="ok">Done</Pill> : w.status === 'skipped' ? <Pill tone="no">Skipped</Pill> : null}
+      <View style={{ flex: 1 }}>
+        <T weight={700}>{w.title}</T>
+        <T muted small>{ex.length ? ex.length + ' exercises' : ''}{w.note ? ' · ' + w.note : ''}</T>
       </View>
       {ex.length ? (
         <View style={{ marginTop: 8 }}>
           {ex.map((e, i) => (
-            <View key={i} style={s.ex}><T style={{ fontSize: 14, flex: 1 }}>{e.name}</T><T muted style={[{ fontSize: 14 }, s.tab]}>{e.sets || ''}</T></View>
+            <View key={i} style={s.ex}><T style={{ fontSize: 14, flex: 1 }}>{e.name}</T><T muted style={[{ fontSize: 14, textAlign: 'right', flexShrink: 1 }, s.tab]}>{e.sets || ''}</T></View>
           ))}
         </View>
       ) : null}
       {editable ? (
-        <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
-          <Button flex={1} busy={busy} kind={w.status === 'done' ? 'ok' : 'green'} icon={w.status === 'done' ? 'check' : undefined} label={w.status === 'done' ? 'Done' : 'Mark as done'} onPress={() => onSet(w.id, w.status === 'done' ? 'assigned' : 'done')} />
-          <Button busy={busy} kind={w.status === 'skipped' ? 'no' : 'plain'} label={w.status === 'skipped' ? 'Skipped' : 'Skip'} style={{ width: 100 }} onPress={() => onSet(w.id, w.status === 'skipped' ? 'assigned' : 'skipped')} />
+        <View style={{ marginTop: 12 }}>
+          <DoneSkip big value={w.status} busy={busy} doneLabel={'Workout done'} skipLabel={'Skip workout'} onChange={(v) => onSet(w.id, w.status === v ? 'assigned' : v)} />
         </View>
+      ) : w.status !== 'assigned' ? (
+        <View style={{ alignSelf: 'flex-start', marginTop: 10 }}><Pill tone={w.status === 'done' ? 'ok' : 'no'}>{w.status === 'done' ? 'Done' : 'Skipped'}</Pill></View>
       ) : null}
     </Card>
   );
@@ -125,10 +138,7 @@ export { adherence, inr };
 const s = StyleSheet.create({
   tab: { fontVariant: ['tabular-nums'] },
   cap: { fontFamily: fw[400], fontSize: 11.5, lineHeight: 16, color: colors.muted },
-  chk: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: colors.faint, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
-  chkOn: { backgroundColor: colors.ok, borderColor: colors.ok },
-  chkGhost: { borderStyle: 'dashed', borderColor: colors.surface2 },
-  skip: { backgroundColor: '#fff', paddingVertical: 6, paddingHorizontal: 11, borderRadius: 99 },
-  struck: { textDecorationLine: 'line-through', textDecorationColor: colors.faint, color: colors.muted },
+  tog: { flexDirection: 'row', alignSelf: 'flex-start', backgroundColor: colors.surface2, borderRadius: 10, padding: 2, gap: 2 },
+  togBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 34, minWidth: 92, paddingHorizontal: 12, borderRadius: 8 },
   ex: { flexDirection: 'row', justifyContent: 'space-between', gap: 10, paddingVertical: 7, borderTopWidth: 1, borderTopColor: 'rgba(0,0,0,0.07)' },
 });

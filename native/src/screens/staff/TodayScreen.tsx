@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Text, View, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
-import { actOf, remindedOn, seen, trainerName } from '@/data/staff';
+import { actOf, remindedOn, seen, todayLine, trainerName } from '@/data/staff';
 import type { Activity, People, Person } from '@/data/types';
 import { addDays, dayIdx, fmt, key, parse, today, WD } from '@/lib/dates';
 import { pctTxt, SCORE_HELP, trainerStats } from '@/lib/perf';
@@ -12,6 +12,7 @@ import { Button, Empty, Pill, T } from '@/ui/primitives';
 import { Cols2, Kpis, ListRow, Panel, ScoreBar, Stat4 } from '@/ui/staff';
 import { clientTiles } from './clientSummary';
 import { Loaded, StaffPage } from './StaffPage';
+import { LiveBar, useLive } from './useLive';
 import { useActivity, usePeople, usePerf, useStaff } from './StaffContext';
 import { staffPath } from '@/lib/paths';
 
@@ -25,7 +26,7 @@ function Attendance({ list, people, activity, isAdmin, onOpen, onRemind }: { lis
     <>
       {rows.map(({ m, c, s }, i) => {
         const r = remindedOn(activity, m.profile_id);
-        const sub = c.woDone + ' of ' + c.woPlanned + ' workouts · ' + (c.mealPct == null ? 'no meals ticked' : Math.round(c.mealPct * 100) + '% meals had') + ' · 14 days' + (isAdmin ? ' · ' + trainerName(people, m.trainer_id) : '') + (r ? ' · reminded ' + fmt(key(new Date(r))) : '');
+        const sub = todayLine(activity, m.profile_id) + ' · ' + c.woDone + ' of ' + c.woPlanned + ' workouts · ' + (c.mealPct == null ? 'no meals ticked' : Math.round(c.mealPct * 100) + '% meals had') + ' · 14 days' + (isAdmin ? ' · ' + trainerName(people, m.trainer_id) : '') + (r ? ' · reminded ' + fmt(key(new Date(r))) : '');
         return (
           <ListRow key={m.profile_id} first={i === 0} title={m.p.full_name} sub={sub} onPress={() => onOpen(m.profile_id)}>
             <Pill tone={s.cls}>{s.label}</Pill>
@@ -41,7 +42,7 @@ export default function TodayScreen() {
   const { me, isAdmin, filter, toggleFilter, myList } = useStaff();
   const router = useRouter();
   const wide = useWindowDimensions().width > breakpoints.stack;
-  const people = usePeople(true), activity = useActivity(true), perf = usePerf(14);
+  const people = usePeople(true), activity = useActivity(true), perf = usePerf(14), live = useLive([people, activity, perf]);
   const [remind, setRemind] = useState<Person | null>(null);
   const open = (id: string) => router.navigate(staffPath('members/' + id) as never);
 
@@ -54,7 +55,7 @@ export default function TodayScreen() {
         const gaps = list.map((m) => ({ m, days: [1, 2, 3].map((i) => key(addDays(t, i))).filter((d) => !D.meals.some((x) => x.member_id === m.profile_id && x.on_date === d)) })).filter((g) => g.days.length);
         return (
           <StaffPage title="Today" sub={fmt(t, true) + ' · ' + (isAdmin || filter === 'all' ? 'all members' : 'your ' + list.length + ' clients')}
-            actions={<Button label={filter === 'all' ? 'Show my clients' : 'Show all members'} onPress={toggleFilter} />}>
+            actions={<><LiveBar live={live} /><Button label={filter === 'all' ? 'Show my clients' : 'Show all members'} onPress={toggleFilter} /></>}>
             <Kpis items={clientTiles(list, A, mine.planCov)} />
             {isAdmin ? null : (
               <Panel pad style={{ marginBottom: 16 }}>

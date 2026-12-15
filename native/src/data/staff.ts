@@ -77,6 +77,15 @@ export async function loadPerf(days: number): Promise<PerfData> {
   return { days, from, wa, logs, weights, notes, meals, nextWa };
 }
 
+// what one member has marked so far today, in words: "workout done · 2 meals had, 1 skipped"
+export function todayLine(A: Activity, id: string, t: string = key(today())): string {
+  const w = A.wa.filter((x) => x.member_id === id && x.on_date === t).map((x) => x.status), l = A.logs.filter((x) => x.member_id === id && x.on_date === t);
+  const wo = !w.length ? 'no workout planned' : w.includes('done') ? 'workout done' : w.includes('skipped') ? 'workout skipped' : 'workout not marked';
+  const had = l.filter((x) => x.status === 'done').length, skip = l.filter((x) => x.status === 'skipped').length;
+  const meals = !l.length ? 'no meals marked' : had + (had === 1 ? ' meal had' : ' meals had') + (skip ? ', ' + skip + ' skipped' : '');
+  return 'Today: ' + wo + ' · ' + meals;
+}
+
 // workouts done and meals had over the last 14 days for one member (actOf in js/staff.js)
 export const actOf = (A: Activity, id: string): Consistency => consistency(A.wa.filter((x) => x.member_id === id), A.logs.filter((x) => x.member_id === id));
 

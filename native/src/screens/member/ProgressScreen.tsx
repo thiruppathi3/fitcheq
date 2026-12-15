@@ -15,7 +15,11 @@ import { ConsistencyChart } from '@/ui/charts/ConsistencyChart';
 import { WeightChart } from '@/ui/charts/WeightChart';
 import { useMember } from './MemberContext';
 import { Cols, Page } from './Page';
-import { GoalCard } from './parts';
+import { GoalCard, MealRows, WorkoutCard } from './parts';
+import { useLogActions } from './useLogActions';
+import { ActivityCalendar } from '@/ui/ActivityCalendar';
+import { canLog } from '@/lib/logWindow';
+import { mealsFor } from '@/data/member';
 
 export function ProgressScreen() {
   const { S, update } = useMember();
@@ -28,6 +32,7 @@ export function ProgressScreen() {
   const [diet, setDiet] = useState<DietType>(S.m.diet_type);
   const [goal, setGoal] = useState<Goal>(S.m.goal);
   const [busy, setBusy] = useState<'w' | 'g' | null>(null);
+  const log = useLogActions();
 
   const g = goalOf(S), id = idealOf(S.m), bmi = bmiOf(S.m), t = today(), p = monthPeriod(S), gain = S.m.goal === 'gain', pay = paidState(S.m);
   const changeColor = p.change == null ? colors.fg : (gain ? p.change > 0 : p.change < 0) ? colors.ok : colors.no;
@@ -60,6 +65,12 @@ export function ProgressScreen() {
       </T>
       <Cols left={<>
       <GoalCard S={S} />
+      <Section title="History" aside="Workouts and meals by day" />
+      <ActivityCalendar memberId={S.me.user.id} renderDay={(d) => {
+        const dk = key(d), wos = S.wa.filter((w) => w.on_date === dk);
+        if (!canLog(d) || (!mealsFor(S, d).length && !wos.length)) return null;   // older, future or empty days show the read-only detail
+        return <>{mealsFor(S, d).length ? <MealRows S={S} d={d} editable onSet={log.onMeal} busyKey={log.busy} /> : null}{wos.map((w) => <WorkoutCard key={w.id} w={w} editable busy={log.busy === w.id} onSet={log.onWorkout} />)}</>;
+      }} />
       <Section title="This month" aside={MO[t.getMonth()]} />
       <Card>
         <View style={{ flexDirection: 'row', marginBottom: 8 }}>
