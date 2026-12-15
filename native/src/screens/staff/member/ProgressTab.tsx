@@ -32,7 +32,7 @@ export function ProgressTab({ m, c, weights, onWeigh }: { m: Person; c: Consiste
         </Panel>
       ) : <Panel pad style={{ marginBottom: 16 }}><T muted>Add start and target weight in “Body and goal” to track progress.</T></Panel>}
       <Panel title="History" aside="Workouts and meals by day" pad style={{ marginBottom: 16 }}>
-        <ActivityCalendar memberId={m.profile_id} />
+        <ActivityCalendar memberId={m.profile_id} split />
       </Panel>
       <Cols2>
         <Panel title="Consistency" aside="Last 14 days">

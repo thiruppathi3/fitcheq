@@ -3,6 +3,7 @@
 import { MEALS, num, numberProblem } from '@/lib/format';
 import { addDays, key, monday, today } from '@/lib/dates';
 import { goalStats } from '@/lib/body';
+import { tallyMeals } from '@/lib/calendar';
 import { consistency } from '@/lib/consistency';
 import { getClient } from '@/lib/supabase';
 import { q } from '@/auth/auth';
@@ -43,12 +44,7 @@ export function mealsFor(S: MemberData, d: Date): PlannedMeal[] {
 
 // Meals on a planned basis: every meal the trainer planned from `fromKey` up to `toKey`, plus any meal the member marked on a day where no plan row exists.
 // A planned meal nobody marked counts as not had. Returns how many were had out of how many there were.
-export function mealTally(S: MemberData, fromKey: string, toKey: string): { had: number; total: number } {
-  const all = new Set<string>(), had = new Set<string>();
-  for (const m of S.meals) if (m.on_date >= fromKey && m.on_date <= toKey) all.add(m.on_date + '|' + m.meal);
-  for (const l of S.logs) if (l.on_date >= fromKey && l.on_date <= toKey) { all.add(l.on_date + '|' + l.meal); if (l.status === 'done') had.add(l.on_date + '|' + l.meal); }
-  return { had: had.size, total: all.size };
-}
+export const mealTally = (S: MemberData, fromKey: string, toKey: string): { had: number; total: number } => tallyMeals(S.meals, S.logs, fromKey, toKey);
 
 // share of planned meals that were had over the last `days` days, today included; null when nothing was planned or marked
 export function adherence(S: MemberData, days = 14): number | null {

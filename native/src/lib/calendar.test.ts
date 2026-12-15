@@ -1,4 +1,4 @@
-import { dayInfo, emptyCal, monthDays, weekDays } from './calendar';
+import { dayInfo, emptyCal, monthDays, monthGlance, tallyMeals, weekDays } from './calendar';
 import { key } from './dates';
 import type { CalData } from './calendar';
 
@@ -41,5 +41,48 @@ describe('dayInfo', () => {
   test('only one of the two done gives one dot', () => {
     const only = dayInfo({ ...c, logs: [] }, new Date(2026, 11, 1));
     expect(only).toMatchObject({ workoutDone: true, mealsHad: false, words: 'workout done' });
+  });
+});
+
+describe('monthGlance', () => {
+  const meal = (on_date: string, m: string) => ({ id: on_date + m, on_date, meal: m, items: 'x', kcal: 100, protein_g: 5 });
+  const log = (on_date: string, m: string, status: 'done' | 'skipped') => ({ member_id: 'u', gym_id: 'g', on_date, meal: m, status });
+  const wo = (on_date: string, status: 'assigned' | 'done' | 'skipped') => ({ id: 'w' + on_date, on_date, title: 'Legs', exercises: null, note: null, status });
+  const c: CalData = {
+    meals: [1, 2, 3, 14].flatMap((d) => [meal('2026-12-' + String(d).padStart(2, '0'), 'lunch'), meal('2026-12-' + String(d).padStart(2, '0'), 'dinner')]),
+    logs: [log('2026-12-01', 'lunch', 'done'), log('2026-12-01', 'dinner', 'done'), log('2026-12-02', 'lunch', 'skipped'), log('2026-12-02', 'dinner', 'skipped'), log('2026-12-03', 'lunch', 'skipped')],
+    wa: [wo('2026-12-01', 'done'), wo('2026-12-02', 'done'), wo('2026-12-03', 'skipped'), wo('2026-12-04', 'done'), wo('2026-12-07', 'done'), wo('2026-12-08', 'done'), wo('2026-12-09', 'done'), wo('2026-12-11', 'assigned'), wo('2026-12-14', 'assigned')],
+  };
+  const now = new Date(2026, 11, 11);   // Friday 11 December: the 14th has not happened yet
+  test('counts workouts against what was planned up to today, today’s unmarked one included', () => {
+    expect(monthGlance(c, now, now)).toMatchObject({ workoutsDone: 6, workoutsPlanned: 8 });
+  });
+  test('counts meals had out of meals planned, and leaves out meals planned for later', () => {
+    expect(monthGlance(c, now, now)).toMatchObject({ mealsHad: 2, mealsPlanned: 6 });
+  });
+  test('the best streak is the most planned workouts done in a row; a skipped or unmarked one breaks it, a rest day does not', () => {
+    expect(monthGlance(c, now, now)!.bestStreak).toBe(4);   // 4, 7, 8 and 9 Dec: no workout was planned on the weekend between
+  });
+  test('days missed are past days with something planned where nothing was done; today is not counted yet', () => {
+    expect(monthGlance(c, now, now)!.daysNothingDone).toBe(1);   // 3 Dec: workout skipped, only a skipped meal
+  });
+  test('skipped meals are counted by meal, most first, and meals never skipped are left out', () => {
+    expect(monthGlance(c, now, now)!.skipped).toEqual([{ meal: 'lunch', name: 'Lunch', count: 2 }, { meal: 'dinner', name: 'Dinner', count: 1 }]);
+  });
+  test('a month that has not started has nothing to count', () => { expect(monthGlance(c, new Date(2027, 0, 10), now)).toBeNull(); });
+  test('a past month is counted to its last day, so a workout nobody marked still counts as planned', () => {
+    const later = new Date(2027, 0, 5);
+    expect(monthGlance(c, new Date(2026, 11, 20), later)).toMatchObject({ workoutsDone: 6, workoutsPlanned: 9, mealsPlanned: 8 });
+  });
+  test('an empty month gives zeros and no skipped meals', () => {
+    expect(monthGlance(emptyCal, now, now)).toEqual({ workoutsDone: 0, workoutsPlanned: 0, mealsHad: 0, mealsPlanned: 0, bestStreak: 0, daysNothingDone: 0, skipped: [] });
+  });
+});
+
+describe('tallyMeals', () => {
+  const log = (on_date: string, m: string, status: 'done' | 'skipped') => ({ member_id: 'u', gym_id: 'g', on_date, meal: m, status });
+  test('a meal marked on a day with no plan rows still counts, and a meal is never counted twice', () => {
+    const plan = [{ id: 'a', on_date: '2026-12-01', meal: 'lunch', items: 'x', kcal: 1, protein_g: 1 }];
+    expect(tallyMeals(plan, [log('2026-12-01', 'lunch', 'done'), log('2026-12-02', 'dinner', 'skipped')], '2026-12-01', '2026-12-31')).toEqual({ had: 1, total: 2 });
   });
 });

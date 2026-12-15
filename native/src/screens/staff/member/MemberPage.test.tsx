@@ -79,6 +79,11 @@ describe('Progress tab calendar', () => {
     expect(screen.getAllByText('Had').length).toBeGreaterThan(0);
     expect(screen.queryByRole('radio', { name: /^I had / })).toBeNull();   // staff see it read-only here; they plan and mark days on the Diet and workouts tab
   });
+  test('the month at a glance and the meals skipped most are shown with it', async () => {
+    await show('trainer'); await tab('Progress');
+    await screen.findByText('December 2026 at a glance');
+    for (const t of ['Workouts done', 'Meals had', 'Best streak', 'Days missed', 'Meals skipped most']) expect((await screen.findAllByText(t)).length).toBeGreaterThan(0);   // they appear once the month has loaded
+  });
 });
 
 describe('Progress tab', () => {

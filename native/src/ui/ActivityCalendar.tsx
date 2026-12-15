@@ -7,9 +7,10 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { loadCalendar } from '@/data/calendar';
 import { WD, WDL, addDays, fmt, key, today } from '@/lib/dates';
 import { MEALS } from '@/lib/format';
-import { MONTHS, dayInfo, emptyCal, monthDays, weekDays, type CalData } from '@/lib/calendar';
+import { MONTHS, dayInfo, emptyCal, monthDays, monthGlance, weekDays, type CalData } from '@/lib/calendar';
 import { breakpoints, colors, fw } from '@/theme/tokens';
 import { Icon } from './Icon';
+import { MonthGlance } from './MonthGlance';
 import { Button, Card, Empty, Group, Pill, Row, T } from './primitives';
 
 export const CALENDAR_KEY = 'calendar';
@@ -55,8 +56,11 @@ export function DayDetail({ c, d }: { c: CalData; d: Date }) {
 }
 
 // `renderDay` may take over a day's detail (the member's own page shows the Done | Skip buttons for the last 3 days); return null to keep the read-only one
-export function ActivityCalendar({ memberId, renderDay }: { memberId: string; renderDay?: (d: Date) => ReactNode }) {
-  const wide = useWindowDimensions().width > breakpoints.wide;
+// `split` is for a page where the calendar has the whole width to itself (the staff client page). It adds the month at a glance: beside the calendar, as a card of the same height, when there is room,
+// and under it on a phone. The chosen day's detail always goes below both.
+export function ActivityCalendar({ memberId, renderDay, split }: { memberId: string; renderDay?: (d: Date) => ReactNode; split?: boolean }) {
+  const width = useWindowDimensions().width, wide = width > breakpoints.wide;
+  const room = width - (wide ? CHROME_WIDE : CHROME_NARROW), beside = !!split && room >= ROOM_BESIDE;
   const t = today();
   const [anchor, setAnchor] = useState(t), [picked, setPicked] = useState(t), [open, setOpen] = useState(false);
   const month = wide || open;
@@ -67,14 +71,19 @@ export function ActivityCalendar({ memberId, renderDay }: { memberId: string; re
   const outside = useQuery({ queryKey: [CALENDAR_KEY, memberId, pk, pk], queryFn: () => loadCalendar(memberId, pk, pk), enabled: !inRange, staleTime: 60_000 });
   const c = (inRange ? data : outside.data) ?? emptyCal;
 
+  // the month at a glance counts the whole month the calendar is on, even when a phone shows only one week of it
+  const mDays = monthDays(anchor), mFrom = key(mDays[0]), mTo = key(mDays[mDays.length - 1]);
+  const glanceQ = useQuery({ queryKey: [CALENDAR_KEY, memberId, mFrom, mTo], queryFn: () => loadCalendar(memberId, mFrom, mTo), enabled: !!split, staleTime: 60_000, placeholderData: keepPreviousData });
+  const glance = split ? <MonthGlance fill={beside} failed={!!glanceQ.error} g={glanceQ.data ? monthGlance(glanceQ.data, anchor) : undefined} title={MONTHS[anchor.getMonth()] + ' ' + anchor.getFullYear() + ' at a glance'} /> : null;
+
   const step = (n: number) => setAnchor((a) => (month ? new Date(a.getFullYear(), a.getMonth() + n, 1) : addDays(a, 7 * n)));
   const title = month ? MONTHS[anchor.getMonth()] + ' ' + anchor.getFullYear() : fmt(days[0]) + ' – ' + fmt(days[6], true);
   const pick = (d: Date) => { setPicked(d); };
   const toggle = () => { setOpen((o) => !o); setAnchor(picked); };
 
-  return (
-    <View>
-      <Card>
+  const calendar = (
+    <View style={beside ? s.calSide : s.calCol}>
+      <Card style={beside ? s.fill : undefined}>
         <View style={s.head}>
           <Pressable accessibilityRole="button" accessibilityLabel={month ? 'Previous month' : 'Previous week'} onPress={() => step(-1)} style={s.nav}><Icon name="back" size={18} /></Pressable>
           <T weight={700} style={{ flex: 1, textAlign: 'center' }}>{title}</T>
@@ -107,15 +116,32 @@ export function ActivityCalendar({ memberId, renderDay }: { memberId: string; re
         {wide ? null : <View style={{ marginTop: 10, alignSelf: 'center' }}><Button small label={open ? 'Show week' : 'Show month'} onPress={toggle} /></View>}
         {error ? <View style={{ marginTop: 10, alignItems: 'center', gap: 8 }}><T muted small>Can’t load this period right now.</T><Button small label="Try again" onPress={() => refetch()} /></View> : null}
       </Card>
-      <View style={{ marginTop: 12 }}>
-        <T weight={700} style={{ marginBottom: 8, marginHorizontal: 4 }}>{WDL[(picked.getDay() + 6) % 7] + ' ' + fmt(picked, true)}</T>
-        {renderDay?.(picked) ?? <DayDetail c={c} d={picked} />}
-      </View>
     </View>
   );
+  const dayBlock = (
+    <View>
+        <T weight={700} style={{ marginBottom: 8, marginHorizontal: 4 }}>{WDL[(picked.getDay() + 6) % 7] + ' ' + fmt(picked, true)}</T>
+        {renderDay?.(picked) ?? <DayDetail c={c} d={picked} />}
+    </View>
+  );
+
+  if (beside) return <View><View style={s.split}>{calendar}<View style={s.glanceSide}>{glance}</View></View><View style={{ marginTop: 12 }}>{dayBlock}</View></View>;
+  return <View>{calendar}{glance ? <View style={{ marginTop: 12 }}>{glance}</View> : null}<View style={{ marginTop: 12 }}>{dayBlock}</View></View>;
 }
 
+// the calendar is never wider than this, so the dates stay close together however wide the page is
+const CAL_MAX = 460;
+// What a staff page takes from the window before the calendar gets any: the sidebar on a wide screen, and the page and panel padding. A rough figure; it only picks the layout.
+const CHROME_WIDE = 290, CHROME_NARROW = 84;
+// room needed for the month at a glance to sit beside the calendar: the calendar, a gap and about 240 for the summary
+const ROOM_BESIDE = CAL_MAX + 24 + 240;
+
 const s = StyleSheet.create({
+  split: { flexDirection: 'row', alignItems: 'stretch', gap: 24 },
+  calCol: { width: '100%', maxWidth: CAL_MAX },
+  calSide: { width: CAL_MAX, flexShrink: 0 },
+  glanceSide: { flex: 1, minWidth: 0 },
+  fill: { flex: 1 },
   head: { flexDirection: 'row', alignItems: 'center', marginBottom: 6 },
   nav: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 18 },
   row: { flexDirection: 'row' },
