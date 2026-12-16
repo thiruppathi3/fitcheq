@@ -92,7 +92,7 @@ describe('Trainers', () => {
     const pass = screen.getByLabelText('Temporary password').props.value as string;
     await fireEvent.press(screen.getByRole('button', { name: 'Create login' }));
     await screen.findByText('Login created');
-    expect(screen.getByText('Hi Lakshmi, your Prozone app login is ready.\nOpen: https://fitcheq.inraasolution.com\nMobile: 9876500088\nPassword: ' + pass + '\nPlease change the password after signing in.')).toBeTruthy();
+    expect(screen.getByText('Hi Lakshmi, your Fitcheq app login for Sample Gym is ready.\nOpen: https://fitcheq.inraasolution.com\nMobile: 9876500088\nPassword: ' + pass + '\nPlease change the password after signing in.')).toBeTruthy();
     await waitFor(() => expect(screen.getByText('3 trainers')).toBeTruthy());
     const t = within(card('Lakshmi Test'));
     expect(t.getByText('Boxing')).toBeTruthy(); expect(within(t.getByText('Clients').parent!).getByText('0')).toBeTruthy();
@@ -110,7 +110,7 @@ describe('Trainers', () => {
     await type('New password', 'Fit-new-pass1');
     await fireEvent.press(screen.getByRole('button', { name: 'Set password' }));
     await screen.findByText('Login created');
-    expect(screen.getByText('Hi Karthik, your Prozone app login is ready.\nOpen: https://fitcheq.inraasolution.com\nMobile: 9000000012\nPassword: Fit-new-pass1\nPlease change the password after signing in.')).toBeTruthy();
+    expect(screen.getByText('Hi Karthik, your Fitcheq app login for Sample Gym is ready.\nOpen: https://fitcheq.inraasolution.com\nMobile: 9000000012\nPassword: Fit-new-pass1\nPlease change the password after signing in.')).toBeTruthy();
     expect(screen.queryByText('Reset password for Karthik Selvam')).toBeNull();
   });
 

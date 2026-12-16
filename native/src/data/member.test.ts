@@ -17,7 +17,7 @@ afterEach(() => { jest.useRealTimers(); setClient(null); });
 
 test('the loader brings back everything the member screens use', () => {
   expect(S.m.profile_id).toBe(S.me.user.id);
-  expect(S.trainers.map((t) => t.full_name).sort()).toEqual(['Karthik Selvam', 'Priya Raman', 'Prozone Owner']);
+  expect(S.trainers.map((t) => t.full_name).sort()).toEqual(['Karthik Selvam', 'Priya Raman', 'Sample Owner']);
   expect(S.meals.length).toBeGreaterThan(50); expect(S.wa.length).toBeGreaterThan(5); expect(S.weights).toHaveLength(7);
   expect(S.events.length).toBe(3); expect(S.fees).toHaveLength(4); expect(S.fac).toHaveLength(9);
   expect(S.notices.length).toBeGreaterThan(0);

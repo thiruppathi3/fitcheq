@@ -76,7 +76,7 @@ describe('Add member', () => {
     await type('Height (cm)', '160'); await type('Starting weight (kg)', '70'); await type('Target weight (kg)', '62');
     await fireEvent.press(screen.getByRole('button', { name: 'Create login' }));
     await screen.findByText('Login created');
-    expect(screen.getByText('Hi Kavya, your Prozone app login is ready.\nOpen: https://fitcheq.inraasolution.com\nMobile: 9876500077\nPassword: ' + pass + '\nPlease change the password after signing in.')).toBeTruthy();
+    expect(screen.getByText('Hi Kavya, your Fitcheq app login for Sample Gym is ready.\nOpen: https://fitcheq.inraasolution.com\nMobile: 9876500077\nPassword: ' + pass + '\nPlease change the password after signing in.')).toBeTruthy();
     expect(screen.getByText('Send these to Kavya Test. The password is shown only now.')).toBeTruthy();
     expect(mockNavigate).toHaveBeenCalledWith(expect.stringMatching(/^\/staff\/members\/.+/));
     await waitFor(() => expect(screen.getByText('6 members')).toBeTruthy());

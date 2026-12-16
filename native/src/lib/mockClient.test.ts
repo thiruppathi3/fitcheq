@@ -7,10 +7,10 @@ afterEach(() => setClient(null));
 const run = async (p: any) => (await p).data;
 
 test('each role signs in as the right sample person', async () => {
-  for (const [role, name, kind] of [['owner', 'Prozone Owner', 'admin'], ['trainer', 'Priya Raman', 'trainer'], ['member', 'Arjun Mehta', 'member']] as const) {
+  for (const [role, name, kind] of [['owner', 'Sample Owner', 'admin'], ['trainer', 'Priya Raman', 'trainer'], ['member', 'Arjun Mehta', 'member']] as const) {
     setClient(createMockClient(role));
     const me = await loadMe();
-    expect(me!.profile.full_name).toBe(name); expect(me!.profile.role).toBe(kind); expect(me!.gym.name).toBe('Prozone');
+    expect(me!.profile.full_name).toBe(name); expect(me!.profile.role).toBe(kind); expect(me!.gym.name).toBe('Sample Gym');
   }
 });
 

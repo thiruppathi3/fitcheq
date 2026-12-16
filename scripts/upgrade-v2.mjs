@@ -1,9 +1,9 @@
-// One-off data step for v2 on an existing gym (default: Prozone). Safe to run more than once:
+// One-off data step for v2 on an existing gym (named on the command line, required). Safe to run more than once:
 //  - opening hours (only if none are set yet) and the hours text members see
 //  - fee plans Monthly / Quarterly / Half-yearly / Annual (only if the gym has none) and links members by plan name
 //  - each member's own meals from 10 days ago to 7 days ahead, copied from the gym's diet templates
 //    for their veg / non-veg choice; days that already have meals are left alone
-//   node scripts/upgrade-v2.mjs [gym name]      (prod; reads .secrets/prod.env)
+//   node scripts/upgrade-v2.mjs "Gym name"      (prod; reads .secrets/prod.env)
 import { createClient } from '@supabase/supabase-js';
 import { loadEnv } from './lib/secrets.mjs';
 
@@ -21,7 +21,8 @@ const t12 = (hm) => { let [h, m] = hm.split(':').map(Number); const ap = h >= 12
 const dayHours = (s) => (s.closed || !s.slots.length ? 'Closed' : s.slots.map(([a, b]) => t12(a) + '–' + t12(b)).join(', '));
 const summary = (sc) => { const out = []; let i = 0; while (i < 7) { let j = i; while (j + 1 < 7 && dayHours(sc[j + 1]) === dayHours(sc[i])) j++; out.push((i === j ? WD[i] : WD[i] + '–' + WD[j]) + ' ' + dayHours(sc[i])); i = j + 1; } return out.join(' · '); };
 
-const gym = await must(sb.from('fq_gyms').select('*').eq('name', process.argv[2] || 'Prozone').single());
+if (!process.argv[2]) { console.error("Name the gym: node scripts/upgrade-v2.mjs 'Gym name'"); process.exit(1); }
+const gym = await must(sb.from('fq_gyms').select('*').eq('name', process.argv[2]).single());
 const G = gym.id;
 
 if (!Array.isArray(gym.schedule) || gym.schedule.length !== 7) {

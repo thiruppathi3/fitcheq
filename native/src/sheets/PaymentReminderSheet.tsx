@@ -28,7 +28,7 @@ export function PaymentReminderSheet({ member: m, onClose }: { member: Person; o
       <CredBox>{body}</CredBox>
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
         <Button kind="dark" label="Send in app" busy={busy} onPress={send} />
-        <Button label="WhatsApp too" onPress={() => { void Linking.openURL(waLink(m.p.phone, 'Hi ' + first(m.p.full_name) + ', ' + body + ' – ' + me.gym.name)); }} />
+        <Button label="WhatsApp too" onPress={() => { void Linking.openURL(waLink(m.p.phone, 'Hi ' + first(m.p.full_name) + ', ' + body + ' – ' + me.gym.name + ' (via Fitcheq)')); }} />
       </View>
     </Sheet>
   );

@@ -30,7 +30,7 @@ else {
   // because staging's sample logins are meant to be shown there. Prod never reaches this branch.
   const fromFile = kind === 'dev' && existsSync(file) ? Object.fromEntries(readFileSync(file, 'utf8').split('\n').map((l) => l.match(/^(EXPO_PUBLIC_STAGING_\w+)=(.*)$/)).filter(Boolean).map((m) => [m[1], m[2]])) : {};
   const vars = { ...Object.fromEntries(Object.entries(process.env).filter(([k, v]) => /^EXPO_PUBLIC_STAGING_\w+_PASSWORD$/.test(k) && v)), ...fromFile };
-  const accounts = [['owner', 'Owner', 'Prozone Owner', '9000000001'], ['trainer', 'Trainer', 'Priya Raman', '9000000011'], ['member', 'Member', 'Arjun Mehta', '9000000101']]
+  const accounts = [['owner', 'Owner', 'Sample Owner', '9000000001'], ['trainer', 'Trainer', 'Priya Raman', '9000000011'], ['member', 'Member', 'Arjun Mehta', '9000000101']]
     .map(([as, label, name, phone]) => ({ as, label, name, phone, password: vars['EXPO_PUBLIC_STAGING_' + as.toUpperCase() + '_PASSWORD'] })).filter((a) => a.password);
   writeFileSync(out + 'js/config.js', '// written by scripts/site-pages.mjs for staging; never commit\nwindow.FQ_CONFIG = ' + JSON.stringify({ trialAccounts: accounts }, null, 2) + ';\n');
 }

@@ -16,7 +16,7 @@ beforeEach(() => {
       getUser: async () => userResult,
       signOut: async (o?: unknown) => { signedOut++; signedOutWith = o; },
     },
-    from: (t: string) => reply(t === 'fq_profiles' ? { data: profile, error: null } : { data: { id: 'g1', name: 'Prozone' }, error: null }),
+    from: (t: string) => reply(t === 'fq_profiles' ? { data: profile, error: null } : { data: { id: 'g1', name: 'Sample Gym' }, error: null }),
     functions: { invoke: (n: string, o: { body: unknown }) => invoke(n, o) },
   });
 });
@@ -54,7 +54,7 @@ describe('loadMe, the check when the app starts', () => {
   test('an active account opens with its profile and gym', async () => {
     profile = { ...ACTIVE, role: 'trainer' };
     const me = await loadMe();
-    expect(me!.profile.role).toBe('trainer'); expect(me!.gym.name).toBe('Prozone'); expect(signedOut).toBe(0);
+    expect(me!.profile.role).toBe('trainer'); expect(me!.gym.name).toBe('Sample Gym'); expect(signedOut).toBe(0);
   });
 
   test('a login the owner switched off in the profile is signed out here, with the switched-off message', async () => {

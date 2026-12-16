@@ -48,12 +48,12 @@ try {
   const mine = await seen(owner);
   ok(mine.gyms.length === 1 && mine.gyms[0] === GYM && mine.profiles.sort().join() === [OWNER, MEMBER].sort().join(), 'the new owner sees only their own gym and its two people');
   const rows = readFileSync(secretsFile('staging', 'logins'), 'utf8').split('\n').map((l) => l.split('|').map((c) => c.trim()));
-  const prozonePw = rows.find((c) => c[3] === '9000000001')?.[4];
-  const { c: prozone, error: e4 } = await signIn('9000000001', prozonePw); ok(!e4, 'the Prozone owner signs in');
-  const theirs = await seen(prozone);
-  ok(!theirs.gyms.includes(GYM) && !theirs.profiles.includes(OWNER) && !theirs.profiles.includes(MEMBER), 'the Prozone owner sees nothing of the new gym');
-  const cross = await callFn(prozone, { action: 'reset_password', user_id: memberId, password: 'Fit-hack-pass' });
-  ok(cross.status === 404 && !!(await signIn(MEMBER, 'Fit-hack-pass')).error, 'the Prozone owner cannot reset a password in the new gym');
+  const samplePw = rows.find((c) => c[3] === '9000000001')?.[4];
+  const { c: sample, error: e4 } = await signIn('9000000001', samplePw); ok(!e4, 'the sample gym owner signs in');
+  const theirs = await seen(sample);
+  ok(!theirs.gyms.includes(GYM) && !theirs.profiles.includes(OWNER) && !theirs.profiles.includes(MEMBER), 'the sample gym owner sees nothing of the new gym');
+  const cross = await callFn(sample, { action: 'reset_password', user_id: memberId, password: 'Fit-hack-pass' });
+  ok(cross.status === 404 && !!(await signIn(MEMBER, 'Fit-hack-pass')).error, 'the sample gym owner cannot reset a password in the new gym');
 
   ok((await onboardOwner(admin, { gymName: GYM + ' 2', ownerName: 'X', ownerPhone: OWNER, password: PASS }, {}).then(() => false, (e) => /already has a login/.test(e.message))), 'onboarding the same mobile number again is refused');
 } catch (e) { ok(false, 'unexpected error: ' + e.message); } finally {

@@ -7,7 +7,7 @@
 
 type Role = 'owner' | 'trainer' | 'member';
 const ACCOUNTS = [
-  { as: 'owner', label: 'Owner', name: 'Prozone Owner', phone: '9000000001' },
+  { as: 'owner', label: 'Owner', name: 'Sample Owner', phone: '9000000001' },
   { as: 'trainer', label: 'Trainer', name: 'Priya Raman', phone: '9000000011' },
   { as: 'member', label: 'Member', name: 'Arjun Mehta', phone: '9000000101' },
 ] as const;
@@ -19,7 +19,6 @@ const ENVIRONMENTS = {
     supabaseUrl: 'https://yyrxjsqhmfoncunjurga.supabase.co',
     supabaseAnonKey:
       'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl5cnhqc3FobWZvbmN1bmp1cmdhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI3MDg1NjIsImV4cCI6MjEwODI4NDU2Mn0.pp4huY6OKrDipxBQV-hMv-Olbha8VuEGTx3NQKheUno',
-    gymLabel: 'Prozone · Dindigul', // shown on the sign-in screen
     appUrl: 'https://fitcheq.inraasolution.com', // used in the login message sent to new members
     // No sign-in shortcuts in prod: everyone signs in with the login their gym gave them. The sample logins exist only in staging.
     trialAccounts: trial({ owner: undefined, trainer: undefined, member: undefined }),
@@ -27,7 +26,6 @@ const ENVIRONMENTS = {
   staging: {
     supabaseUrl: 'https://pjixyuqdympqjfaoqclr.supabase.co',
     supabaseAnonKey: 'sb_publishable_oY3NPj09LV_wsKum4t20tg_f8fWAssB',
-    gymLabel: 'Prozone · Dindigul (staging)',
     appUrl: process.env.EXPO_PUBLIC_APP_URL || 'http://localhost:8081', // a deployed staging site passes its own address
     // Not kept in git: `npm run staging:logins` writes them to .env.development.local for development runs; the deployed staging site gets them from CI variables.
     // The condition is settled at build time, so a prod build leaves these passwords out altogether, even if they are set.

@@ -27,7 +27,7 @@ afterEach(() => { jest.useRealTimers(); jest.restoreAllMocks(); setClient(null);
 
 // the prod settings carry no sign-in shortcuts; a staging build has them, so these tests give the screen the same three
 const withShortcuts = () => jest.replaceProperty(CONFIG, 'trialAccounts', [
-  { as: 'owner', label: 'Owner', name: 'Prozone Owner', phone: '9000000001', password: 'pw-owner' },
+  { as: 'owner', label: 'Owner', name: 'Sample Owner', phone: '9000000001', password: 'pw-owner' },
   { as: 'trainer', label: 'Trainer', name: 'Priya Raman', phone: '9000000011', password: 'pw-trainer' },
   { as: 'member', label: 'Member', name: 'Arjun Mehta', phone: '9000000101', password: 'pw-member' },
 ]);
@@ -41,18 +41,19 @@ describe('sign-in screen', () => {
     await render(wrap(<LoginScreen />));
   };
 
-  test('prod shows the gym and the form, with no sample-login buttons', async () => {
+  test('prod shows the form, names no gym, and has no sample-login buttons', async () => {
     expect(CONFIG.env).toBe('prod');
     await mount();
-    for (const t of ['Sign in', 'Prozone · Dindigul', 'Forgot your password? Ask your gym to reset it.']) expect(screen.getAllByText(t).length).toBeGreaterThan(0);
+    for (const t of ['Sign in', 'Forgot your password? Ask your gym to reset it.']) expect(screen.getAllByText(t).length).toBeGreaterThan(0);
     for (const l of ['Owner', 'Trainer', 'Member']) expect(screen.queryByRole('button', { name: l })).toBeNull();
-    expect(screen.queryByText('Trying the Prozone trial? Tap to fill a login:')).toBeNull();
+    expect(screen.queryByText('Sample logins. Tap to fill one:')).toBeNull();
+    expect(screen.queryByText('Staging')).toBeNull();
   });
 
-  test('shows the gym, the form and the sample logins when the build has them (staging)', async () => {
+  test('shows the form and the sample logins when the build has them', async () => {
     withShortcuts();
     await mount();
-    for (const t of ['Sign in', 'Prozone · Dindigul', 'Forgot your password? Ask your gym to reset it.']) expect(screen.getAllByText(t).length).toBeGreaterThan(0);
+    for (const t of ['Sign in', 'Forgot your password? Ask your gym to reset it.']) expect(screen.getAllByText(t).length).toBeGreaterThan(0);
     for (const l of ['Owner', 'Trainer', 'Member']) expect(screen.getByRole('button', { name: l })).toBeTruthy();
   });
 
@@ -109,7 +110,7 @@ describe('Today screen', () => {
 
   test('greets the member and shows the goal, the week and today’s meals', async () => {
     await mount();
-    for (const t of ['Sunday, 6 Dec', '43% there', '5.3 kg', '7.1 kg', 'This week', '66%', '0 of 5 had', 'Breakfast', 'Egg bhurji, 1 phulka', 'No workout today. Rest, walk and sleep well.', 'Sunday bootcamp', 'Welcome to the Prozone app']) expect(screen.getAllByText(new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).length).toBeGreaterThan(0);
+    for (const t of ['Sunday, 6 Dec', '43% there', '5.3 kg', '7.1 kg', 'This week', '66%', '0 of 5 had', 'Breakfast', 'Egg bhurji, 1 phulka', 'No workout today. Rest, walk and sleep well.', 'Sunday bootcamp', 'Welcome to the Sample Gym app']) expect(screen.getAllByText(new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).length).toBeGreaterThan(0);
     expect(screen.queryByText(/Membership:/)).toBeNull(); // paid up for 40 more days
   });
 

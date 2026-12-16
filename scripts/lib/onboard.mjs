@@ -24,7 +24,7 @@ export function validate(input) {
 
 // the message to give the owner, the same wording the app's sign-in sheet uses
 export const loginMessage = ({ owner, gym, appUrl, phone, password }) =>
-  `Hi ${first(owner)}, your ${gym} app login is ready.\nOpen: ${appUrl}\nMobile: ${phone}\nPassword: ${password}\nPlease change the password after signing in.`;
+  `Hi ${first(owner)}, your Fitcheq app login for ${gym} is ready.\nOpen: ${appUrl}\nMobile: ${phone}\nPassword: ${password}\nPlease change the password after signing in.`;
 
 const must = (r, msg) => { if (r.error) throw new Error(msg + ' (' + r.error.message + ')'); return r.data; };
 

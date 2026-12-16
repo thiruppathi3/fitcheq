@@ -17,16 +17,15 @@ function load(env: string | undefined, vars: Record<string, string> = {}): typeo
 test('the prod settings point at the prod project and carry no sign-in shortcuts, even when staging passwords are around', () => {
   const prod = load('prod', { EXPO_PUBLIC_STAGING_OWNER_PASSWORD: 'x', EXPO_PUBLIC_STAGING_MEMBER_PASSWORD: 'y' });
   expect(prod.supabaseUrl).toBe('https://yyrxjsqhmfoncunjurga.supabase.co');
-  expect(prod.gymLabel).toBe('Prozone · Dindigul');
   expect(prod.trialAccounts).toEqual([]);
   expect(prod.loginDomain).toBe('login.fitcheq.inraasolution.com');
 });
 
-test('staging is a different project, says so on screen, and never carries the prod passwords', () => {
+test('staging is a different project, and never carries the prod passwords', () => {
   const prod = load('prod'), staging = load('staging', { EXPO_PUBLIC_STAGING_MEMBER_PASSWORD: 'only-member' });
   expect(staging.supabaseUrl).not.toBe(prod.supabaseUrl);
   expect(staging.supabaseAnonKey).not.toBe(prod.supabaseAnonKey);
-  expect(staging.gymLabel).toContain('(staging)');
+  expect(staging.env).toBe('staging');
   expect(staging.trialAccounts.map((a) => [a.as, a.password])).toEqual([['member', 'only-member']]);
 });
 

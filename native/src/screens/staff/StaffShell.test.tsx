@@ -81,7 +81,7 @@ describe('wide screens', () => {
   });
   test('a trainer sees the gym, their name and role, and six menu items', async () => {
     await mount('trainer');
-    expect(screen.getByText('Prozone')).toBeTruthy(); expect(screen.getByText('Priya Raman · Trainer')).toBeTruthy();
+    expect(screen.getByText('Sample Gym')).toBeTruthy(); expect(screen.getByText('Priya Raman · Trainer')).toBeTruthy();
     for (const n of NAV_TRAINER) expect(screen.getByRole('button', { name: n[1] })).toBeTruthy();
     for (const hidden of ['Business', 'Trainers', 'Fee plans', 'Events']) expect(screen.queryByRole('button', { name: hidden })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Password' })).toBeNull(); expect(screen.getByRole('button', { name: 'Sign out' })).toBeTruthy();   // Password moved to the Gym pages
@@ -89,7 +89,7 @@ describe('wide screens', () => {
 
   test('the owner sees all ten items', async () => {
     await mount('owner');
-    expect(screen.getByText('Prozone Owner · Owner')).toBeTruthy();
+    expect(screen.getByText('Sample Owner · Owner')).toBeTruthy();
     for (const n of NAV_OWNER) expect(screen.getByRole('button', { name: n[1] })).toBeTruthy();
   });
 

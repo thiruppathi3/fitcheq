@@ -40,7 +40,7 @@ test('creates the gym, the owner’s login and an admin profile in that gym, and
   const [auth] = authUsers.values();
   assert.equal(auth.email, '9876543210@' + LOGIN_DOMAIN); assert.equal(auth.password, 'Fit-abcd-2345'); assert.equal(auth.email_confirm, true);
   assert.deepEqual(db.fq_profiles[0], { id: r.ownerId, gym_id: r.gymId, role: 'admin', full_name: 'Ravi Kumar', phone: '9876543210' });
-  assert.equal(r.message, 'Hi Ravi, your Iron Works app login is ready.\nOpen: https://app.example\nMobile: 9876543210\nPassword: Fit-abcd-2345\nPlease change the password after signing in.');
+  assert.equal(r.message, 'Hi Ravi, your Fitcheq app login for Iron Works is ready.\nOpen: https://app.example\nMobile: 9876543210\nPassword: Fit-abcd-2345\nPlease change the password after signing in.');
 });
 
 test('a dry run checks everything but writes nothing', async () => {
@@ -98,5 +98,5 @@ test('resetting an owner’s password works for owners only', async () => {
 });
 
 test('loginMessage uses the first name only', () => {
-  assert.match(loginMessage({ owner: '  Ravi   Kumar ', gym: 'G', appUrl: 'u', phone: '1', password: 'p' }), /^Hi Ravi, your G app login/);
+  assert.match(loginMessage({ owner: '  Ravi   Kumar ', gym: 'G', appUrl: 'u', phone: '1', password: 'p' }), /^Hi Ravi, your Fitcheq app login for G/);
 });

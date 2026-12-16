@@ -1,4 +1,4 @@
-// Sample-data mode: an in-memory stand-in for Supabase with sample Prozone data, so anyone can look around as the owner, a
+// Sample-data mode: an in-memory stand-in for Supabase with sample gym data, so anyone can look around as the owner, a
 // trainer or a member without signing in. Nothing leaves the device. Ported from js/mock.js with the same data and query
 // engine; the role is now a parameter instead of being read from the URL hash. The code is deliberately loose (`any`),
 // because it imitates a query builder rather than being part of the app's own typed data layer, so type checking is off here.
@@ -19,11 +19,11 @@ export function createMockClient(role: PreviewRole, opts: { requests?: boolean }
   let n = 0; const uid = () => '00000000-0000-4000-8000-' + String(++n).padStart(12, '0');
   const G = uid();
   const db = { fq_deletion_requests: [], fq_gyms: [], fq_profiles: [], fq_trainers: [], fq_members: [], fq_payments: [], fq_notices: [], fq_events: [], fq_facilities: [], fq_workouts: [], fq_workout_assignments: [], fq_diet_plans: [], fq_diet_items: [], fq_diet_logs: [], fq_weight_logs: [], fq_fee_plans: [], fq_member_meals: [], fq_diet_templates: [], fq_workout_templates: [] };
-  db.fq_gyms.push({ id: G, name: 'Prozone', address: 'Dindigul, Tamil Nadu', phone: '+91 90000 00001', hours: '', schedule: [0, 1, 2, 3, 4, 5, 6].map((i) => (i === 6 ? { closed: false, slots: [['06:00', '12:00']] } : { closed: false, slots: [['05:30', '10:30'], ['16:00', '22:00']] })), about: 'Strength floor, cardio, functional zone and personal training.' });
+  db.fq_gyms.push({ id: G, name: 'Sample Gym', address: 'Dindigul, Tamil Nadu', phone: '+91 90000 00001', hours: '', schedule: [0, 1, 2, 3, 4, 5, 6].map((i) => (i === 6 ? { closed: false, slots: [['06:00', '12:00']] } : { closed: false, slots: [['05:30', '10:30'], ['16:00', '22:00']] })), about: 'Strength floor, cardio, functional zone and personal training.' });
   const FEES = [['Monthly', 1, 2800, 'Gym floor and trainer guidance'], ['Quarterly', 3, 7500, 'Save ₹900'], ['Half-yearly', 6, 13500, 'Save ₹3,300'], ['Annual', 12, 24000, 'Save ₹9,600 · 1 diet consult a month']]
     .map(([name, months, fee, details]) => { const f = { id: uid(), gym_id: G, name, months, fee_paise: fee * 100, details, active: true }; db.fq_fee_plans.push(f); return f; });
   const prof = (role, full_name, phone) => { const p = { id: uid(), gym_id: G, role, full_name, phone, active: true, created_at: new Date().toISOString() }; db.fq_profiles.push(p); return p; };
-  const owner = prof('admin', 'Prozone Owner', '9000000001');
+  const owner = prof('admin', 'Sample Owner', '9000000001');
   const trs = [['Priya Raman', '9000000011', 'Fat loss and nutrition', 8, 'ACE CPT, Precision Nutrition L1', '6–10 am, 5–8 pm'], ['Karthik Selvam', '9000000012', 'Strength and muscle gain', 6, 'NSCA-CPT', '7–11 am, 6–9 pm']].map((t) => {
     const p = prof('trainer', t[0], t[1]); db.fq_trainers.push({ profile_id: p.id, gym_id: G, speciality: t[2], experience_years: t[3], certifications: t[4], slots: t[5], bio: null }); return p;
   });
@@ -75,9 +75,9 @@ export function createMockClient(role: PreviewRole, opts: { requests?: boolean }
     .forEach(([name, category, quantity, status, note]) => db.fq_facilities.push({ id: uid(), gym_id: G, name, category, quantity, status, note }));
   [['Sunday bootcamp', (7 - T.getDay()) % 7 || 7, '07:00', 'Outdoor circuit for all levels. Free for members.'], ['Body composition check', 9, '09:00', 'Free scan with your trainer. Book a slot at the desk.'], ['30-day transformation challenge', 14, null, 'Top 3 transformations win a free month.']]
     .forEach(([title, d, t, details]) => db.fq_events.push({ id: uid(), gym_id: G, title, starts_on: key(add(T, d)), starts_at: t, details, created_by: owner.id, created_at: new Date().toISOString() }));
-  db.fq_notices.push({ id: uid(), gym_id: G, member_id: null, kind: 'general', title: 'Welcome to the Prozone app', body: 'Tick your meals, mark your workouts and log your weight. Your trainer sees it straight away.', created_by: owner.id, created_at: new Date().toISOString() });
+  db.fq_notices.push({ id: uid(), gym_id: G, member_id: null, kind: 'general', title: 'Welcome to the Sample Gym app', body: 'Tick your meals, mark your workouts and log your weight. Your trainer sees it straight away.', created_by: owner.id, created_at: new Date().toISOString() });
 
-  db.fq_notices.push({ id: uid(), gym_id: G, member_id: memberProfiles[0].id, kind: 'attendance', title: 'We missed you', body: 'Hi Arjun, we missed you at Prozone. See you tomorrow! – Priya', created_by: trs[0].id, created_at: add(T, -1).toISOString() });
+  db.fq_notices.push({ id: uid(), gym_id: G, member_id: memberProfiles[0].id, kind: 'attendance', title: 'We missed you', body: 'Hi Arjun, we missed you at Sample Gym. See you tomorrow! – Priya', created_by: trs[0].id, created_at: add(T, -1).toISOString() });
   if (opts.requests) {
     const ask = (p, daysAgo, r) => db.fq_deletion_requests.push({ profile_id: p.id, gym_id: G, role: r, status: 'pending', requested_at: new Date(T.getFullYear(), T.getMonth(), T.getDate() - daysAgo, 10).toISOString() });
     ask(memberProfiles.find((p) => p.full_name === 'Divya Krishnan'), 3, 'member');

@@ -43,7 +43,7 @@ Nothing secret is committed. The real values live in the team's KeePassXC databa
 | `.secrets/staging.env`: `SUPABASE_PROJECT_REF`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` | Migrations, the admin function, onboarding, contract and staging checks | KeePassXC database **fitcheq-staging.kdbx** | The whole team |
 | `.secrets/staging.trial-logins.md` | The staging sample logins (also shown on the staging site on purpose) | **fitcheq-staging.kdbx** | The whole team |
 | `.secrets/prod.env`: `SUPABASE_PROJECT_REF`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ACCESS_TOKEN` | Prod migrations, onboarding a gym, `contract:check -- prod`, `prod:read`. The prod project is shared with Plotskart. | KeePassXC database **fitcheq-prod.kdbx** | One or two people only |
-| `.secrets/prod.trial-logins.md` | The shared Prozone sample logins (to be switched off) | **fitcheq-prod.kdbx** | Same as above |
+| `.secrets/prod.trial-logins.md` | The shared sample logins (to be switched off) | **fitcheq-prod.kdbx** | Same as above |
 | `.secrets/<env>.owners/` | The login message made for each new gym owner by `onboard:owner` | Generated locally; send it to the owner, then delete it | The operator |
 | Fork repository variables `STAGING_OWNER_PASSWORD`, `STAGING_TRAINER_PASSWORD`, `STAGING_MEMBER_PASSWORD` | The staging site's sign-in buttons. They end up in the public page on purpose. | GitHub: Settings > Secrets and variables > Actions > Variables | Whoever changes the staging logins |
 | `.secrets/fitcheq-upload.keystore` and `.secrets/android-upload.env` | The Android **upload key** for Google Play (alias `fitcheq-upload`): signs every release `.aab`. Losing it means asking Google to reset the upload key. | **fitcheq-accounts.kdbx**, as attachments, plus a second offline copy | Owners and admins only |
@@ -83,7 +83,7 @@ See `native/README.md` (`npm run web` in `native/` runs the web app against stag
 
 ## Live app (site root)
 
-A working app on Supabase for Prozone, Dindigul. Live at https://fitcheq.inraasolution.com/ (the old `/app/` link redirects there).
+A working gym app on Supabase. Live at https://fitcheq.inraasolution.com/ (the old `/app/` link redirects there).
 Everyone signs in with their mobile number and a password the owner gives them.
 
 **Logins:** the owner adds people, resets a member's or trainer's password, switches a login off or on, and removes people. Everyone (owner, trainer,
@@ -103,7 +103,7 @@ all data from them). A login's mobile number, on/off state and role can only be 
 | `native/src/config.ts` | Supabase URL and public anon key, for staging and prod |
 | `supabase/migrations/` | Tables (prefixed `fq_`), row-level security, helper functions. Each has a matching `.down.sql` in `supabase/rollbacks/` |
 | `supabase/functions/fitcheq-admin-users/` | Creates logins, resets passwords, switches logins on or off, edits and removes people (owner only; the only way to change a login's number, on/off state or role) |
-| `scripts/seed-trial.mjs` | Creates the Prozone (Dindigul) trial gym with sample members and history |
+| `scripts/seed-trial.mjs` | Creates the sample trial gym with sample members and history |
 
 **Where the data lives:** for the trial, Fitcheq shares the Plotskart Supabase project (Supabase's free plan allows two
 projects). Every Fitcheq table and function starts with `fq_`, so nothing touches Plotskart's tables. To move out later,

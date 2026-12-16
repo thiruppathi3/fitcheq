@@ -24,7 +24,7 @@ describe('Business (owner)', () => {
 
   test('says the day and the gym, and has an Add member button', async () => {
     await open();
-    expect(screen.getByText('6 Dec 2026 · Prozone')).toBeTruthy();
+    expect(screen.getByText('6 Dec 2026 · Sample Gym')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Add member' })).toBeTruthy();
   });
 

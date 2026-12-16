@@ -10,7 +10,7 @@ import { Button, T } from '@/ui/primitives';
 import { CredBox } from '@/ui/staff';
 
 export const loginMessage = (name: string, phone: string, pass: string, gym: string, link: string) =>
-  'Hi ' + first(name) + ', your ' + gym + ' app login is ready.\nOpen: ' + link + '\nMobile: ' + phone10(phone) + '\nPassword: ' + pass + '\nPlease change the password after signing in.';
+  'Hi ' + first(name) + ', your Fitcheq app login for ' + gym + ' is ready.\nOpen: ' + link + '\nMobile: ' + phone10(phone) + '\nPassword: ' + pass + '\nPlease change the password after signing in.';
 
 export function CredentialsSheet({ name, phone, pass, gym, onClose }: { name: string; phone: string; pass: string; gym: string; onClose: () => void }) {
   const [copied, setCopied] = useState(false);

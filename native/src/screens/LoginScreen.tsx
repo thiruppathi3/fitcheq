@@ -33,7 +33,8 @@ export function LoginScreen() {
     <ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
       <View style={s.box}>
         <Text style={s.brand}>fitcheq<Text style={{ color: colors.ok }}>.</Text></Text>
-        <T weight={600} muted style={{ marginTop: 26 }}>{CONFIG.gymLabel}</T>
+        {/* no gym is named before sign-in: which gym this is comes from the account. Staging says so, to not pass for the real app. */}
+        {CONFIG.env === 'staging' ? <T weight={600} muted style={{ marginTop: 26 }}>Staging</T> : null}
         <Text accessibilityRole="header" style={s.h1}>Sign in</Text>
         <T muted>Use the mobile number and password your gym gave you.</T>
         <View style={{ gap: 14, marginTop: 22, marginBottom: 16 }}>
@@ -44,7 +45,7 @@ export function LoginScreen() {
         </View>
         {CONFIG.trialAccounts.length ? (
           <View style={{ gap: 10, marginBottom: 16 }}>
-            <T muted small>Trying the Prozone trial? Tap to fill a login:</T>
+            <T muted small>Sample logins. Tap to fill one:</T>
             <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
               {CONFIG.trialAccounts.map((a) => <Button key={a.as} small label={a.label} onPress={() => { setPhone(a.phone); setPassword(a.password); }} />)}
             </View>
@@ -67,5 +68,5 @@ const s = StyleSheet.create({
   page: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 24, paddingHorizontal: 20, backgroundColor: colors.bg },
   box: { width: '100%', maxWidth: 380 },
   brand: { fontFamily: fw[800], fontSize: 26, letterSpacing: -0.8, color: colors.fg },
-  h1: { fontFamily: fw[700], fontSize: 30, letterSpacing: -0.6, color: colors.fg, marginTop: 4, marginBottom: 4 },
+  h1: { fontFamily: fw[700], fontSize: 30, letterSpacing: -0.6, color: colors.fg, marginTop: CONFIG.env === 'staging' ? 4 : 26, marginBottom: 4 },
 });

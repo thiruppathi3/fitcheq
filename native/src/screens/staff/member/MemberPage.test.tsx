@@ -176,7 +176,7 @@ describe('Membership tab (owner)', () => {
       await screen.findByText('Payment reminder · Divya Krishnan');
       await fireEvent.press(screen.getByRole('button', { name: 'WhatsApp too' }));
       const url = decodeURIComponent(String(openURL.mock.calls[0][0]));
-      expect(url.startsWith('https://wa.me/91')).toBe(true); expect(url).toContain('Hi Divya, Your membership expired on'); expect(url).toContain('– Prozone');
+      expect(url.startsWith('https://wa.me/91')).toBe(true); expect(url).toContain('Hi Divya, Your membership expired on'); expect(url).toContain('– Sample Gym (via Fitcheq)');
     });
     test('a membership that is only coming due says "is due on"', async () => {
       await show('owner', 'Meera Iyer'); await tab('Membership');
@@ -201,7 +201,7 @@ describe('Membership tab (owner)', () => {
       await fireEvent.press(screen.getByRole('button', { name: 'Set password' }));
       await screen.findByText('Login created');
       expect(screen.queryByText('Reset password for Arjun Mehta')).toBeNull();
-      const msg = 'Hi Arjun, your Prozone app login is ready.\nOpen: https://fitcheq.inraasolution.com\nMobile: 9000000101\nPassword: Fit-test-1234\nPlease change the password after signing in.';
+      const msg = 'Hi Arjun, your Fitcheq app login for Sample Gym is ready.\nOpen: https://fitcheq.inraasolution.com\nMobile: 9000000101\nPassword: Fit-test-1234\nPlease change the password after signing in.';
       expect(screen.getByText(msg)).toBeTruthy();
       expect(screen.getByText('Send these to Arjun Mehta. The password is shown only now.')).toBeTruthy();
       await fireEvent.press(screen.getByRole('button', { name: 'Copy message' }));
@@ -245,7 +245,7 @@ describe('WhatsApp reminder from a member’s page', () => {
     await show('trainer');
     await fireEvent.press(screen.getByRole('button', { name: 'WhatsApp reminder' }));
     await screen.findByText('Remind Arjun Mehta');
-    expect(screen.getByLabelText('Message').props.value).toMatch(/^Hi Arjun, we missed you at Prozone for the last 2 days\./);
+    expect(screen.getByLabelText('Message').props.value).toMatch(/^Hi Arjun, we missed you at Sample Gym for the last 2 days\./);
   });
 });
 

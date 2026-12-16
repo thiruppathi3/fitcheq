@@ -150,20 +150,20 @@ describe('Progress', () => {
 
 describe('Gym', () => {
   test('shows hours, membership, fee plans, trainer, events, messages and facilities', async () => {
-    await mount(<GymScreen />, 'Prozone');
-    for (const t of ['Open now · closes 12 pm', 'Sunday', 'Today', 'Paid till 15 Jan', 'Quarterly · ₹7,500', '₹24,000', 'Your plan', 'Fat loss and nutrition · 8 yrs', 'ACE CPT, Precision Nutrition L1', 'Sunday bootcamp', 'Welcome to the Prozone app', 'Treadmills', 'Under repair']) expect(screen.getAllByText(new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).length).toBeGreaterThan(0);
+    await mount(<GymScreen />, 'Sample Gym');
+    for (const t of ['Open now · closes 12 pm', 'Sunday', 'Today', 'Paid till 15 Jan', 'Quarterly · ₹7,500', '₹24,000', 'Your plan', 'Fat loss and nutrition · 8 yrs', 'ACE CPT, Precision Nutrition L1', 'Sunday bootcamp', 'Welcome to the Sample Gym app', 'Treadmills', 'Under repair']) expect(screen.getAllByText(new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).length).toBeGreaterThan(0);
   });
 
   test('changing the password in sample-data mode explains it is a preview', async () => {
-    await mount(<GymScreen />, 'Prozone');
+    await mount(<GymScreen />, 'Sample Gym');
     await fireEvent.press(screen.getByRole('button', { name: 'Change password' }));
     await waitFor(() => expect(screen.getByText('This is a preview with sample data')).toBeTruthy());
     expect(screen.queryByText('Save password')).toBeNull();
   });
 
   test('signing out in sample-data mode leaves the member screens', async () => {
-    await mount(<GymScreen />, 'Prozone');
+    await mount(<GymScreen />, 'Sample Gym');
     await act(async () => { await fireEvent.press(screen.getByRole('button', { name: 'Sign out' })); });
-    await waitFor(() => expect(screen.queryByText('Prozone')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('Sample Gym')).toBeNull());
   });
 });

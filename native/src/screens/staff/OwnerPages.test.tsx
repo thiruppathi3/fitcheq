@@ -76,7 +76,7 @@ describe('Gym profile', () => {
   test('says how the gym is open right now, and shows the gym’s details', async () => {
     await open();
     expect(screen.getByText('Shown in every member’s Gym tab. Right now: Open now · closes 12 pm.')).toBeTruthy();
-    expect(screen.getByLabelText('Gym name').props.value).toBe('Prozone');
+    expect(screen.getByLabelText('Gym name').props.value).toBe('Sample Gym');
     expect(screen.getByLabelText('Address').props.value).toBe('Dindigul, Tamil Nadu');
     expect(screen.getByLabelText('Phone').props.value).toBe('+91 90000 00001');
     expect(screen.getByLabelText('About').props.value).toBe('Strength floor, cardio, functional zone and personal training.');
@@ -114,15 +114,15 @@ describe('Gym profile', () => {
     await open();
     await fireEvent.press(screen.getByRole('button', { name: 'Save gym details' }));
     await toastShows('Gym details saved');
-    expect(screen.getByText('gym:Prozone|Mon–Sat 5:30 am–10:30 am, 4 pm–10 pm · Sun 6 am–12 pm')).toBeTruthy();
+    expect(screen.getByText('gym:Sample Gym|Mon–Sat 5:30 am–10:30 am, 4 pm–10 pm · Sun 6 am–12 pm')).toBeTruthy();
   });
 
   test('a new name reaches the rest of the app', async () => {
     await open();
-    await type('Gym name', 'Prozone Fitness'); await type('Address', 'Main Road, Dindigul');
+    await type('Gym name', 'Sample Fitness'); await type('Address', 'Main Road, Dindigul');
     await fireEvent.press(screen.getByRole('button', { name: 'Save gym details' }));
     await toastShows('Gym details saved');
-    expect(screen.getByText(/^gym:Prozone Fitness\|/)).toBeTruthy();
+    expect(screen.getByText(/^gym:Sample Fitness\|/)).toBeTruthy();
   });
 
   test('needs a gym name', async () => {
@@ -138,7 +138,7 @@ describe('Gym profile', () => {
     await fireEvent.press(screen.getAllByRole('checkbox', { name: 'Closed' })[6]);
     await fireEvent.press(screen.getByRole('button', { name: 'Save gym details' }));
     await toastShows('Gym details saved');
-    expect(screen.getByText('gym:Prozone|Mon–Sat 5:30 am–10:30 am, 4 pm–10 pm · Sun Closed')).toBeTruthy();
+    expect(screen.getByText('gym:Sample Gym|Mon–Sat 5:30 am–10:30 am, 4 pm–10 pm · Sun Closed')).toBeTruthy();
     expect(screen.getByText(/Right now: Closed now/)).toBeTruthy();
   });
 
@@ -152,7 +152,7 @@ describe('Gym profile', () => {
     const boxes = screen.getAllByRole('checkbox', { name: 'Closed' }).map((c) => !!c.props.accessibilityState?.checked);
     expect(boxes).toEqual([true, true, true, true, true, true, false]);
     expect(timeOf('Sunday opens')).toBe('6 am');                      // Sunday is not touched
-    expect(String(screen.getByText(/^gym:Prozone\|/).props.children)).not.toMatch(/Closed/);   // nothing saved yet, so the gym still has its old hours
+    expect(String(screen.getByText(/^gym:Sample Gym\|/).props.children)).not.toMatch(/Closed/);   // nothing saved yet, so the gym still has its old hours
   });
 
   test('refuses hours that do not make sense, with the old messages', async () => {
@@ -176,7 +176,7 @@ describe('Gym profile', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Clear Saturday reopens' })); await fireEvent.press(screen.getByRole('button', { name: 'Clear Saturday closes again' }));
     await fireEvent.press(screen.getAllByRole('checkbox', { name: 'Closed' })[6]); await save();
     await toastShows('Gym details saved');
-    expect(screen.getByText('gym:Prozone|Mon–Fri 5:30 am–10:30 am, 4 pm–10 pm · Sat 5:30 am–10:30 am · Sun Closed')).toBeTruthy();
+    expect(screen.getByText('gym:Sample Gym|Mon–Fri 5:30 am–10:30 am, 4 pm–10 pm · Sat 5:30 am–10:30 am · Sun Closed')).toBeTruthy();
   });
 });
 
@@ -338,16 +338,16 @@ describe('Events', () => {
 });
 
 describe('Messages', () => {
-  const open = (w = 1280) => mountStaff('owner', <MessagesScreen />, 'Welcome to the Prozone app', w);
+  const open = (w = 1280) => mountStaff('owner', <MessagesScreen />, 'Welcome to the Sample Gym app', w);
 
   test('lists the messages newest first, with who each went to, as the old page does', async () => {
     await open();
     expect(screen.getByText('Messages appear in members’ apps. Reminders go only to that member.')).toBeTruthy();
     const want: [string, string, string][] = [
-      ['Message', 'Welcome to the Prozone app', 'To everyone · 6 Dec · Tick your meals, mark your workouts and log your weight. Your trainer sees it straight away.'],
+      ['Message', 'Welcome to the Sample Gym app', 'To everyone · 6 Dec · Tick your meals, mark your workouts and log your weight. Your trainer sees it straight away.'],
       ['Payment', 'Membership payment due', 'To Meera Iyer · 6 Dec · Please pay ₹2,800 at the desk or by UPI. Thank you!'],
       ['Payment', 'Membership payment overdue', 'To Divya Krishnan · 6 Dec · Please pay ₹2,800 at the desk or by UPI. Thank you!'],
-      ['Missed you', 'We missed you', 'To Arjun Mehta · 5 Dec · Hi Arjun, we missed you at Prozone. See you tomorrow! – Priya'],
+      ['Missed you', 'We missed you', 'To Arjun Mehta · 5 Dec · Hi Arjun, we missed you at Sample Gym. See you tomorrow! – Priya'],
     ];
     for (const [pill, title, sub] of want) { expect(screen.getAllByText(pill).length).toBeGreaterThan(0); expect(screen.getByText(title)).toBeTruthy(); expect(screen.getByText(sub)).toBeTruthy(); }
     expect(screen.getAllByRole('button', { name: 'Delete' })).toHaveLength(4);
@@ -390,6 +390,6 @@ describe('Messages', () => {
     await fireEvent.press(screen.getAllByRole('button', { name: 'Delete' })[3]);
     await toastShows('Deleted');
     await waitFor(() => expect(screen.queryByText('We missed you')).toBeNull());
-    expect(screen.getByText('Welcome to the Prozone app')).toBeTruthy();
+    expect(screen.getByText('Welcome to the Sample Gym app')).toBeTruthy();
   });
 });

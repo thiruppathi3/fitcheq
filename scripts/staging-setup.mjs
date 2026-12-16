@@ -51,7 +51,7 @@ else stop('the staging project refused the secret key (http ' + probe.status + '
 console.log('\n== deploying the admin function');
 cli('functions', 'deploy', 'fitcheq-admin-users', '--project-ref', ref, '--use-api');
 
-console.log('\n== loading the sample gym (replaces any Prozone gym in the STAGING project)');
+console.log('\n== loading the sample gym (replaces the sample gym in the STAGING project)');
 // the seed script writes .secrets/trial-logins.md; keep the prod logins file safe while it does
 const logins = SECRETS + 'trial-logins.md', kept = SECRETS + 'trial-logins.keep', stagingLogins = secretsFile('staging', 'logins');
 if (existsSync(logins)) copyFileSync(logins, kept);

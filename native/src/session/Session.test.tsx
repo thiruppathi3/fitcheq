@@ -100,7 +100,7 @@ describe('links', () => {
   });
   test('a sample-data link starts the preview as that role without asking Supabase', async () => {
     mockLinks.preview = 'owner'; stub(); await mount();
-    await screen.findByText(/status:in · Prozone · preview owner/);
+    await screen.findByText(/status:in · Sample Gym · preview owner/);
     expect(auth.getSession).not.toHaveBeenCalled();
   });
 });

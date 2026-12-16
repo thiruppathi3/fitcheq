@@ -101,7 +101,7 @@ describe('the "we missed you" reminder', () => {
     await screen.findByText('Remind Sameer Khan');
     expect(screen.getByText('Opens WhatsApp with this message. It is also saved in their app.')).toBeTruthy();
     const box = screen.getByLabelText('Message');
-    expect(box.props.value).toMatch(/^Hi Sameer, we missed you at Prozone for the last 3 days\. Your workout and meals for today are ready in the app\. See you at the gym! – /);
+    expect(box.props.value).toMatch(/^Hi Sameer, we missed you at Sample Gym for the last 3 days\. Your workout and meals for today are ready in the app\. See you at the gym! – /);
     await fireEvent.changeText(box, 'Hi, see you tomorrow at 6!');
     await fireEvent.press(screen.getByRole('button', { name: 'Send on WhatsApp' }));
     expect(openURL).toHaveBeenCalledTimes(1);
