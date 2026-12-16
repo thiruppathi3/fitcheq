@@ -2,7 +2,6 @@
 // from 900 px up the owner's page: the full width of the main area, padded like .smain, with the 26 px heading (.shead).
 import type { ComponentRef, ReactNode, RefObject } from 'react';
 import { ScrollView, View, useWindowDimensions } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { breakpoints, colors, fw } from '@/theme/tokens';
 import { BannerSlot } from '@/screens/BannerSlot';
 import { T } from '@/ui/primitives';
@@ -12,7 +11,6 @@ export type ScrollRef = RefObject<ComponentRef<typeof ScrollView> | null>;
 // `sticky` is a bar that stays at the top of the screen once the heading has scrolled away (the week picker and strip on Diet and Workouts);
 // `intro` sits between the heading and that bar. `onBarHeight` and `onBodyY` report where the bar and the content below it are, for scrolling to a spot under the bar.
 export function Page({ eyebrow, title, eyebrowColor, sectionFirst, noDeletionBanner, scrollRef, sticky, intro, onBarHeight, onBodyY, children }: { eyebrow?: string; title: string; eyebrowColor?: string; sectionFirst?: boolean; noDeletionBanner?: boolean; scrollRef?: ScrollRef; sticky?: ReactNode; intro?: ReactNode; onBarHeight?: (h: number) => void; onBodyY?: (y: number) => void; children: ReactNode }) {
-  const insets = useSafeAreaInsets();
   const wide = useWindowDimensions().width > breakpoints.wide;
   const fit = wide ? { width: '100%' as const, maxWidth: 1120 } : undefined;
   const heading = (
@@ -26,7 +24,7 @@ export function Page({ eyebrow, title, eyebrowColor, sectionFirst, noDeletionBan
   );
   return (
     <View style={{ flex: 1, width: '100%', maxWidth: wide ? undefined : 560, alignSelf: wide ? 'stretch' : 'center', backgroundColor: colors.bg }}>
-      <ScrollView ref={scrollRef} stickyHeaderIndices={sticky ? [1] : undefined} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={wide ? { paddingHorizontal: 30, paddingTop: 26, paddingBottom: 48 } : { paddingHorizontal: 16, paddingTop: Math.max(14, insets.top), paddingBottom: 28 }}>
+      <ScrollView ref={scrollRef} stickyHeaderIndices={sticky ? [1] : undefined} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={wide ? { paddingHorizontal: 30, paddingTop: 26, paddingBottom: 48 } : { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 28 }}>
         {/* separate children, not a fragment: the ScrollView keeps its sticky child by position (the second one) */}
         {sticky ? <View style={fit}>{heading}{intro}</View> : null}
         {sticky ? <View onLayout={(e) => onBarHeight?.(e.nativeEvent.layout.height)} style={[fit, { backgroundColor: colors.bg, paddingBottom: 6, zIndex: 2 }]}>{sticky}</View> : null}

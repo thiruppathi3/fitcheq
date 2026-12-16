@@ -151,7 +151,7 @@ describe('Progress', () => {
 describe('Gym', () => {
   test('shows hours, membership, fee plans, trainer, events, messages and facilities', async () => {
     await mount(<GymScreen />, 'Prozone');
-    for (const t of ['Open now · closes 12 pm', 'Sunday · today', 'Paid till 15 Jan', 'Quarterly · ₹7,500', '₹24,000', 'Your plan', 'Fat loss and nutrition · 8 yrs', 'ACE CPT, Precision Nutrition L1', 'Sunday bootcamp', 'Welcome to the Prozone app', 'Treadmills', 'Under repair']) expect(screen.getAllByText(new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).length).toBeGreaterThan(0);
+    for (const t of ['Open now · closes 12 pm', 'Sunday', 'Today', 'Paid till 15 Jan', 'Quarterly · ₹7,500', '₹24,000', 'Your plan', 'Fat loss and nutrition · 8 yrs', 'ACE CPT, Precision Nutrition L1', 'Sunday bootcamp', 'Welcome to the Prozone app', 'Treadmills', 'Under repair']) expect(screen.getAllByText(new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).length).toBeGreaterThan(0);
   });
 
   test('changing the password in sample-data mode explains it is a preview', async () => {

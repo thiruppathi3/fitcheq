@@ -24,16 +24,24 @@ export function PhoneRow({ phone, first, whatsapp }: { phone: string; first?: bo
   );
 }
 
+// today's line is a card of its own inside the list. A row is inset on the left for its divider, so a background alone would start
+// right at the text and look cut off: the margin, border and padding here keep the text in line with the other days (6 + 1 + 7 = 14).
+const todayRow = { gap: 8, backgroundColor: '#fff', borderWidth: 1, borderTopWidth: 1, borderColor: colors.fg, borderTopColor: colors.fg, borderRadius: 10, marginHorizontal: 6, marginLeft: 6, marginVertical: 4, paddingHorizontal: 7, paddingLeft: 7 };
+
 export function HoursSection({ sc }: { sc: Schedule }) {
   const td = dayIdx(today());
   return (
     <>
       <Section title="Opening hours" />
       <Group>
+        {/* today has the tag beside its name, so its two sessions go on a line each */}
         {sc.map((d, i) => (
-          <Row key={i} first={i === 0} style={i === td ? { backgroundColor: '#fff' } : undefined}>
-            <T style={{ flex: 1 }} weight={i === td ? 600 : 400} muted={i !== td}>{WDL[i] + (i === td ? ' · today' : '')}</T>
-            <T style={{ fontSize: 14, textAlign: 'right' }} weight={i === td ? 600 : 400} muted={i !== td}>{dayHours(d)}</T>
+          <Row key={i} first={i === 0} style={i === td ? todayRow : undefined}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <T weight={i === td ? 700 : 400} muted={i !== td}>{WDL[i]}</T>
+              {i === td ? <Pill tone="no">Today</Pill> : null}
+            </View>
+            <T style={{ flex: 1, fontSize: i === td ? 13.5 : 14, textAlign: 'right' }} weight={i === td ? 700 : 400} muted={i !== td}>{i === td ? dayHours(d).split(', ').join('\n') : dayHours(d)}</T>
           </Row>
         ))}
       </Group>

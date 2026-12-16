@@ -20,7 +20,7 @@ const has = (t: string) => expect(screen.getAllByText(new RegExp(t.replace(/[.*+
 
 test('shows what a member sees about the gym: open now, hours, events, messages and facilities', async () => {
   await open();
-  for (const t of ['Prozone', 'Open now · closes 12 pm', 'Opening hours', 'Sunday · today', 'Sunday bootcamp', 'Welcome to the Prozone app', 'Treadmills', 'Under repair']) has(t);
+  for (const t of ['Prozone', 'Open now · closes 12 pm', 'Opening hours', 'Sunday', 'Today', 'Sunday bootcamp', 'Welcome to the Prozone app', 'Treadmills', 'Under repair']) has(t);
 });
 
 test('nothing about one member or about money: no membership, plan, fee plans or "My trainer", and no personal messages', async () => {

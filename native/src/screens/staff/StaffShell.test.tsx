@@ -43,10 +43,11 @@ test('the menus are the ones from the web app, and each role lands on its own fi
 });
 
 test('on phones the bottom tabs are the pages used most, and the slide-out menu has every other item', () => {
-  expect(tabsFor(false).map((n) => n[1])).toEqual(['Members', 'Today', 'Diets', 'Workouts', 'Gym']);   // five, like the member app
-  expect(tabsFor(true).map((n) => n[1])).toEqual(['Business', 'Members', 'Performance', 'Facilities']);
-  expect(menuFor(false).map((n) => n[1])).toEqual(['Client performance']);
-  expect(menuFor(true).map((n) => n[1])).toEqual(['Client performance', 'Trainers', 'Fee plans', 'Gym profile', 'Diets', 'Workouts']);
+  expect(tabsFor(false).map((n) => n[1])).toEqual(['Today', 'Members', 'Diets', 'Workouts']);
+  expect(tabsFor(true).map((n) => n[1])).toEqual(['Business', 'Members', 'Performance', 'Trainers']);
+  for (const isAdmin of [true, false]) expect(tabsFor(isAdmin)[0][0]).toBe(navFor(isAdmin)[0][0]);   // the landing page is the first tab
+  expect(menuFor(false).map((n) => n[1])).toEqual(['Client performance', 'Gym']);
+  expect(menuFor(true).map((n) => n[1])).toEqual(['Client performance', 'Fee plans', 'Gym profile', 'Facilities', 'Diets', 'Workouts']);
   // nothing is lost: every menu item is either a tab or in the menu, and every tab is a page of that role's menu
   for (const isAdmin of [false, true]) {
     const names = [...tabsFor(isAdmin), ...menuFor(isAdmin)].map((n) => n[0]).sort();

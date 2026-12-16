@@ -39,7 +39,9 @@ appId: com.inraasolution.fitcheq
     visible: "(?i).*Ideal.*"
     timeout: 20000
 - takeScreenshot: shots/member-progress
-- tapOn: "Gym(, tab.*)?"
+- tapOn: "Menu"
+- waitForAnimationToEnd
+- tapOn: "Gym"
 - extendedWaitUntil:
     visible: "(?i).*Opening hours.*"
     timeout: 20000

@@ -24,6 +24,11 @@ appId: com.inraasolution.fitcheq
     visible: "(?i).*Fees collected.*"
     timeout: 20000
 - takeScreenshot: shots/owner-business
+- tapOn: "Trainers(, tab.*)?"
+- extendedWaitUntil:
+    visible: "(?i).*Add trainer.*"
+    timeout: 20000
+- takeScreenshot: shots/owner-trainers
 - tapOn: "Members(, tab.*)?"
 - extendedWaitUntil:
     visible: "(?i).*Arjun Mehta.*"
@@ -34,11 +39,6 @@ appId: com.inraasolution.fitcheq
     visible: "(?i).*Karthik Selvam.*"
     timeout: 20000
 - takeScreenshot: shots/owner-performance
-- tapOn: "Facilities(, tab.*)?"
-- extendedWaitUntil:
-    visible: "(?i).*Spin bikes.*"
-    timeout: 20000
-- takeScreenshot: shots/owner-facilities
 - tapOn: "Menu"
 - waitForAnimationToEnd
 - assertNotVisible: "Events"
@@ -52,13 +52,11 @@ appId: com.inraasolution.fitcheq
 - takeScreenshot: shots/owner-menu-client-performance
 - tapOn: "Menu"
 - waitForAnimationToEnd
-- assertVisible: "Trainers"
-- tapOn: "Trainers"
+- tapOn: "Facilities"
 - extendedWaitUntil:
-    visible: "(?i).*Add trainer.*"
+    visible: "(?i).*Spin bikes.*"
     timeout: 20000
-- waitForAnimationToEnd
-- takeScreenshot: shots/owner-menu-trainers
+- takeScreenshot: shots/owner-menu-facilities
 - tapOn: "Menu"
 - waitForAnimationToEnd
 - assertVisible: "Fee plans"

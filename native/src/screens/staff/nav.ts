@@ -27,8 +27,9 @@ export const navFor = (isAdmin: boolean): readonly NavItem[] => (isAdmin ? NAV_O
 
 // On phones the staff app has the member app's bottom tab bar for the pages used most, and the slide-out menu on the left for the rest.
 // The routes and pages are the same as in the lists above; only where the entry sits is different. Tab names are short so they fit under the icon.
-export const TABS_TRAINER: readonly NavItem[] = [['members', 'Members', 'users'], ['today', 'Today', 'today'], ['diets', 'Diets', 'diet'], ['workouts', 'Workouts', 'workout'], ['gym', 'Gym', 'gym']];
-export const TABS_OWNER: readonly NavItem[] = [['business', 'Business', 'chart'], ['members', 'Members', 'users'], ['trainer-performance', 'Performance', 'star'], ['facilities', 'Facilities', 'gym']];
+// There are four tabs, and the first is the page a person lands on (homeFor).
+export const TABS_TRAINER: readonly NavItem[] = [['today', 'Today', 'today'], ['members', 'Members', 'users'], ['diets', 'Diets', 'diet'], ['workouts', 'Workouts', 'workout']];
+export const TABS_OWNER: readonly NavItem[] = [['business', 'Business', 'chart'], ['members', 'Members', 'users'], ['trainer-performance', 'Performance', 'progress'], ['trainers', 'Trainers', 'star']];
 export const tabsFor = (isAdmin: boolean): readonly NavItem[] => (isAdmin ? TABS_OWNER : TABS_TRAINER);
 // the menu entries that are not tabs, in the order of the full menu
 export const menuFor = (isAdmin: boolean): readonly NavItem[] => navFor(isAdmin).filter((n) => !tabsFor(isAdmin).some((t) => t[0] === n[0]));

@@ -45,13 +45,17 @@ const PAGES = {
 // below 900 px the owner and trainer get a bottom tab bar and a slide-out menu: [label, route, text that only that page has]
 const PHONE = {
   owner: {
-    tabs: [['Business', '/staff/business', 'Fees collected'], ['Members', '/staff/members', 'Arjun Mehta'], ['Performance', '/staff/trainer-performance', 'Karthik Selvam'], ['Facilities', '/staff/facilities', 'Spin bikes']],
-    menu: [['Client performance', '/staff/client-performance', 'Arjun Mehta'], ['Trainers', '/staff/trainers', 'Add trainer'], ['Fee plans', '/staff/fee-plans', 'Quarterly'], ['Gym profile', '/staff/gym-profile', 'Opening hours'],
+    tabs: [['Business', '/staff/business', 'Fees collected'], ['Members', '/staff/members', 'Arjun Mehta'], ['Performance', '/staff/trainer-performance', 'Karthik Selvam'], ['Trainers', '/staff/trainers', 'Add trainer']],
+    menu: [['Client performance', '/staff/client-performance', 'Arjun Mehta'], ['Fee plans', '/staff/fee-plans', 'Quarterly'], ['Gym profile', '/staff/gym-profile', 'Opening hours'], ['Facilities', '/staff/facilities', 'Spin bikes'],
       ['Diets', '/staff/diets', 'Starting points only'], ['Workouts', '/staff/workouts', 'Full body A']],
   },
   trainer: {
-    tabs: [['Members', '/staff/members', 'Arjun Mehta'], ['Today', '/staff/today', 'Recent workouts'], ['Diets', '/staff/diets', 'Starting points only'], ['Workouts', '/staff/workouts', 'Full body A'], ['Gym', '/staff/gym', 'Members summary']],
-    menu: [['Client performance', '/staff/client-performance', 'Arjun Mehta']],
+    tabs: [['Today', '/staff/today', 'Recent workouts'], ['Members', '/staff/members', 'Arjun Mehta'], ['Diets', '/staff/diets', 'Starting points only'], ['Workouts', '/staff/workouts', 'Full body A']],
+    menu: [['Client performance', '/staff/client-performance', 'Arjun Mehta'], ['Gym', '/staff/gym', 'Members summary']],
+  },
+  member: {
+    tabs: [['Today', '/member/today', 'Hi, Arjun'], ['Diet', '/member/diet', 'Your own plan from'], ['Workouts', '/member/workouts', 'Next week'], ['Progress', '/member/progress', 'Log today’s weight']],
+    menu: [['Gym', '/member/gym', 'Opening hours']],
   },
 };
 // reloading on these must keep the page, not fall back to Home
@@ -213,7 +217,7 @@ async function layoutChecks(role, { s, ev, ok, until, click, text }) {
       await sleep(400);
       // a name counts only if it has room to be read: it can be in the page and still be squeezed to nothing
       const tabs = await ev(`[...document.querySelectorAll('[role=tablist] [role=tab]')].map((a) => { const icon = a.querySelector('svg').getBoundingClientRect(), label = [...a.querySelectorAll('div,span')].find((x) => !x.children.length && x.textContent.trim()).getBoundingClientRect(); return label.height >= 12 && label.top >= icon.bottom - 2 && label.bottom <= a.getBoundingClientRect().bottom + 1; })`);
-      if (w < 900) ok(tabs?.length === 5 && tabs.every(Boolean), `at ${w} px each tab name is readable under its icon`);
+      if (w < 900) ok(tabs?.length === 4 && tabs.every(Boolean), `at ${w} px each tab name is readable under its icon`);
       else {
         // wide screens get the owner's frame: a sidebar with the five names and Sign out (no Password: it is in the Gym tab), and no bottom tab bar
         const side = await ev(`['Today', 'Diet', 'Workouts', 'Progress', 'Gym', 'Sign out'].map((n) => { const b = [...document.querySelectorAll('[role=button]')].find((x) => x.getAttribute('aria-label') === n && !x.closest('[inert]')); if (!b) return false; const r = b.getBoundingClientRect(); return r.height > 0 && r.left < 228; })`);
@@ -224,7 +228,7 @@ async function layoutChecks(role, { s, ev, ok, until, click, text }) {
     const checked = await ev(`[...document.querySelectorAll('[role=radio]')].filter((x) => ['Vegetarian', 'Non-veg'].includes(x.textContent.trim()) && !x.closest('[inert]')).map((x) => x.getAttribute('aria-checked')).sort().join()`);
     ok(checked === 'false,true', 'the diet choice tells screen readers which one is selected (' + checked + ')');
   }
-  if (role !== 'member') {
+  {
     // the phone layout: bottom tabs for the pages used most, the rest in the menu that slides in from the left
     const { tabs, menu } = PHONE[role];
     await width(390);
@@ -248,6 +252,7 @@ async function layoutChecks(role, { s, ev, ok, until, click, text }) {
       await sleep(450);
       ok(!!here && !(await ev(`!!${label('Close menu')}`)), `phone menu ${name}: opens ${route}, shows “${marker}” and the menu closes` + (opened ? '' : ' (not in the menu)'));
     }
+    await click(tabs[0][0]); await sleep(450);   // off the menu pages: the member's Gym page has its own Sign out
     await tap('Menu'); await sleep(450);
     ok(!(await ev(`!!${label('Password')}`)) && !!(await ev(`!!${label('Sign out')}`)), 'the menu has Sign out and no Password');
     await tap('Close menu'); await sleep(450);
