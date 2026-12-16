@@ -1,5 +1,5 @@
-// Diet templates and the Workouts library. The expected text and numbers were read from the old web app running on the same sample data
-// (localhost:8737, #preview=owner), not taken from this app's own output. Clock fixed to Sunday 6 Dec 2026 10:00, so "this week" starts Mon 30 Nov.
+// Week templates (diet and workout) and the Workouts library. The library's expected text and numbers were read from the old web app running on the
+// same sample data (localhost:8737, #preview=owner). Clock fixed to Sunday 6 Dec 2026 10:00.
 import { fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { getClient, setClient } from '@/lib/supabase';
 import TemplatesScreen from './TemplatesScreen';
@@ -20,170 +20,195 @@ const val = (label: string) => screen.getByLabelText(label).props.value as strin
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const MEALS = ['Breakfast', 'Mid-morning', 'Lunch', 'Evening snack', 'Dinner'];
 const filled = () => MEALS.reduce((n, m) => n + DAYS.filter((d) => val(d + ' ' + m)).length, 0);
-const week = async (label: string, text: string) => { await fireEvent.press(screen.getByRole('radio', { name: label })); await screen.findByText(text); };
-const savedItems = async (weekStart: string, diet = 'veg') => {
-  const { data } = await getClient().from('fq_diet_plans').select('id, fq_diet_items(*)').eq('week_start', weekStart).eq('diet_type', diet).maybeSingle();
-  return (data?.fq_diet_items ?? []) as { day: number; meal: string; items: string; kcal: number | null }[];
-};
+const pick = async (field: string, option: string) => { await fireEvent.press(screen.getByRole('combobox', { name: field })); await fireEvent.press(await screen.findByRole('radio', { name: option })); };
+const dietTemplate = async (name: string) => (await getClient().from('fq_diet_templates').select('*').eq('name', name).maybeSingle()).data as
+  { meals: { diet_type: string; day: number; meal: string; items: string; kcal: number | null; protein_g: number | null }[] } | null;
+const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
 
 describe('Diet templates', () => {
-  const open = (role: 'owner' | 'trainer' = 'owner', w = 1280) => mountStaff(role, <TemplatesScreen />, 'Week of 30 Nov 2026 · saved', w);
+  const open = (role: 'owner' | 'trainer' = 'owner', w = 1280) => mountStaff(role, <TemplatesScreen />, 'Copy from Non-veg', w);
+  const blank = async () => { await press('New template'); await waitFor(() => expect(val('Template name')).toBe('')); };
 
-  test('says what the page is for, and has the three buttons and the two switches', async () => {
+  test('opens the first template by name, on its vegetarian week', async () => {
     await open();
-    expect(screen.getByText('Starting points only. Members get the meals you set on their own page; use “Fill from template” there and then adjust for each person.')).toBeTruthy();
-    for (const b of ['Paste from sheet', 'Copy last week', 'Save template']) expect(screen.getByRole('button', { name: b })).toBeTruthy();
-    for (const r of ['Vegetarian', 'Non-veg', 'Last week', 'This week', 'Next week', 'Week after']) expect(screen.getByRole('radio', { name: r })).toBeTruthy();
+    expect(screen.getByRole('combobox', { name: 'Template' }).props.accessibilityValue.text).toBe('Muscle gain');
+    expect(val('Template name')).toBe('Muscle gain');
     expect(screen.getByRole('radio', { name: 'Vegetarian' }).props.accessibilityState.selected).toBe(true);
-    expect(screen.getByRole('radio', { name: 'This week' }).props.accessibilityState.selected).toBe(true);
-  });
-
-  test('the grid has the week’s days with their dates and the five meals with their times', async () => {
-    await open();
-    for (const h of ['Mon 30', 'Tue 1', 'Wed 2', 'Thu 3', 'Fri 4', 'Sat 5', 'Sun 6']) expect(screen.getByText(h)).toBeTruthy();
-    for (const [m, t] of [['Breakfast', '8:00'], ['Mid-morning', '11:00'], ['Lunch', '13:30'], ['Evening snack', '17:00'], ['Dinner', '20:30']]) { expect(screen.getByText(m)).toBeTruthy(); expect(screen.getByText(t)).toBeTruthy(); }
-  });
-
-  test('this week’s vegetarian template: every meal and its kcal as the old page shows', async () => {
-    await open();
-    const want: Record<string, [string, string][]> = {
-      Breakfast: [['Moong dal chilla ×2, mint chutney', '310'], ['Vegetable poha with peanuts', '330'], ['Ragi dosa ×2, sambar', '340'], ['Idli ×3, sambar', '330'], ['Oats upma with vegetables', '300'], ['Paneer bhurji 80 g, 1 phulka', '380'], ['Besan chilla ×2, curd', '320']],
-      'Mid-morning': [['Buttermilk, 1 apple', '140'], ['Sprouts chaat, 1 cup', '160'], ['Greek yogurt 150 g', '140'], ['Roasted chana 30 g, green tea', '130'], ['Papaya bowl', '110'], ['Coconut water, 10 almonds', '130'], ['Whey, 1 scoop in water', '120']],
-      Lunch: [['2 phulka, dal, palak paneer, salad', '560'], ['Brown rice, rajma, cucumber salad', '520'], ['Millet pongal, sambar, beans poriyal', '480'], ['Soya pulao, raita', '500'], ['2 phulka, chana masala, salad', '520'], ['Curd rice, poriyal, sundal', '470'], ['Veg biryani (small), raita', '540']],
-      'Evening snack': [['Roasted makhana, black coffee', '120'], ['Paneer tikka 80 g', '210'], ['Chickpea sundal', '180'], ['Fruit bowl', '120'], ['Peanut chikki (small), tea', '150'], ['Corn chaat', '160'], ['Buttermilk, 2 khakhra', '140']],
-      Dinner: [['2 phulka, mixed dal, bhindi', '430'], ['Grilled paneer 100 g, sautéed veg', '400'], ['Tofu stir-fry, quinoa', '420'], ['Ragi mudde, keerai kootu', '380'], ['Vegetable khichdi, curd', '410'], ['2 phulka, paneer bhurji, salad', '450'], ['Moong dal soup, 1 phulka, salad', '340']],
-    };
-    for (const m of MEALS) DAYS.forEach((d, i) => { expect(val(d + ' ' + m)).toBe(want[m][i][0]); expect(val(d + ' ' + m + ' kcal')).toBe(want[m][i][1]); });
     expect(filled()).toBe(35);
+    for (const d of ['Mon', 'Sun']) expect(screen.getByText(d)).toBeTruthy();          // weekdays, no dates
   });
 
-  test('Non-veg shows its own meals', async () => {
-    await open();
-    await fireEvent.press(screen.getByRole('radio', { name: 'Non-veg' }));
-    await waitFor(() => expect(val('Monday Breakfast')).toBe('Egg-white omelette (4), 2 toast'));
-    expect(val('Monday Breakfast kcal')).toBe('320'); expect(val('Tuesday Breakfast')).toBe('Masala omelette (2 eggs), 1 phulka'); expect(val('Tuesday Breakfast kcal')).toBe('330');
-    expect(val('Monday Lunch')).toBe('Grilled chicken 150 g, rice, rasam'); expect(val('Monday Lunch kcal')).toBe('560');
-    expect(val('Tuesday Dinner')).toBe('Tandoori fish 150 g, greens'); expect(val('Tuesday Dinner kcal')).toBe('360');
-    expect(val('Monday Mid-morning')).toBe('Buttermilk, 1 apple');                     // some meals are the same in both diets
-    expect(screen.getByRole('radio', { name: 'Non-veg' }).props.accessibilityState.selected).toBe(true);
-  });
-
-  test('the week switch moves the dates, the saved or empty note and the meals', async () => {
-    await open();
-    await week('Last week', 'Week of 23 Nov 2026 · saved');
-    expect(screen.getByText('Mon 23')).toBeTruthy(); expect(screen.getByText('Sun 29')).toBeTruthy();
-    expect(val('Monday Breakfast')).toBe('Besan chilla ×2, curd'); expect(val('Monday Breakfast kcal')).toBe('320'); expect(val('Tuesday Lunch')).toBe('2 phulka, dal, palak paneer, salad');
-    await week('Next week', 'Week of 7 Dec 2026 · saved');
-    expect(screen.getByText('Mon 7')).toBeTruthy(); expect(screen.getByText('Sun 13')).toBeTruthy();
-    expect(val('Monday Breakfast')).toBe('Vegetable poha with peanuts'); expect(val('Tuesday Breakfast')).toBe('Ragi dosa ×2, sambar'); expect(val('Tuesday Lunch kcal')).toBe('480'); expect(val('Wednesday Lunch kcal')).toBe('500');
-    await week('Week after', 'Week of 14 Dec 2026 · empty');
-    expect(filled()).toBe(0);
-    await week('This week', 'Week of 30 Nov 2026 · saved');
-    expect(val('Monday Breakfast')).toBe('Moong dal chilla ×2, mint chutney');
-  });
-
-  test('a trainer has the same page', async () => {
+  test('a trainer can switch template and see its non-veg week', async () => {
     await open('trainer');
-    expect(screen.getByRole('button', { name: 'Save template' })).toBeTruthy(); expect(val('Sunday Dinner')).toBe('Moong dal soup, 1 phulka, salad');
+    await pick('Template', 'Weight loss');
+    await waitFor(() => expect(val('Monday Breakfast')).toBe('Moong dal chilla ×2, mint chutney'));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Non-veg' }));
+    expect(val('Monday Breakfast')).toBe('Egg-white omelette (4), 2 toast');
+    expect(val('Monday Breakfast kcal')).toBe('320');
   });
 
-  test('on a phone the grid scrolls sideways and has everything', async () => {
+  test('on a phone one day of meals shows at a time', async () => {
     await open('owner', 390);
-    expect(screen.getByText('Sun 6')).toBeTruthy(); expect(val('Friday Lunch')).toBe('2 phulka, chana masala, salad'); expect(screen.getByRole('button', { name: 'Save template' })).toBeTruthy();
+    expect(val('Monday Breakfast').length).toBeGreaterThan(3); expect(screen.queryByLabelText('Friday Lunch')).toBeNull();
+    await press('Friday, filled');
+    expect(val('Friday Lunch').length).toBeGreaterThan(3); expect(screen.queryByLabelText('Monday Breakfast')).toBeNull();
   });
 
-  test('Save needs at least one meal', async () => {
-    await open();
-    await week('Week after', 'Week of 14 Dec 2026 · empty');
-    await fireEvent.press(screen.getByRole('button', { name: 'Save template' }));
-    await toastShows('Add at least one meal before saving');
-    expect(screen.getByText('Week of 14 Dec 2026 · empty')).toBeTruthy();
-    expect(await savedItems('2026-12-14')).toHaveLength(0);
+  test('a new template needs a name, a meal, and a name not already used', async () => {
+    await open(); await blank();
+    expect(filled()).toBe(0);
+    await press('Save template'); await toastShows('Name the template before saving');
+    await type('Template name', 'weight LOSS'); await press('Save template'); await toastShows('There is already a template with that name');
+    await type('Template name', 'Mine'); await press('Save template'); await toastShows('Add at least one meal before saving');
+    expect(await dietTemplate('Mine')).toBeNull();
   });
 
-  test('saving an empty week creates its template with only the meals that have text', async () => {
-    await open();
-    await week('Week after', 'Week of 14 Dec 2026 · empty');
-    await type('Monday Breakfast', '  Poha with peanuts  '); await type('Monday Breakfast kcal', '300');
-    await type('Friday Dinner', 'Soup and salad');                   // no kcal
-    await fireEvent.press(screen.getByRole('button', { name: 'Save template' }));
-    await toastShows('Template saved');
-    await waitFor(() => expect(screen.getByText('Week of 14 Dec 2026 · saved')).toBeTruthy());
-    const rows = (await savedItems('2026-12-14')).sort((a, b) => a.day - b.day);
-    expect(rows).toEqual([expect.objectContaining({ day: 0, meal: 'breakfast', items: 'Poha with peanuts', kcal: 300 }), expect.objectContaining({ day: 4, meal: 'dinner', items: 'Soup and salad', kcal: null })]);
-    expect(val('Monday Breakfast')).toBe('Poha with peanuts'); expect(val('Friday Dinner kcal')).toBe('');
-    expect(await savedItems('2026-12-14', 'nonveg')).toHaveLength(0);            // only that diet's template
+  test('saving keeps both versions, only the meals with text, with their kcal and protein', async () => {
+    await open(); await blank();
+    await type('Template name', '  Cutting  ');
+    await type('Monday Breakfast', '  Roti x2  '); await type('Monday Breakfast kcal', '300'); await type('Monday Breakfast protein', '12');
+    await fireEvent.press(screen.getByRole('radio', { name: 'Non-veg' }));
+    await type('Friday Dinner', 'Fish curry');
+    await press('Save template'); await toastShows('Template saved');
+    expect((await dietTemplate('Cutting'))!.meals).toEqual([
+      { diet_type: 'veg', day: 0, meal: 'breakfast', items: 'Roti x2', kcal: 300, protein_g: 12 },
+      { diet_type: 'nonveg', day: 4, meal: 'dinner', items: 'Fish curry', kcal: null, protein_g: null }]);
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Template' }).props.accessibilityValue.text).toBe('Cutting'));
   });
 
-  test('saving again replaces the template: an emptied meal is gone and a cleared kcal is no number', async () => {
-    await open();
-    expect(await savedItems('2026-11-30')).toHaveLength(35);
-    await type('Monday Breakfast', ''); await type('Tuesday Breakfast kcal', ''); await type('Wednesday Lunch', 'Curd rice and pickle');
-    await fireEvent.press(screen.getByRole('button', { name: 'Save template' }));
-    await toastShows('Template saved');
-    await waitFor(async () => expect(await savedItems('2026-11-30')).toHaveLength(34));
-    const rows = await savedItems('2026-11-30');
-    expect(rows.find((r) => r.day === 0 && r.meal === 'breakfast')).toBeUndefined();
-    expect(rows.find((r) => r.day === 1 && r.meal === 'breakfast')?.kcal).toBeNull();
-    expect(rows.find((r) => r.day === 2 && r.meal === 'lunch')).toEqual(expect.objectContaining({ items: 'Curd rice and pickle', kcal: 480 }));
-    await waitFor(() => expect(val('Monday Breakfast')).toBe(''));
+  test('“Copy from Vegetarian” fills an empty non-veg week straight away', async () => {
+    await open(); await blank();
+    await type('Monday Lunch', 'Dal rice'); await type('Tuesday Lunch', 'Paneer');
+    await fireEvent.press(screen.getByRole('radio', { name: 'Non-veg' }));
+    await press('Copy from Vegetarian'); await toastShows('Copied 2 meals from Vegetarian. Change what differs, then press Save.');
+    expect(val('Monday Lunch')).toBe('Dal rice'); expect(val('Tuesday Lunch')).toBe('Paneer');
   });
 
-  test('Copy last week fills the grid from the week before and waits for Save', async () => {
-    await open();
-    await week('Week after', 'Week of 14 Dec 2026 · empty');
-    await fireEvent.press(screen.getByRole('button', { name: 'Copy last week' }));
-    await toastShows('Copied. Check it, then press Save.');
-    expect(filled()).toBe(35);
-    expect(val('Monday Breakfast')).toBe('Vegetable poha with peanuts'); expect(val('Monday Breakfast kcal')).toBe('330'); expect(val('Tuesday Breakfast')).toBe('Ragi dosa ×2, sambar');
-    expect(screen.getByText('Week of 14 Dec 2026 · empty')).toBeTruthy();
-    expect(await savedItems('2026-12-14')).toHaveLength(0);                       // nothing is saved until Save
-    await fireEvent.press(screen.getByRole('button', { name: 'Save template' }));
-    await toastShows('Template saved');
-    expect(await savedItems('2026-12-14')).toHaveLength(35);
+  test('on a full template one press makes the two the same', async () => {
+    await open();                                                             // Muscle gain has both weeks filled
+    const veg = val('Monday Breakfast');
+    await fireEvent.press(screen.getByRole('radio', { name: 'Non-veg' }));
+    expect(val('Monday Breakfast')).not.toBe(veg);
+    await press('Copy from Vegetarian'); await toastShows('Copied 35 meals from Vegetarian. Change what differs, then press Save.');
+    expect(val('Monday Breakfast')).toBe(veg);
   });
 
-  test('Copy last week says so when the week before has no template', async () => {
+  test('says so when the other version is empty', async () => {
+    await open(); await blank();
+    await press('Copy from Non-veg'); await toastShows('Non-veg has no meals yet, so there is nothing to copy');
+  });
+
+  test('a new template can start as a copy of another, saved under its own name', async () => {
+    await open(); await blank();
+    await type('Template name', 'Cutting');
+    await press('Copy from template'); await screen.findByRole('combobox', { name: 'Copy from' });
+    await pick('Copy from', 'Weight loss'); await press('Copy');
+    await toastShows('Copied from Weight loss. Press Save to keep it.');
+    expect(val('Template name')).toBe('Cutting'); expect(val('Monday Breakfast')).toBe('Moong dal chilla ×2, mint chutney');
+    await press('Save template'); await toastShows('Template saved');
+    expect((await dietTemplate('Cutting'))!.meals).toEqual((await dietTemplate('Weight loss'))!.meals);
+  });
+
+  test('Delete asks twice', async () => {
     await open();
-    await week('Last week', 'Week of 23 Nov 2026 · saved');
-    await fireEvent.press(screen.getByRole('button', { name: 'Copy last week' }));
-    await toastShows('There is no template for the week before to copy');
-    expect(val('Monday Breakfast')).toBe('Besan chilla ×2, curd');                 // unchanged
+    await press('Delete'); expect(await dietTemplate('Muscle gain')).toBeTruthy();
+    await press('Delete for good?'); await toastShows('Template deleted');
+    expect(await dietTemplate('Muscle gain')).toBeNull();
   });
 
   describe('Paste from sheet', () => {
     const paste = async (text: string) => {
-      await fireEvent.press(screen.getByRole('button', { name: 'Paste from sheet' }));
+      await press('Paste from sheet');
       await screen.findByText('Paste from a spreadsheet');
       await fireEvent.changeText(screen.getByLabelText('Rows'), text);
-      await fireEvent.press(screen.getByRole('button', { name: 'Fill the template' }));
+      await press('Fill the template');
     };
-
-    test('explains the format', async () => {
-      await open();
-      await fireEvent.press(screen.getByRole('button', { name: 'Paste from sheet' }));
-      await screen.findByText('Paste from a spreadsheet');
-      expect(screen.getByText('One row per meal: day, meal, items, kcal. Day is Mon–Sun; meal is Breakfast, Mid-morning, Lunch, Snack or Dinner.')).toBeTruthy();
-    });
-    test('fills the matching meals, counts them, and keeps the rest as it was', async () => {
-      await open();
-      await paste('Mon\tBreakfast\tPoha\t300\nTue,Lunch,"Rice, dal",450\nxyz\tBreakfast\tignored\t1\nWed\tSnack\tChikki\tabc\nThu\tDinner\tSoup');
-      await toastShows('4 meals filled. Press Save.');
-      expect(screen.queryByText('Paste from a spreadsheet')).toBeNull();
-      expect(val('Monday Breakfast')).toBe('Poha'); expect(val('Monday Breakfast kcal')).toBe('300');
-      expect(val('Tuesday Lunch')).toBe('Rice, dal'); expect(val('Tuesday Lunch kcal')).toBe('450');
-      expect(val('Wednesday Evening snack')).toBe('Chikki'); expect(val('Wednesday Evening snack kcal')).toBe('');      // "abc" is not a number
-      expect(val('Thursday Dinner')).toBe('Soup'); expect(val('Thursday Dinner kcal')).toBe('380');                     // no kcal given, so the old one stays
-      expect(val('Friday Breakfast')).toBe('Oats upma with vegetables');
-      expect(await savedItems('2026-11-30')).toHaveLength(35);                       // not saved yet
-      expect((await savedItems('2026-11-30')).find((r) => r.day === 0 && r.meal === 'breakfast')?.items).toBe('Moong dal chilla ×2, mint chutney');
+    test('fills the matching meals of the diet on screen', async () => {
+      await open(); await blank();
+      await paste('Mon\tBreakfast\tPoha\t300\nTue,Lunch,"Rice, dal",450\nxyz\tBreakfast\tignored\t1');
+      await toastShows('2 meals filled. Press Save.');
+      expect(val('Monday Breakfast')).toBe('Poha'); expect(val('Monday Breakfast kcal')).toBe('300'); expect(val('Tuesday Lunch')).toBe('Rice, dal');
+      await fireEvent.press(screen.getByRole('radio', { name: 'Non-veg' }));
+      expect(filled()).toBe(0);
     });
     test('says when no row matched', async () => {
       await open();
       await paste('Day,Meal,Items\nsome words');
       await toastShows('No rows matched the format');
-      expect(val('Monday Breakfast')).toBe('Moong dal chilla ×2, mint chutney');
     });
+  });
+});
+
+describe('Workout week templates', () => {
+  const open = async () => {
+    await mountStaff('trainer', <WorkoutsScreen />, 'Full body A');
+    await fireEvent.press(screen.getByRole('radio', { name: 'Week templates' }));
+    await screen.findByLabelText('Monday title');
+  };
+  const saved = async (name: string) => (await getClient().from('fq_workout_templates').select('*').eq('name', name).maybeSingle()).data as
+    { days: { day: number; title: string; exercises: unknown[]; workout_id: string | null }[] } | null;
+
+  test('shows the seven days of the first template, rest days empty', async () => {
+    await open();
+    expect(val('Template name')).toBe('Beginner 3 day');
+    expect(val('Monday title')).toBe('Full body A'); expect(val('Tuesday title')).toBe('');
+    expect(screen.getByRole('combobox', { name: 'Tuesday workout' }).props.accessibilityValue.text).toBe('Rest day');
+    expect(screen.getByRole('combobox', { name: 'Monday workout' }).props.accessibilityValue.text).toBe('Full body A');
+  });
+
+  test('a new week can start as a copy of another', async () => {
+    await open();
+    await press('New template'); await waitFor(() => expect(val('Template name')).toBe(''));
+    await type('Template name', 'Beginner copy');
+    await press('Copy from template'); await screen.findByRole('combobox', { name: 'Copy from' }); await press('Copy');
+    await toastShows('Copied from Beginner 3 day. Press Save to keep it.');
+    expect(val('Monday title')).toBe('Full body A');
+    await press('Save template'); await toastShows('Template saved');
+    expect((await saved('Beginner copy'))!.days).toEqual((await saved('Beginner 3 day'))!.days);
+  });
+
+  test('on a phone one day shows at a time, picked from the strip', async () => {
+    await mountStaff('trainer', <WorkoutsScreen />, 'Full body A', 390);
+    await fireEvent.press(screen.getByRole('radio', { name: 'Week templates' }));
+    await screen.findByLabelText('Monday title');
+    expect(screen.queryByLabelText('Wednesday title')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Tuesday, empty' })).toBeTruthy();
+    await press('Wednesday, filled');
+    expect(val('Wednesday title')).toBe('Push'); expect(screen.queryByLabelText('Monday title')).toBeNull();
+    await type('Wednesday title', 'Push heavy');
+    await press('Save template'); await toastShows('Template saved');
+    await waitFor(() => expect(val('Wednesday title')).toBe('Push heavy'));          // still on Wednesday after saving
+  });
+
+  test('Custom workout starts empty, from a rest day or from a library workout', async () => {
+    await open();
+    const chosen = (d: string) => screen.getByRole('combobox', { name: d + ' workout' }).props.accessibilityValue.text;
+    await pick('Tuesday workout', 'Custom workout');                                 // a rest day
+    expect(chosen('Tuesday')).toBe('Custom workout');
+    await press('Save template'); await toastShows('Give Tuesday a title, or choose Rest day');
+    await type('Monday note', 'Old note');
+    await pick('Monday workout', 'Custom workout');                                  // had Full body A
+    expect(chosen('Monday')).toBe('Custom workout');
+    expect([val('Monday title'), val('Monday exercises'), val('Monday note')]).toEqual(['', '', '']);
+    await type('Monday title', 'Mine'); await pick('Monday workout', 'Custom workout');
+    expect(val('Monday title')).toBe('Mine');                                        // choosing it again keeps what was typed
+    await pick('Tuesday workout', 'Rest day'); expect(chosen('Tuesday')).toBe('Rest day');
+  });
+
+  test('a new week from the library and by hand, saving only the training days', async () => {
+    await open();
+    await press('New template'); await waitFor(() => expect(val('Template name')).toBe(''));
+    await type('Template name', 'Two day');
+    await press('Save template'); await toastShows('Add at least one workout before saving');
+    await pick('Monday workout', 'Push');
+    expect(val('Monday title')).toBe('Push'); expect(val('Monday exercises')).toContain('Bench press | 5 × 5');
+    await type('Thursday exercises', 'Run | 20 min');
+    await press('Save template'); await toastShows('Give Thursday a title, or choose Rest day');
+    await type('Thursday title', 'Cardio');
+    await press('Save template'); await toastShows('Template saved');
+    const days = (await saved('Two day'))!.days;
+    expect(days.map((d) => [d.day, d.title])).toEqual([[0, 'Push'], [3, 'Cardio']]);
+    expect(days[0].workout_id).toBeTruthy(); expect(days[1].workout_id).toBeNull();
   });
 });
 

@@ -8,8 +8,9 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { LOGIN_OFF, loadMe, signIn } from '@/auth/auth';
 import { loadMemberData, markWorkout as memberMarkWorkout, saveGoal, saveWeight, setMeal } from '@/data/member';
 import { createMember, loadMemberDetail, logWeight, recordPayment, removeUser, resetPassword, saveBody, saveMemberEdits, sendPaymentNotice, setLoginActive, type MemberDetailsInput } from '@/data/memberDetail';
-import { copyDay, fillWeek, loadDietPlans, markMeal, markWorkout, removeAssignment, saveDay } from '@/data/memberPlan';
-import { createNotice, createTrainer, deleteEvent, deleteFacility, deleteFeePlan, deleteNotice, deleteWorkout, loadEvents, loadFacilities, loadNotices, loadTemplate, saveEvent, saveFacility, saveFeePlan, saveGym, saveTemplate, saveTrainer, saveWorkout } from '@/data/settings';
+import { copyDay, markMeal, markWorkout, removeAssignment, saveDay } from '@/data/memberPlan';
+import { createNotice, createTrainer, deleteEvent, deleteFacility, deleteFeePlan, deleteNotice, deleteWorkout, loadEvents, loadFacilities, loadNotices, saveEvent, saveFacility, saveFeePlan, saveGym, saveTrainer, saveWorkout } from '@/data/settings';
+import { applyTemplates, deleteDietTemplate, saveDietTemplate } from '@/data/templates';
 import { loadPeople, loadWorkouts } from '@/data/staff';
 import type { Me } from '@/data/types';
 import { addDays, key, monday, today } from '@/lib/dates';
@@ -125,11 +126,10 @@ describe('trainer saves', () => {
   test('diet template, filling a week from it, workout library, weigh-in and message', async () => {
     const m = await as('member'), t = await as('trainer');
     const week = key(addDays(monday(today()), 70));
-    await saveTemplate(t.gym, t.uid, week, 'veg', Array.from({ length: 7 }, (_, d) => ({ day: d, meal: 'lunch', items: TAG, kcal: 400 })));
-    expect((await loadTemplate(week, 'veg'))!.fq_diet_items).toHaveLength(7);
-    expect(await fillWeek({ gymId: t.gym, memberId: m.uid, by: t.uid }, await loadDietPlans(), 'veg', week)).toBe(7);
+    const tpl = await saveDietTemplate(t.gym, t.uid, { name: TAG, meals: Array.from({ length: 7 }, (_, d) => ({ diet_type: 'veg' as const, day: d, meal: 'lunch', items: TAG, kcal: 400, protein_g: null })) });
+    expect((await applyTemplates({ memberId: m.uid, from: week, days: 7, replace: false, diet: tpl, dietType: 'veg', workout: null })).meal_days).toBe(7);
     await t.sb.from('fq_member_meals').delete().eq('member_id', m.uid).gte('on_date', week);
-    await t.sb.from('fq_diet_plans').delete().eq('week_start', week);
+    await deleteDietTemplate(tpl);
     await saveWorkout(t.gym, t.uid, { name: TAG, focus: null, duration_min: 30, exercises: [] });
     const id = (await loadWorkouts()).find((w) => w.name === TAG)!.id;
     await saveWorkout(t.gym, t.uid, { name: TAG, focus: 'edited', duration_min: 30, exercises: [] }, id);

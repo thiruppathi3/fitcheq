@@ -16,11 +16,11 @@ import { loadMe, signIn } from '@/auth/auth';
 import { CONFIG } from '@/config';
 import { loadMemberData } from '@/data/member';
 import { loadMemberDetail } from '@/data/memberDetail';
-import { loadDietPlans } from '@/data/memberPlan';
-import { loadEvents, loadFacilities, loadNotices, loadTemplate } from '@/data/settings';
+import { loadDietTemplates, loadWeekTemplates } from '@/data/templates';
+import { loadEvents, loadFacilities, loadNotices } from '@/data/settings';
 import { loadActivity, loadFinance, loadPeople, loadPerf, loadWorkouts } from '@/data/staff';
 import type { Me, People } from '@/data/types';
-import { key, monday, today } from '@/lib/dates';
+import { key } from '@/lib/dates';
 import { setClient } from '@/lib/supabase';
 import { send } from './nodeFetch';
 
@@ -86,7 +86,7 @@ test('without signing in: every read query matches the prod database, and no row
   const people = { members: [{ profile_id: NOBODY }], profiles: [], byId: {}, plans: [], trainers: [] } as unknown as People;
   const reads = [
     () => loadMemberData(me), () => loadPeople(), () => loadActivity(), () => loadWorkouts(), () => loadPerf(14), () => loadFinance(),
-    () => loadFacilities(), () => loadEvents(), () => loadNotices(), () => loadDietPlans(), () => loadTemplate(key(monday(today())), 'veg'),
+    () => loadFacilities(), () => loadEvents(), () => loadNotices(), () => loadDietTemplates(), () => loadWeekTemplates(),
     () => loadMemberDetail(people, NOBODY, true),
     async () => { await sb.from('fq_profiles').select('*').eq('id', NOBODY).maybeSingle(); await sb.from('fq_gyms').select('*').eq('id', NOBODY).single(); }, // loadMe
   ];
@@ -106,7 +106,7 @@ test('without signing in: every read query matches the prod database, and no row
 
 test('without signing in: a stranger gets no rows from any table', async () => {
   const sb = client();
-  const tables = ['fq_gyms', 'fq_profiles', 'fq_trainers', 'fq_members', 'fq_fee_plans', 'fq_payments', 'fq_notices', 'fq_events', 'fq_facilities', 'fq_workouts', 'fq_workout_assignments', 'fq_diet_plans', 'fq_diet_items', 'fq_member_meals', 'fq_diet_logs', 'fq_weight_logs'];
+  const tables = ['fq_gyms', 'fq_profiles', 'fq_trainers', 'fq_members', 'fq_fee_plans', 'fq_payments', 'fq_notices', 'fq_events', 'fq_facilities', 'fq_workouts', 'fq_workout_assignments', 'fq_diet_plans', 'fq_diet_items', 'fq_diet_templates', 'fq_workout_templates', 'fq_member_meals', 'fq_diet_logs', 'fq_weight_logs'];
   const seen: string[] = [], unclear: string[] = [];
   say('\nrows a stranger can see:');
   for (const t of tables) {
@@ -149,8 +149,7 @@ function sampleLogins() {
         count('members', P.members); count('trainers', P.trainers); count('fee plans', P.plans);
         const a = await loadActivity(); count('workouts (2 weeks)', a.wa); count('meal logs (2 weeks)', a.logs);
         count('workout library', await loadWorkouts()); await loadPerf(14);
-        count('facilities', await loadFacilities()); count('events', await loadEvents()); count('messages', await loadNotices()); count('diet plans', await loadDietPlans());
-        await loadTemplate(key(monday(today())), 'veg');
+        count('facilities', await loadFacilities()); count('events', await loadEvents()); count('messages', await loadNotices()); count('diet templates', await loadDietTemplates()); count('week templates', await loadWeekTemplates());
         if (me!.profile.role === 'admin') count('payments', (await loadFinance()).pays);
         if (P.members[0]) expect(await loadMemberDetail(P, P.members[0].profile_id, me!.profile.role === 'admin')).toBeTruthy();
       }

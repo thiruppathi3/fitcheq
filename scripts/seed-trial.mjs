@@ -93,13 +93,13 @@ async function main() {
 
   const wk = await must(sb.from('fq_workouts').insert(WORKOUTS.map((w) => ({ gym_id: G, name: w.name, focus: w.focus, duration_min: w.duration_min, exercises: w.exercises.map(([name, sets]) => ({ name, sets })), created_by: trainerIds[0] }))).select());
 
-  // diet plans: last, this and next week, for both diets
-  for (const off of [-1, 0, 1]) for (const [type, src] of [['veg', VEG], ['nonveg', NONVEG]]) {
-    const plan = await must(sb.from('fq_diet_plans').insert({ gym_id: G, week_start: key(add(monday(today), off * 7)), diet_type: type, created_by: trainerIds[0] }).select().single());
-    const rows = [];
-    for (let d = 0; d < 7; d++) MEALS.forEach((m) => { const x = src[m][(d + off + 7) % 7]; rows.push({ plan_id: plan.id, gym_id: G, day: d, meal: m, items: x[0], kcal: x[1], protein_g: x[2] }); });
-    await must(sb.from('fq_diet_items').insert(rows));
+  // diet templates: two, each with a vegetarian and a non-veg week
+  for (const [name, shift] of [['Weight loss', 0], ['Muscle gain', 2]]) {
+    const meals = [['veg', VEG], ['nonveg', NONVEG]].flatMap(([diet_type, src]) => [0, 1, 2, 3, 4, 5, 6].flatMap((d) => MEALS.map((meal) => { const x = src[meal][(d + shift) % 7]; return { diet_type, day: d, meal, items: x[0], kcal: x[1], protein_g: x[2] }; })));
+    await must(sb.from('fq_diet_templates').insert({ gym_id: G, name, meals, created_by: trainerIds[0] }));
   }
+  await must(sb.from('fq_workout_templates').insert({ gym_id: G, name: 'Beginner 3 day', created_by: trainerIds[0],
+    days: [[0, 0], [2, 1], [4, 2]].map(([day, i]) => ({ day, title: wk[i].name, exercises: wk[i].exercises, note: null, workout_id: wk[i].id })) }));
 
   for (const m of MEMBERS) {
     const pw = pass(), id = await userFor(m.name, m.phone, pw);

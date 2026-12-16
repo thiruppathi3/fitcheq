@@ -1,106 +1,118 @@
-// Diet templates: a week's meals for one diet, as starting points a trainer copies onto a member ("Fill from template").
-// Ported from vTemplates(), savePlan(), copyPrev() and pasteSheet() in js/staff.js.
+// Diet templates: named week plans (Monday to Sunday, not tied to dates), each with a vegetarian and a non-veg version.
+// A trainer applies one to a member from the member's page ("Apply template"), which copies it; see data/templates.ts.
 import { useState } from 'react';
-import { ScrollView, TextInput, View } from 'react-native';
+import { TextInput, View } from 'react-native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { loadTemplate, saveTemplate } from '@/data/settings';
-import { WD, WDL, addDays, fmt, key, monday, today } from '@/lib/dates';
+import { deleteDietTemplate, loadDietTemplates, saveDietTemplate } from '@/data/templates';
+import type { DietTemplate, DietType, TemplateMeal } from '@/data/types';
+import { WDL } from '@/lib/dates';
 import { MEALS, digits } from '@/lib/format';
-import type { DietItem, PasteRow } from '@/lib/plan';
+import type { PasteRow } from '@/lib/plan';
 import { PasteSheet } from '@/sheets/PasteSheet';
 import { colors, fw } from '@/theme/tokens';
 import { Segmented } from '@/ui/Field';
-import { Button, T } from '@/ui/primitives';
+import { Button } from '@/ui/primitives';
 import { useToast } from '@/ui/Toast';
-import { Loaded, StaffPage } from './StaffPage';
+import { Loaded } from './StaffPage';
 import { useStaff } from './StaffContext';
+import { nameTaken } from './templates/TemplateBar';
+import { TemplatePage } from './templates/TemplatePage';
+import { WeekGrid } from './templates/WeekGrid';
 
-type Cells = Record<string, { items: string; kcal: string }>;
-const cellKey = (d: number, meal: string) => d + '|' + meal;
-const cellsOf = (items: DietItem[] | undefined): Cells => {
+type Cell = { items: string; kcal: string; protein: string };
+type Cells = Record<string, Cell>;
+const DIETS = [['veg', 'Vegetarian'], ['nonveg', 'Non-veg']] as const;
+const cellKey = (diet: string, d: number, meal: string) => diet + '|' + d + '|' + meal;
+const str = (n: number | null | undefined) => (n == null ? '' : String(n));
+const cellsOf = (meals: TemplateMeal[]): Cells => {
   const c: Cells = {};
-  for (const m of MEALS) for (let d = 0; d < 7; d++) { const x = (items || []).find((i) => i.day === d && i.meal === m[0]); c[cellKey(d, m[0])] = { items: x?.items || '', kcal: x?.kcal == null ? '' : String(x.kcal) }; }
+  for (const [diet] of DIETS) for (const m of MEALS) for (let d = 0; d < 7; d++) {
+    const x = meals.find((i) => i.diet_type === diet && i.day === d && i.meal === m[0]);
+    c[cellKey(diet, d, m[0])] = { items: x?.items || '', kcal: str(x?.kcal), protein: str(x?.protein_g) };
+  }
   return c;
 };
 
-const DIETS = [['veg', 'Vegetarian'], ['nonveg', 'Non-veg']] as const;
-const WEEKS = [['-1', 'Last week'], ['0', 'This week'], ['1', 'Next week'], ['2', 'Week after']] as const;
-
 export default function TemplatesScreen() {
-  const { dietType, dietOff } = useStaff();
-  const ws = addDays(monday(today()), dietOff * 7), weekKey = key(ws);
-  const q = useQuery({ queryKey: ['template', weekKey, dietType], queryFn: () => loadTemplate(weekKey, dietType), staleTime: 0, refetchOnMount: 'always' });
+  const q = useQuery({ queryKey: ['dietTemplates'], queryFn: loadDietTemplates, staleTime: 0, refetchOnMount: 'always' });
+  // null until a choice is made: the first template is open
+  const [sel, setSel] = useState<string | null>(null), [day, setDay] = useState(0);   // the day open on a phone, kept across saves
   return (
     <Loaded title="Diet templates" queries={[q]}>
-      {() => <Editor key={weekKey + '|' + dietType + '|' + JSON.stringify(q.data?.fq_diet_items ?? null)} ws={ws} plan={q.data ?? null} />}
+      {() => {
+        const list = q.data!, id = sel ?? list[0]?.id ?? '', cur = list.find((t) => t.id === id);
+        return <Editor key={id + '|' + (cur?.updated_at || '')} list={list} cur={cur} onSel={setSel} day={day} onDay={setDay} />;
+      }}
     </Loaded>
   );
 }
 
-function Editor({ ws, plan }: { ws: Date; plan: { id: string; fq_diet_items: DietItem[] } | null }) {
-  const { me, dietType, setDietType, dietOff, setDietOff } = useStaff(), { toast, fail } = useToast(), qc = useQueryClient();
-  const [cells, setCells] = useState<Cells>(() => cellsOf(plan?.fq_diet_items)), [busy, setBusy] = useState(false), [paste, setPaste] = useState(false);
-  const set = (d: number, meal: string, f: 'items' | 'kcal', v: string) => setCells((all) => ({ ...all, [cellKey(d, meal)]: { ...all[cellKey(d, meal)], [f]: v } }));
+function Editor({ list, cur, onSel, day, onDay }: { list: DietTemplate[]; cur?: DietTemplate; onSel: (id: string) => void; day: number; onDay: (d: number) => void }) {
+  const { me } = useStaff(), { toast, fail } = useToast(), qc = useQueryClient();
+  const sel = cur?.id || '';
+  const [name, setName] = useState(cur?.name || ''), [diet, setDiet] = useState<DietType>('veg');
+  const [cells, setCells] = useState<Cells>(() => cellsOf(cur?.meals || [])), [busy, setBusy] = useState(false), [paste, setPaste] = useState(false);
+  const set = (d: number, meal: string, f: keyof Cell, v: string) => setCells((all) => ({ ...all, [cellKey(diet, d, meal)]: { ...all[cellKey(diet, d, meal)], [f]: v } }));
+  const other: DietType = diet === 'veg' ? 'nonveg' : 'veg', otherName = other === 'veg' ? 'Vegetarian' : 'Non-veg';
+  const reload = () => qc.invalidateQueries({ queryKey: ['dietTemplates'] });
 
   async function save() {
-    const rows = [];
-    for (const [id] of MEALS) for (let d = 0; d < 7; d++) { const c = cells[cellKey(d, id)], items = c.items.trim(); if (items) rows.push({ day: d, meal: id, items, kcal: c.kcal ? +c.kcal : null }); }
-    if (!rows.length) return toast('Add at least one meal before saving', true);
+    if (!name.trim()) return toast('Name the template before saving', true);
+    if (nameTaken(list, name, sel)) return toast('There is already a template with that name', true);
+    const meals: TemplateMeal[] = [];
+    for (const [type] of DIETS) for (let d = 0; d < 7; d++) for (const [meal] of MEALS) {
+      const c = cells[cellKey(type, d, meal)], items = c.items.trim();
+      if (items) meals.push({ diet_type: type, day: d, meal, items, kcal: c.kcal ? +c.kcal : null, protein_g: c.protein ? +c.protein : null });
+    }
+    if (!meals.length) return toast('Add at least one meal before saving', true);
     setBusy(true);
-    try { await saveTemplate(me.profile.gym_id, me.user.id, key(ws), dietType, rows); toast('Template saved'); await qc.invalidateQueries({ queryKey: ['template'] }); } catch (e) { fail(e); }
+    try { const id = await saveDietTemplate(me.profile.gym_id, me.user.id, { name: name.trim(), meals }, sel || undefined); toast('Template saved'); await reload(); onSel(id); } catch (e) { fail(e); }
     setBusy(false);
   }
-  async function copyPrev() {
-    try {
-      const p = await loadTemplate(key(addDays(ws, -7)), dietType);
-      if (!p || !p.fq_diet_items.length) return toast('There is no template for the week before to copy', true);
-      setCells((all) => { const next = { ...all }; for (const x of p.fq_diet_items) if (next[cellKey(x.day, x.meal)]) next[cellKey(x.day, x.meal)] = { items: x.items, kcal: x.kcal == null ? '' : String(x.kcal) }; return next; });
-      toast('Copied. Check it, then press Save.');
-    } catch (e) { fail(e); }
+  async function remove() {
+    try { await deleteDietTemplate(sel); toast('Template deleted'); onSel(''); await reload(); } catch (e) { fail(e); }
   }
-  const fillFrom = (rows: PasteRow[]) => setCells((all) => { const next = { ...all }; for (const r of rows) next[cellKey(r.day, r.meal)] = { items: r.items, kcal: r.kcal === undefined ? next[cellKey(r.day, r.meal)].kcal : r.kcal }; return next; });
+  // one press makes the week on screen the same as the other version's; nothing is written until Save
+  function copyOther() {
+    const n = Object.entries(cells).filter(([k, c]) => k.startsWith(other + '|') && c.items.trim()).length;
+    if (!n) return toast(otherName + ' has no meals yet, so there is nothing to copy', true);
+    setCells((all) => { const next = { ...all }; for (let d = 0; d < 7; d++) for (const [meal] of MEALS) next[cellKey(diet, d, meal)] = { ...all[cellKey(other, d, meal)] }; return next; });
+    toast('Copied ' + n + ' meals from ' + otherName + '. Change what differs, then press Save.');
+  }
+  // another template's week, both versions
+  const copyTemplate = (id: string) => { const t = list.find((x) => x.id === id); if (t) { setCells(cellsOf(t.meals)); toast('Copied from ' + t.name + '. Press Save to keep it.'); } };
+  const fillFrom = (rows: PasteRow[]) => setCells((all) => { const next = { ...all }; for (const r of rows) { const k = cellKey(diet, r.day, r.meal); next[k] = { ...next[k], items: r.items, kcal: r.kcal === undefined ? next[k].kcal : r.kcal }; } return next; });
 
   return (
-    <StaffPage title="Diet templates" sub="Starting points only. Members get the meals you set on their own page; use “Fill from template” there and then adjust for each person."
-      actions={(
-        <>
-          <Button label="Paste from sheet" onPress={() => setPaste(true)} />
-          <Button label="Copy last week" onPress={() => { void copyPrev(); }} />
-          <Button kind="dark" label="Save template" busy={busy} onPress={save} />
-        </>
-      )}>
+    <TemplatePage title="Diet templates" sub="Starting points only. Use “Apply template” on a member’s page to copy one, then adjust for each person." what="The week (vegetarian and non-veg)"
+      templates={list} sel={sel} onSel={onSel} name={name} onName={setName} onDelete={() => { void remove(); }} onCopy={copyTemplate} busy={busy} onSave={save}
+      extra={<Button label="Paste from sheet" onPress={() => setPaste(true)} />}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12, marginBottom: 12 }}>
-        <Segmented label="Diet" options={DIETS} value={dietType} onChange={setDietType} />
-        <Segmented label="Week" options={WEEKS} value={String(dietOff)} onChange={(v) => setDietOff(+v)} />
-        <T size={13} muted>{'Week of ' + fmt(ws, true) + (plan ? ' · saved' : ' · empty')}</T>
+        <Segmented label="Diet" options={DIETS} value={diet} onChange={(v) => setDiet(v as DietType)} />
+        <Button small icon="copy" label={'Copy from ' + otherName} onPress={copyOther} />
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator style={{ borderWidth: 1, borderColor: colors.line, borderRadius: 12 }}>
-        <View style={{ minWidth: 1150, flexGrow: 1 }}>
-          <View style={{ flexDirection: 'row' }}>
-            <View style={{ width: 110, backgroundColor: colors.surface, padding: 8 }} />
-            {WD.map((d, i) => <View key={d} style={[g.cell, { flex: 1, minWidth: 150, backgroundColor: colors.surface }]}><T size={12.5} weight={600} muted>{d + ' ' + addDays(ws, i).getDate()}</T></View>)}
-          </View>
-          {MEALS.map(([id, name, time]) => (
-            <View key={id} style={{ flexDirection: 'row' }}>
-              <View style={[g.cell, { width: 110 }]}><T size={13} weight={600}>{name}</T><T size={13} color={colors.faint}>{time}</T></View>
-              {WD.map((_, d) => (
-                <View key={d} style={[g.cell, { flex: 1, minWidth: 150, gap: 4 }]}>
-                  <TextInput accessibilityLabel={WDL[d] + ' ' + name} multiline numberOfLines={3} value={cells[cellKey(d, id)].items} onChangeText={(v) => set(d, id, 'items', v)} placeholder="Items" placeholderTextColor={colors.faint} style={g.items} />
-                  <TextInput accessibilityLabel={WDL[d] + ' ' + name + ' kcal'} keyboardType="number-pad" value={cells[cellKey(d, id)].kcal} onChangeText={(v) => set(d, id, 'kcal', digits(v))} placeholder="kcal" placeholderTextColor={colors.faint} style={g.kcal} />
-                </View>
-              ))}
-            </View>
-          ))}
-        </View>
-      </ScrollView>
+      <WeekGrid boxed dot={colors.ok} day={day} onDay={onDay} filled={(d) => MEALS.some(([id]) => cells[cellKey(diet, d, id)].items.trim())} rows={MEALS.map(([id, meal, time]) => ({
+        id, label: meal, hint: time,
+        cell: (d) => {
+          const c = cells[cellKey(diet, d, id)], label = WDL[d] + ' ' + meal;
+          return (
+            <>
+              <TextInput accessibilityLabel={label} multiline numberOfLines={3} value={c.items} onChangeText={(v) => set(d, id, 'items', v)} placeholder="Items" placeholderTextColor={colors.faint} style={g.items} />
+              <View style={{ flexDirection: 'row', gap: 4 }}>
+                <TextInput accessibilityLabel={label + ' kcal'} keyboardType="number-pad" value={c.kcal} onChangeText={(v) => set(d, id, 'kcal', digits(v))} placeholder="kcal" placeholderTextColor={colors.faint} style={g.num} />
+                <TextInput accessibilityLabel={label + ' protein'} keyboardType="number-pad" value={c.protein} onChangeText={(v) => set(d, id, 'protein', digits(v))} placeholder="protein g" placeholderTextColor={colors.faint} style={g.num} />
+              </View>
+            </>
+          );
+        },
+      }))} />
       {paste ? <PasteSheet onClose={() => setPaste(false)} onFill={fillFrom} /> : null}
-    </StaffPage>
+    </TemplatePage>
   );
 }
 
-// the cell borders and fields of the grid (.pgrid, .pc)
+// the fields inside a cell of the grid
 const g = {
-  cell: { borderTopWidth: 1, borderLeftWidth: 1, borderColor: colors.line, padding: 8 },
   items: { borderWidth: 1, borderColor: 'transparent', borderRadius: 6, padding: 6, fontSize: 13, fontFamily: fw[400], minHeight: 58, backgroundColor: '#fff', color: colors.fg, textAlignVertical: 'top' as const, width: '100%' as const },
-  kcal: { borderWidth: 1, borderColor: colors.line, borderRadius: 6, paddingVertical: 4, paddingHorizontal: 6, fontSize: 12.5, fontFamily: fw[400], width: 80, color: colors.fg },
+  num: { flex: 1, minWidth: 0, borderWidth: 1, borderColor: colors.line, borderRadius: 6, paddingVertical: 4, paddingHorizontal: 6, fontSize: 12.5, fontFamily: fw[400], color: colors.fg },
 };

@@ -1703,6 +1703,102 @@
         }
       ]
     },
+    "fq_diet_templates": {
+      "rls": true,
+      "access": {
+        "anon": {
+          "privileges": [],
+          "updatableColumns": []
+        },
+        "authenticated": {
+          "privileges": [
+            "DELETE",
+            "INSERT",
+            "SELECT",
+            "UPDATE"
+          ],
+          "updatableColumns": [
+            "created_by",
+            "gym_id",
+            "id",
+            "meals",
+            "name",
+            "updated_at"
+          ]
+        }
+      },
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "notNull": true,
+          "hasDefault": true
+        },
+        {
+          "name": "gym_id",
+          "type": "uuid",
+          "notNull": true,
+          "hasDefault": false
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "notNull": true,
+          "hasDefault": false
+        },
+        {
+          "name": "meals",
+          "type": "jsonb",
+          "notNull": true,
+          "hasDefault": true
+        },
+        {
+          "name": "created_by",
+          "type": "uuid",
+          "notNull": false,
+          "hasDefault": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "notNull": true,
+          "hasDefault": true
+        }
+      ],
+      "policies": [
+        {
+          "cmd": "*",
+          "name": "fq_dt_staff"
+        }
+      ],
+      "constraints": [
+        {
+          "def": "FOREIGN KEY (created_by) REFERENCES fq_profiles(id) ON DELETE SET NULL",
+          "name": "fq_diet_templates_created_by_fkey",
+          "type": "f"
+        },
+        {
+          "def": "FOREIGN KEY (gym_id) REFERENCES fq_gyms(id) ON DELETE CASCADE",
+          "name": "fq_diet_templates_gym_id_fkey",
+          "type": "f"
+        },
+        {
+          "def": null,
+          "name": "fq_diet_templates_meals_check",
+          "type": "c"
+        },
+        {
+          "def": null,
+          "name": "fq_diet_templates_name_check",
+          "type": "c"
+        },
+        {
+          "def": "PRIMARY KEY (id)",
+          "name": "fq_diet_templates_pkey",
+          "type": "p"
+        }
+      ]
+    },
     "fq_deletion_requests": {
       "rls": true,
       "access": {
@@ -1802,6 +1898,102 @@
           "def": null,
           "name": "fq_deletion_requests_status_check",
           "type": "c"
+        }
+      ]
+    },
+    "fq_workout_templates": {
+      "rls": true,
+      "access": {
+        "anon": {
+          "privileges": [],
+          "updatableColumns": []
+        },
+        "authenticated": {
+          "privileges": [
+            "DELETE",
+            "INSERT",
+            "SELECT",
+            "UPDATE"
+          ],
+          "updatableColumns": [
+            "created_by",
+            "days",
+            "gym_id",
+            "id",
+            "name",
+            "updated_at"
+          ]
+        }
+      },
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "notNull": true,
+          "hasDefault": true
+        },
+        {
+          "name": "gym_id",
+          "type": "uuid",
+          "notNull": true,
+          "hasDefault": false
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "notNull": true,
+          "hasDefault": false
+        },
+        {
+          "name": "days",
+          "type": "jsonb",
+          "notNull": true,
+          "hasDefault": true
+        },
+        {
+          "name": "created_by",
+          "type": "uuid",
+          "notNull": false,
+          "hasDefault": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "notNull": true,
+          "hasDefault": true
+        }
+      ],
+      "policies": [
+        {
+          "cmd": "*",
+          "name": "fq_wt_staff"
+        }
+      ],
+      "constraints": [
+        {
+          "def": "FOREIGN KEY (created_by) REFERENCES fq_profiles(id) ON DELETE SET NULL",
+          "name": "fq_workout_templates_created_by_fkey",
+          "type": "f"
+        },
+        {
+          "def": null,
+          "name": "fq_workout_templates_days_check",
+          "type": "c"
+        },
+        {
+          "def": "FOREIGN KEY (gym_id) REFERENCES fq_gyms(id) ON DELETE CASCADE",
+          "name": "fq_workout_templates_gym_id_fkey",
+          "type": "f"
+        },
+        {
+          "def": null,
+          "name": "fq_workout_templates_name_check",
+          "type": "c"
+        },
+        {
+          "def": "PRIMARY KEY (id)",
+          "name": "fq_workout_templates_pkey",
+          "type": "p"
         }
       ]
     },
@@ -2033,6 +2225,14 @@
       },
       "returns": "void",
       "securityDefiner": true
+    },
+    "fq_apply_templates(p_member uuid, p_from date, p_days integer, p_replace boolean, p_diet uuid, p_diet_type text, p_workout uuid)": {
+      "execute": {
+        "anon": false,
+        "authenticated": true
+      },
+      "returns": "jsonb",
+      "securityDefiner": false
     }
   }
 }

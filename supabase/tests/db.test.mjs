@@ -315,10 +315,104 @@ async function extraChecks() {
   ok(Number(left) === 0, 'removing a member removes their profile, member row and logs');
 }
 
+// ---------- week templates (20261216120000): who may use them, and what applying one does to a member's days ----------
+async function templateChecks() {
+  const sa = async (q, p = []) => { await db.exec('reset role'); return (await db.query(q, p)).rows; };
+  const MON = '2027-06-07';   // a Monday, far from the other checks' dates
+  const day = (n) => new Date(Date.UTC(2027, 5, 7 + n)).toISOString().slice(0, 10);
+  const meal = (diet_type, d, m, items) => ({ diet_type, day: d, meal: m, items, kcal: 300, protein_g: null });
+  const meals = [meal('veg', 0, 'breakfast', 'Roti x2'), meal('veg', 0, 'lunch', 'Rice, dal'), meal('nonveg', 0, 'breakfast', 'Omelette'), meal('veg', 1, 'breakfast', 'Idli x3')];
+  const week = [{ day: 0, title: 'Push', exercises: [{ name: 'Bench', sets: '5 x 5' }], note: null, workout_id: '00000000-0000-0000-0000-00000000dead' }, { day: 2, title: 'Pull', exercises: [], note: 'Easy', workout_id: null }];
+
+  const dt = await as('t', `insert into fq_diet_templates(gym_id, name, meals) values ($1,'Weight loss',$2) returning id`, [G1, JSON.stringify(meals)]);
+  const wt = await as('t', `insert into fq_workout_templates(gym_id, name, days) values ($1,'Beginner',$2) returning id`, [G1, JSON.stringify(week)]);
+  ok(!dt.error && !wt.error, 'trainer creates a diet and a workout template');
+  const D = dt.rows[0].id, W = wt.rows[0].id;
+  ok(!!(await as('t', `insert into fq_diet_templates(gym_id, name) values ($1,'WEIGHT LOSS')`, [G1])).error, 'a template name is used once per gym, whatever the case');
+  ok(!!(await as('t', `insert into fq_diet_templates(gym_id, name) values ($1,'   ')`, [G1])).error, 'a template needs a name');
+  for (const t of ['fq_diet_templates', 'fq_workout_templates']) {
+    ok((await as('m', `select * from ${t}`)).rows.length === 0, `member cannot read ${t}`);
+    ok((await as('x', `select * from ${t}`)).rows.length === 0, `other gym cannot read ${t}`);
+    ok(!!(await as('m', `insert into ${t}(gym_id, name) values ($1,'Mine')`, [G1])).error, `member cannot add to ${t}`);
+    ok((await as('a', `select * from ${t}`)).rows.length === 1, `owner reads ${t}`);
+    await db.exec('reset role'); await db.exec('set role anon');
+    let refused = false; try { await db.query(`select * from ${t}`); } catch { refused = true; }
+    await db.exec('reset role');
+    ok(refused, `signed-out role cannot read ${t}`);
+  }
+
+  const apply = (who, { member = U.m2, from = MON, days = 7, replace = false, diet = D, type = 'veg', workout = W } = {}) =>
+    as(who, `select fq_apply_templates($1,$2,$3,$4,$5,$6,$7) as r`, [member, from, days, replace, diet, type, workout]);
+  const mealsOn = async (d) => (await sa(`select meal, items from fq_member_meals where member_id = $1 and on_date = $2 order by meal`, [U.m2, d])).map((r) => r.meal + ':' + r.items);
+  const workoutsOn = async (d) => (await sa(`select title, status from fq_workout_assignments where member_id = $1 and on_date = $2 order by title`, [U.m2, d])).map((r) => r.title + ':' + r.status);
+
+  ok(!!(await apply('m')).error, 'a member cannot apply a template');
+  ok(!!(await apply('x')).error, 'another gym’s owner cannot apply to this gym’s member');
+  ok(!!(await apply('t', { days: 29 })).error && !!(await apply('t', { days: 0 })).error, 'the number of days must be 1 to 28');
+  ok(!!(await apply('t', { diet: null, workout: null })).error, 'at least one template must be chosen');
+  ok(!!(await apply('t', { type: 'vegan' })).error, 'the diet must be veg or nonveg');
+
+  const first = await apply('t', { days: 14 });
+  ok(!first.error && first.rows[0].r.meal_days === 4 && first.rows[0].r.workout_days === 4, 'two weeks: each week’s Monday and Tuesday get meals, Monday and Wednesday a workout ' + (first.error || JSON.stringify(first.rows[0].r)));
+  ok((await mealsOn(MON)).join() === 'breakfast:Roti x2,lunch:Rice, dal' && (await mealsOn(day(7))).join() === 'breakfast:Roti x2,lunch:Rice, dal', 'veg meals land on the matching weekdays');
+  ok((await workoutsOn(day(2))).join() === 'Pull:assigned' && (await workoutsOn(day(1))).length === 0, 'a day without an entry is a rest day');
+
+  await as('t', `update fq_member_meals set items = 'Dosa x2' where member_id = $1 and on_date = $2 and meal = 'breakfast'`, [U.m2, MON]);
+  ok((await sa(`select meals->0->>'items' as i from fq_diet_templates where id = $1`, [D]))[0].i === 'Roti x2', 'editing the member’s day leaves the template as it was');
+  const keep = await apply('t');
+  ok(keep.rows[0].r.meal_days === 0 && keep.rows[0].r.workout_days === 0 && (await mealsOn(MON))[0] === 'breakfast:Dosa x2', 'keep: days already planned are left alone');
+
+  // replace: a ticked meal and a marked workout stay, everything else takes the template
+  await as('m2', `insert into fq_diet_logs(member_id, gym_id, on_date, meal, status) values ($1,$2,$3,'breakfast','done')`, [U.m2, G1, MON]);
+  await as('t', `update fq_member_meals set items = 'Poha' where member_id = $1 and on_date = $2 and meal = 'lunch'`, [U.m2, MON]);
+  await as('t', `insert into fq_member_meals(gym_id, member_id, on_date, meal, items) values ($1,$2,$3,'dinner','Soup')`, [G1, U.m2, MON]);
+  await as('t', `update fq_workout_assignments set status = 'done' where member_id = $1 and on_date = $2`, [U.m2, MON]);
+  await as('t', `insert into fq_workout_assignments(gym_id, member_id, on_date, title) values ($1,$2,$3,'Extra run')`, [G1, U.m2, day(1)]);
+  const rep = await apply('t', { replace: true });
+  ok(!rep.error, 'replace runs ' + (rep.error || ''));
+  ok((await mealsOn(MON)).join() === 'breakfast:Dosa x2,lunch:Rice, dal', 'replace: the ticked breakfast stays, lunch is replaced, the extra dinner goes');
+  ok((await workoutsOn(MON)).join() === 'Push:done', 'replace: a marked workout stays and no second one is added');
+  ok((await workoutsOn(day(1))).length === 0, 'replace: a rest day removes the planned workout');
+
+  await as('t', `insert into fq_member_meals(gym_id, member_id, on_date, meal, items) values ($1,$2,$3,'dinner','Own dinner')`, [G1, U.m2, day(3)]);
+  await apply('t', { replace: true });
+  ok((await mealsOn(day(3))).join() === 'dinner:Own dinner', 'a weekday the diet template leaves empty is not touched');
+
+  const only = await apply('t', { from: day(21), days: 1, workout: null, type: 'nonveg' });
+  ok(only.rows[0].r.meal_days === 1 && only.rows[0].r.workout_days === 0 && (await mealsOn(day(21))).join() === 'breakfast:Omelette', 'diet only, one day, non-veg');
+
+  // all or nothing: a bad meal name on the second day undoes the first day too
+  await as('t', `update fq_diet_templates set meals = $2 where id = $1`, [D, JSON.stringify([meal('veg', 0, 'breakfast', 'ok'), meal('veg', 1, 'brunch', 'bad')])]);
+  const bad = await apply('t', { from: day(28), workout: null });
+  ok(!!bad.error && (await mealsOn(day(28))).length === 0, 'if any day fails, nothing is applied');
+  await as('a', `delete from fq_diet_templates`); await as('a', `delete from fq_workout_templates`);
+  ok((await mealsOn(MON)).length === 2, 'deleting a template keeps what was applied');
+}
+
+// the old weekly plans are copied into named templates when the migration runs
+async function copyCheck() {
+  const name = '20261216120000_fitcheq_week_templates';
+  await db.exec('reset role');
+  await db.exec(readFileSync(new URL(name + '.down.sql', RB), 'utf8'));
+  await db.exec('delete from fq_diet_plans');
+  for (const [week, type, items] of [['2026-11-30', 'veg', 'Idli'], ['2026-11-30', 'nonveg', 'Eggs'], ['2026-12-07', 'veg', 'Poha']]) {
+    const id = (await db.query(`insert into fq_diet_plans(gym_id, week_start, diet_type) values ($1,$2,$3) returning id`, [G1, week, type])).rows[0].id;
+    await db.query(`insert into fq_diet_items(plan_id, gym_id, day, meal, items, kcal) values ($1,$2,0,'breakfast',$3,300)`, [id, G1, items]);
+  }
+  await db.query(`insert into fq_diet_plans(gym_id, week_start, diet_type) values ($1,'2026-12-14','veg')`, [G1]);   // an empty one is not copied
+  await db.exec(readFileSync(new URL(name + '.sql', MIG), 'utf8'));
+  const got = (await db.query(`select name, meals from fq_diet_templates order by name`)).rows;
+  ok(got.map((r) => r.name).join() === 'Week of 30 Nov 2026,Week of 7 Dec 2026', 'each week with meals becomes one named template ' + got.map((r) => r.name).join());
+  ok(got[0]?.meals.map((m) => m.diet_type + ':' + m.items).join() === 'nonveg:Eggs,veg:Idli', 'veg and non-veg of a week share the template');
+}
+
 await checks();
+await templateChecks();
 await down(); console.log('rolled back');
 await db.exec('delete from auth.users');
 await up(); console.log('re-applied');
 await checks();
+await templateChecks();
+await copyCheck();
 console.log(fails ? `\n${fails} check(s) failed` : '\nAll checks passed');
 process.exit(fails ? 1 : 0);

@@ -1,4 +1,5 @@
-// Workouts (the library): a card per workout with its exercises, Edit and Delete. Ported from vWorkouts() in js/staff.js.
+// Workouts: the library (a card per workout with its exercises, Edit and Delete; ported from vWorkouts() in js/staff.js)
+// and the week templates (templates/WeekTemplates.tsx).
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
@@ -6,25 +7,30 @@ import { deleteWorkout } from '@/data/settings';
 import type { WorkoutTemplate } from '@/data/types';
 import { WorkoutSheet } from '@/sheets/WorkoutSheet';
 import { colors } from '@/theme/tokens';
+import { Segmented } from '@/ui/Field';
 import { Button, Empty, T } from '@/ui/primitives';
 import { AutoGrid } from '@/ui/staff';
 import { useToast } from '@/ui/Toast';
 import { Loaded, StaffPage } from './StaffPage';
 import { useWorkouts } from './StaffContext';
+import { WeekTemplates } from './templates/WeekTemplates';
 
 type Open = { workout?: WorkoutTemplate } | null;
 
 export default function WorkoutsScreen() {
   const qc = useQueryClient(), { toast, fail } = useToast(), q = useWorkouts();
-  const [open, setOpen] = useState<Open>(null);
+  const [open, setOpen] = useState<Open>(null), [view, setView] = useState('library');
   const changed = () => { void qc.invalidateQueries({ queryKey: ['workouts'] }); };
   async function remove(id: string) { try { await deleteWorkout(id); toast('Deleted'); changed(); } catch (e) { fail(e); } }
   return (
     <Loaded title="Workouts" queries={[q]}>
       {() => {
         const ws = q.data!;
+        const tabs = <View style={{ marginBottom: 14 }}><Segmented label="View" options={[['library', 'Library'], ['weeks', 'Week templates']]} value={view} onChange={setView} /></View>;
+        if (view === 'weeks') return <WeekTemplates library={ws} tabs={tabs} />;
         return (
           <StaffPage title="Workouts" sub="Your library. Pick one when planning a member’s day." actions={<Button kind="dark" icon="plus" label="New workout" onPress={() => setOpen({})} />}>
+            {tabs}
             {ws.length ? (
               <AutoGrid>
                 {ws.map((w) => (

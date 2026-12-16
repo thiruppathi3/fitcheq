@@ -1,15 +1,16 @@
-// The "Diet and workouts" tab: pick a day, edit that member's meals and workout for it, mark what was had or done, fill from a template or
+// The "Diet and workouts" tab: pick a day, edit that member's meals and workout for it, mark what was had or done, apply week templates or
 // copy the day to other days. Ported from planTab() and saveDay() in js/staff.js.
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
-import { loadDietPlans, logOf, markMeal, markWorkout, nextMealStatus, removeAssignment, saveDay, type DayForm } from '@/data/memberPlan';
+import { logOf, markMeal, markWorkout, nextMealStatus, removeAssignment, saveDay, type DayForm } from '@/data/memberPlan';
 import { first } from '@/data/staff';
-import type { MemberDetail, MealStatus } from '@/data/types';
+import { loadDietTemplates, loadWeekTemplates } from '@/data/templates';
+import type { DietTemplate, MemberDetail, MealStatus, WeekTemplate } from '@/data/types';
 import { WD, WDL, addDays, dayIdx, fmt, key, parse, today } from '@/lib/dates';
 import { MEALS, num, numberProblem } from '@/lib/format';
-import { exText, type DietPlan } from '@/lib/plan';
+import { exText } from '@/lib/plan';
+import { ApplySheet } from '@/sheets/ApplySheet';
 import { CopyDaySheet } from '@/sheets/CopyDaySheet';
-import { FillSheet, type MealFill } from '@/sheets/FillSheet';
 import { breakpoints, colors, fonts } from '@/theme/tokens';
 import { Field, SelectField, Two } from '@/ui/Field';
 import { Button, T } from '@/ui/primitives';
@@ -17,7 +18,7 @@ import { useToast } from '@/ui/Toast';
 import { Panel } from '@/ui/staff';
 import { useRefresh, useStaff, useWorkouts } from '../StaffContext';
 
-type MealState = MealFill;
+type MealState = Record<string, { items: string; kcal: string; protein: string }>;
 
 function formOf(d: MemberDetail, day: string) {
   const dm = d.meals.filter((r) => r.on_date === day), w = d.wa.filter((r) => r.on_date === day)[0];
@@ -28,7 +29,7 @@ function formOf(d: MemberDetail, day: string) {
 
 export function PlanTab({ d, day, onDay }: { d: MemberDetail; day: string; onDay: (k: string) => void }) {
   const { m, meals, wa } = d, t = today(), tk = key(t), dd = parse(day), { width } = useWindowDimensions();
-  const [sheet, setSheet] = useState<null | 'copy' | { fill: DietPlan[] }>(null);
+  const [sheet, setSheet] = useState<null | 'copy' | { diets: DietTemplate[]; weeks: WeekTemplate[] }>(null);
   const { toast, fail } = useToast();
   // keep the chosen day first in view, as the web app does
   const strip = useRef<ComponentRef<typeof ScrollView>>(null), at = useRef<Record<string, number>>({});
@@ -41,13 +42,12 @@ export function PlanTab({ d, day, onDay }: { d: MemberDetail; day: string; onDay
   const [form, setForm] = useState(() => formOf(d, day)), [seen, setSeen] = useState(stamp);
   if (seen !== stamp) { setSeen(stamp); setForm(formOf(d, day)); }
   const patch = (p: Partial<typeof form>) => setForm((o) => ({ ...o, ...p }));
-  const fillMeals = (f: MealFill) => setForm((o) => ({ ...o, ms: { ...o.ms, ...f } }));
 
-  async function openFill() {
+  async function openApply() {
     try {
-      const plans = await loadDietPlans();
-      if (!plans.some((p) => p.fq_diet_items.length)) return toast('No diet templates yet. Make one in Diet templates.', true);
-      setSheet({ fill: plans });
+      const [diets, weeks] = await Promise.all([loadDietTemplates(), loadWeekTemplates()]);
+      if (!diets.length && !weeks.length) return toast('No templates yet. Make one under Diets or Workouts.', true);
+      setSheet({ diets, weeks });
     } catch (e) { fail(e); }
   }
   function openCopy() {
@@ -78,7 +78,7 @@ export function PlanTab({ d, day, onDay }: { d: MemberDetail; day: string; onDay
       </ScrollView>
 
       <Panel title={(day === tk ? 'Today' : WDL[dayIdx(dd)]) + ', ' + fmt(dd, true)} aside={(kc ? kc + ' kcal' : '') + (pr ? ' · ' + pr + ' g protein' : '')}>
-        <DayEditor d={d} day={day} form={form} patch={patch} narrow={width <= breakpoints.stack} onFill={openFill} onCopy={openCopy} />
+        <DayEditor d={d} day={day} form={form} patch={patch} narrow={width <= breakpoints.stack} onApply={openApply} onCopy={openCopy} />
       </Panel>
 
       <T size={17} weight={700} style={{ marginTop: 18, marginBottom: 10 }}>Next 3 days</T>
@@ -94,13 +94,13 @@ export function PlanTab({ d, day, onDay }: { d: MemberDetail; day: string; onDay
       </View>
 
       {sheet === 'copy' ? <CopyDaySheet member={m} day={day} meals={dm} workouts={dw} onClose={() => setSheet(null)} /> : null}
-      {sheet && typeof sheet === 'object' ? <FillSheet member={m} day={day} plans={sheet.fill} onFillScreen={fillMeals} onClose={() => setSheet(null)} /> : null}
+      {sheet && typeof sheet === 'object' ? <ApplySheet member={m} day={day} diets={sheet.diets} weeks={sheet.weeks} onApplied={onDay} onClose={() => setSheet(null)} /> : null}
     </View>
   );
 }
 
-// The editable part. Its fields live in PlanTab so that they start again when the saved data changes and so a template can fill them.
-function DayEditor({ d, day, form, patch, narrow, onFill, onCopy }: { d: MemberDetail; day: string; form: ReturnType<typeof formOf>; patch: (p: Partial<ReturnType<typeof formOf>>) => void; narrow: boolean; onFill: () => void; onCopy: () => void }) {
+// The editable part. Its fields live in PlanTab so that they start again when the saved data changes .
+function DayEditor({ d, day, form, patch, narrow, onApply, onCopy }: { d: MemberDetail; day: string; form: ReturnType<typeof formOf>; patch: (p: Partial<ReturnType<typeof formOf>>) => void; narrow: boolean; onApply: () => void; onCopy: () => void }) {
   const { m, meals, wa, logs } = d, { me } = useStaff(), { toast, fail } = useToast(), refresh = useRefresh(), lib = useWorkouts().data || [];
   const t = today(), tk = key(t), dd = parse(day), canMark = day <= tk;
   const dm = meals.filter((r) => r.on_date === day), dw = wa.filter((r) => r.on_date === day), w = dw[0];
@@ -131,6 +131,7 @@ function DayEditor({ d, day, form, patch, narrow, onFill, onCopy }: { d: MemberD
 
   return (
     <View style={{ padding: 16, gap: 12 }}>
+      <View style={{ flexDirection: 'row' }}><Button small label="Apply template" onPress={onApply} /></View>
       <T size={14} weight={700} style={{ marginTop: 6 }}>{'Meals for ' + first(m.p.full_name) + ' '}<T small muted>{'(' + (m.diet_type === 'veg' ? 'vegetarian' : 'non-veg') + ')'}</T></T>
       {MEALS.map(([mid, name, time]) => {
         const r = dm.find((x) => x.meal === mid), st = statusOf(mid);
@@ -156,7 +157,6 @@ function DayEditor({ d, day, form, patch, narrow, onFill, onCopy }: { d: MemberD
           </View>
         );
       })}
-      <View style={{ flexDirection: 'row' }}><Button small label="Fill from template" onPress={onFill} /></View>
 
       <T size={14} weight={700} style={{ marginTop: 6 }}>Workout</T>
       {w && canMark ? (

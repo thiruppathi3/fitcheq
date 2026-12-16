@@ -9,8 +9,9 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { LOGIN_OFF, loadMe, signIn } from '@/auth/auth';
 import { adherence, loadMemberData, markWorkout as memberMarkWorkout, mealsFor, saveGoal, saveWeight, setMeal } from '@/data/member';
 import { createMember, loadMemberDetail, logWeight, recordPayment, removeUser, resetPassword, saveBody, saveMemberEdits, sendPaymentNotice, setLoginActive, type MemberDetailsInput } from '@/data/memberDetail';
-import { copyDay, fillWeek, loadDietPlans, markMeal, markWorkout, removeAssignment, saveDay } from '@/data/memberPlan';
-import { createNotice, createTrainer, deleteEvent, deleteFacility, deleteFeePlan, deleteNotice, deleteWorkout, loadEvents, loadFacilities, loadNotices, loadTemplate, saveEvent, saveFacility, saveFeePlan, saveGym, saveTemplate, saveTrainer, saveWorkout } from '@/data/settings';
+import { copyDay, markMeal, markWorkout, removeAssignment, saveDay } from '@/data/memberPlan';
+import { createNotice, createTrainer, deleteEvent, deleteFacility, deleteFeePlan, deleteNotice, deleteWorkout, loadEvents, loadFacilities, loadNotices, saveEvent, saveFacility, saveFeePlan, saveGym, saveTrainer, saveWorkout } from '@/data/settings';
+import { applyTemplates, deleteDietTemplate, loadDietTemplates, saveDietTemplate } from '@/data/templates';
 import { loadActivity, loadFinance, loadPeople, loadPerf, loadWorkouts } from '@/data/staff';
 import type { Me } from '@/data/types';
 import { addDays, key, monday, today } from '@/lib/dates';
@@ -109,20 +110,19 @@ describe('2. trainer builds templates and assigns plans', () => {
     await saveWorkout(t.gym, t.uid, { name: 'WF Full body A', focus: 'Strength (edited)', duration_min: 50, exercises: lib[0].exercises }, lib.find((w) => w.name === 'WF Full body A')!.id);
     expect((await loadWorkouts()).find((w) => w.name === 'WF Full body A')?.duration_min).toBe(50);
   });
-  test('diet templates for this week, veg and non-veg, 7 days × 5 meals', async () => {
+  test('a diet template with veg and non-veg weeks, 7 days × 5 meals each', async () => {
     const t = back('t');
-    for (const type of ['veg', 'nonveg']) {
-      const rows = Array.from({ length: 7 }, (_, d) => ['breakfast', 'midmorning', 'lunch', 'snack', 'dinner'].map((meal) => ({ day: d, meal, items: `${type} ${meal} day ${d + 1}`, kcal: meal === 'midmorning' || meal === 'snack' ? 150 : 450 }))).flat();
-      await saveTemplate(t.gym, t.uid, monday0, type, rows);
-      expect((await loadTemplate(monday0, type))!.fq_diet_items).toHaveLength(35);
-    }
+    for (const x of await loadDietTemplates()) if (x.name.startsWith('WF ')) await deleteDietTemplate(x.id);
+    const meals = (['veg', 'nonveg'] as const).flatMap((type) => Array.from({ length: 7 }, (_, d) => ['breakfast', 'midmorning', 'lunch', 'snack', 'dinner'].map((meal) => ({ diet_type: type, day: d, meal, items: `${type} ${meal} day ${d + 1}`, kcal: meal === 'midmorning' || meal === 'snack' ? 150 : 450, protein_g: null }))).flat());
+    await saveDietTemplate(t.gym, t.uid, { name: 'WF diet', meals });
+    expect((await loadDietTemplates()).find((x) => x.name === 'WF diet')!.meals).toHaveLength(70);
   });
-  test('fill the member’s week from the veg template (and a second fill changes nothing)', async () => {
+  test('apply the veg week to the member (and applying again changes nothing)', async () => {
     const t = back('t');
-    const who = wk({ gymId: t.gym, memberId: mid, by: t.uid });
     await t.sb.from('fq_member_meals').delete().eq('member_id', mid);
-    expect(await fillWeek(who, await loadDietPlans(), 'veg', monday0)).toBe(7);
-    expect(await fillWeek(who, await loadDietPlans(), 'veg', monday0)).toBe(0);
+    const input = { memberId: mid, from: monday0, days: 7, replace: false, diet: (await loadDietTemplates()).find((x) => x.name === 'WF diet')!.id, dietType: 'veg' as const, workout: null };
+    expect((await applyTemplates(input)).meal_days).toBe(7);
+    expect((await applyTemplates(input)).meal_days).toBe(0);
     const D = await detail(mid);
     expect(D.meals.filter((x) => x.on_date === day(0))).toHaveLength(5);
     expect(D.meals.find((x) => x.on_date === day(0) && x.meal === 'lunch')!.items).toMatch(/^veg lunch/);

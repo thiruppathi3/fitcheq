@@ -1,7 +1,7 @@
 // The Diet and workouts tab, ported from the old click-through checks ("plan a day for Rahul", "copy to the next 3 days", "modify a planned day",
-// "fill a week from a template", "Arjun: today"). Sample data, clock fixed to Sunday 6 Dec 2026 10:00.
+// "apply a template", "Arjun: today"). Sample data, clock fixed to Sunday 6 Dec 2026 10:00.
 import { fireEvent, screen, waitFor, within } from '@testing-library/react-native';
-import { setClient } from '@/lib/supabase';
+import { getClient, setClient } from '@/lib/supabase';
 import { FAKE, mountStaff, resize } from '../testUtils';
 import { usePeople } from '../StaffContext';
 import MemberPage from './MemberPage';
@@ -172,37 +172,47 @@ describe('changing a planned day', () => {
   });
 });
 
-describe('Fill from template', () => {
-  test('opens with the member’s own diet chosen', async () => {
-    await show('trainer', RAHUL, 'Rahul Nair', '2026-12-07');
-    await fireEvent.press(button('Fill from template'));
-    await screen.findByText('Fill from a template');
-    expect(screen.getByRole('combobox', { name: 'Template' }).props.accessibilityValue.text).toBe('Vegetarian');       // follows Rahul’s diet
+describe('Apply template', () => {
+  const pick = async (field: string, option: string) => { await fireEvent.press(screen.getByRole('combobox', { name: field })); await fireEvent.press(await screen.findByRole('radio', { name: option })); };
+  const open = async () => { await fireEvent.press(button('Apply template')); await screen.findByRole('combobox', { name: 'Diet template' }); };
+  const chosen = (field: string) => screen.getByRole('combobox', { name: field }).props.accessibilityValue.text;
+  const apply = () => fireEvent.press(screen.getByRole('button', { name: 'Apply' }));
+
+  test('opens on the member’s diet, the day on screen, one week, keeping what is planned', async () => {
+    await show('trainer', RAHUL, 'Rahul Nair', '2026-12-07'); await open();
+    expect(chosen('Diet')).toBe('Vegetarian'); expect(chosen('Start date')).toBe('Mon, 7 Dec 2026'); expect(chosen('How long')).toBe('1 week'); expect(chosen('Days already planned')).toBe('Keep them');
+    await apply(); await toastShows('Choose a diet or workout template');
   });
 
-  test('filling one day puts the template’s meals on screen to edit, then save', async () => {
-    await show('trainer', RAHUL, 'Rahul Nair', '2026-12-07');
-    await fireEvent.press(button('Fill from template')); await screen.findByText('Fill from a template');
-    expect(screen.getByText('Templates are starting points. Change anything after filling.')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Fill' }));
-    await toastShows('Filled. Edit if needed, then press Save.');
-    expect(val('Breakfast').length).toBeGreaterThan(3); expect(val('Dinner').length).toBeGreaterThan(3);
-    expect(strip(MON).getByText('no meals')).toBeTruthy();                                // nothing saved yet
-    await fireEvent.press(button('Save Mon 7')); await toastShows('Saved. Rahul sees it now.');
-    await waitFor(() => expect(strip(MON).getByText('5 meals')).toBeTruthy());
+  test('a diet template fills the week, and a meal can then be changed for this member only', async () => {
+    await show('trainer', RAHUL, 'Rahul Nair', '2026-12-07'); await open();
+    await pick('Diet template', 'Weight loss'); await apply();
+    await toastShows('Applied: meals on 7 days, workouts on 0 days');
+    await waitFor(() => expect(strip(TUE).getByText('5 meals')).toBeTruthy());
+    await waitFor(() => expect(val('Breakfast')).toBe('Moong dal chilla ×2, mint chutney'));
+    await type('Breakfast', 'Dosa x2'); await fireEvent.press(button('Save Mon 7')); await toastShows('Saved. Rahul sees it now.');
+    const { data } = await getClient().from('fq_diet_templates').select('*').eq('name', 'Weight loss').single();
+    expect((data as { meals: { items: string }[] }).meals[0].items).toBe('Moong dal chilla ×2, mint chutney');
   });
 
-  test('"Save 7 days straight away" fills the week and leaves days that already have meals alone', async () => {
+  test('keep leaves a planned day alone; replace overwrites it', async () => {
     await show('trainer', RAHUL, 'Rahul Nair', '2026-12-07');
     await type('Breakfast', 'My own breakfast'); await fireEvent.press(button('Save Mon 7')); await toastShows('Saved. Rahul sees it now.');
     await waitFor(() => expect(strip(MON).getByText('1 meals')).toBeTruthy());
-    await fireEvent.press(button('Fill from template')); await screen.findByText('Fill from a template');
-    await fireEvent.press(screen.getByRole('radio', { name: /Save 7 days from this day straight away/ }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Fill' }));
-    await toastShows('Meals saved for 6 days');
-    await waitFor(() => expect(strip(TUE).getByText('5 meals')).toBeTruthy());
-    expect(strip(MON).getByText('1 meals')).toBeTruthy();                                 // Monday was left alone
-    await fireEvent.press(button(MON)); expect(val('Breakfast')).toBe('My own breakfast');
+    await open(); await pick('Diet template', 'Weight loss'); await apply();
+    await toastShows('Applied: meals on 6 days, workouts on 0 days');
+    expect(val('Breakfast')).toBe('My own breakfast');
+    await open(); await pick('Diet template', 'Weight loss'); await pick('Days already planned', 'Replace them'); await apply();
+    await toastShows('Applied: meals on 7 days, workouts on 0 days');
+    await waitFor(() => expect(val('Breakfast')).toBe('Moong dal chilla ×2, mint chutney'));
+  });
+
+  test('a workout template with replace sets training days and clears rest days', async () => {
+    await show('trainer', RAHUL, 'Rahul Nair', '2026-12-07'); await open();
+    await pick('Workout template', 'Beginner 3 day'); await pick('Days already planned', 'Replace them'); await apply();
+    await toastShows('Applied: meals on 0 days, workouts on 3 days');
+    await waitFor(() => expect(strip(MON).getByText('Full body A')).toBeTruthy());
+    expect(strip(TUE).getByText('rest')).toBeTruthy();
   });
 });
 

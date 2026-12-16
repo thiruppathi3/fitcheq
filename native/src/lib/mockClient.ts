@@ -18,7 +18,7 @@ export function createMockClient(role: PreviewRole, opts: { requests?: boolean }
   let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   let n = 0; const uid = () => '00000000-0000-4000-8000-' + String(++n).padStart(12, '0');
   const G = uid();
-  const db = { fq_deletion_requests: [], fq_gyms: [], fq_profiles: [], fq_trainers: [], fq_members: [], fq_payments: [], fq_notices: [], fq_events: [], fq_facilities: [], fq_workouts: [], fq_workout_assignments: [], fq_diet_plans: [], fq_diet_items: [], fq_diet_logs: [], fq_weight_logs: [], fq_fee_plans: [], fq_member_meals: [] };
+  const db = { fq_deletion_requests: [], fq_gyms: [], fq_profiles: [], fq_trainers: [], fq_members: [], fq_payments: [], fq_notices: [], fq_events: [], fq_facilities: [], fq_workouts: [], fq_workout_assignments: [], fq_diet_plans: [], fq_diet_items: [], fq_diet_logs: [], fq_weight_logs: [], fq_fee_plans: [], fq_member_meals: [], fq_diet_templates: [], fq_workout_templates: [] };
   db.fq_gyms.push({ id: G, name: 'Prozone', address: 'Dindigul, Tamil Nadu', phone: '+91 90000 00001', hours: '', schedule: [0, 1, 2, 3, 4, 5, 6].map((i) => (i === 6 ? { closed: false, slots: [['06:00', '12:00']] } : { closed: false, slots: [['05:30', '10:30'], ['16:00', '22:00']] })), about: 'Strength floor, cardio, functional zone and personal training.' });
   const FEES = [['Monthly', 1, 2800, 'Gym floor and trainer guidance'], ['Quarterly', 3, 7500, 'Save ₹900'], ['Half-yearly', 6, 13500, 'Save ₹3,300'], ['Annual', 12, 24000, 'Save ₹9,600 · 1 diet consult a month']]
     .map(([name, months, fee, details]) => { const f = { id: uid(), gym_id: G, name, months, fee_paise: fee * 100, details, active: true }; db.fq_fee_plans.push(f); return f; });
@@ -84,6 +84,41 @@ export function createMockClient(role: PreviewRole, opts: { requests?: boolean }
     ask(memberProfiles.find((p) => p.full_name === 'Sameer Khan'), 9, 'member');   // past the 7 days they were told: shows "overdue"
     ask(trs[1] || trs[0], 1, 'trainer');
   }
+  // week templates (added last, so the ids above stay as they were)
+  const dietWeek = (name, shift) => ({ id: uid(), gym_id: G, name, created_by: trs[0].id, updated_at: new Date().toISOString(),
+    meals: [['veg', V], ['nonveg', NV]].flatMap(([type, src]) => [0, 1, 2, 3, 4, 5, 6].flatMap((d) => MEALS.map((meal) => { const [items, kcal] = src[meal][(d + shift) % 7].split('|'); return { diet_type: type, day: d, meal, items, kcal: +kcal, protein_g: null }; }))) });
+  db.fq_diet_templates.push(dietWeek('Muscle gain', 2), dietWeek('Weight loss', 0));
+  const workoutWeek = (name, plan) => ({ id: uid(), gym_id: G, name, created_by: trs[0].id, updated_at: new Date().toISOString(),
+    days: plan.map(([day, i]) => ({ day, title: db.fq_workouts[i].name, exercises: db.fq_workouts[i].exercises, note: null, workout_id: db.fq_workouts[i].id })) });
+  db.fq_workout_templates.push(workoutWeek('Beginner 3 day', [[0, 0], [2, 3], [4, 5]]), workoutWeek('Muscle gain 5 day', [[0, 3], [1, 4], [2, 5], [4, 3], [5, 4]]));
+
+  // the database function fq_apply_templates, imitated (the rules are in supabase/migrations/20261216120000_fitcheq_week_templates.sql)
+  function applyTemplates(a) {
+    const diet = db.fq_diet_templates.find((x) => x.id === a.p_diet), week = db.fq_workout_templates.find((x) => x.id === a.p_workout);
+    const [y, mo, da] = a.p_from.split('-').map(Number);
+    let mealDays = 0, workoutDays = 0;
+    for (let i = 0; i < a.p_days; i++) {
+      const date = add(new Date(y, mo - 1, da), i), on = key(date), dow = (date.getDay() + 6) % 7;
+      const mine = (r) => r.member_id === a.p_member && r.on_date === on;
+      const meals = diet ? diet.meals.filter((x) => x.diet_type === a.p_diet_type && x.day === dow) : [];
+      if (meals.length && (a.p_replace || !db.fq_member_meals.some(mine))) {
+        if (a.p_replace) db.fq_member_meals = db.fq_member_meals.filter((r) => !mine(r) || db.fq_diet_logs.some((l) => mine(l) && l.meal === r.meal));
+        const fresh = meals.filter((x) => !db.fq_member_meals.some((r) => mine(r) && r.meal === x.meal));
+        fresh.forEach((x) => db.fq_member_meals.push({ id: uid(), gym_id: G, member_id: a.p_member, on_date: on, meal: x.meal, items: x.items, kcal: x.kcal, protein_g: x.protein_g, updated_by: me.id, updated_at: new Date().toISOString() }));
+        if (fresh.length) mealDays++;
+      }
+      if (week) {
+        if (a.p_replace) db.fq_workout_assignments = db.fq_workout_assignments.filter((r) => !mine(r) || r.status !== 'assigned');
+        const e = week.days.find((x) => x.day === dow);
+        if (e && !db.fq_workout_assignments.some(mine)) {
+          db.fq_workout_assignments.push({ id: uid(), gym_id: G, member_id: a.p_member, on_date: on, workout_id: db.fq_workouts.some((w) => w.id === e.workout_id) ? e.workout_id : null, title: e.title, exercises: clone(e.exercises), note: e.note, assigned_by: me.id, status: 'assigned', created_at: new Date().toISOString() });
+          workoutDays++;
+        }
+      }
+    }
+    return { meal_days: mealDays, workout_days: workoutDays };
+  }
+
   const me = role === 'owner' ? owner : role === 'trainer' ? trs[0] : memberProfiles[0];
 
   // ---------- a small query engine with the same API the app uses ----------
@@ -156,6 +191,7 @@ export function createMockClient(role: PreviewRole, opts: { requests?: boolean }
   const client = {
     from: (t) => new Q(t),
     rpc: async (name, a) => {
+      if (name === 'fq_apply_templates') return { data: applyTemplates(a), error: null };
       if (name === 'fq_mark_my_workout') { const w = db.fq_workout_assignments.find((x) => x.id === a.p_id && x.member_id === me.id); if (!w) return { error: { message: 'Workout not found' } }; w.status = a.p_status; return { data: null, error: null }; }
       if (name === 'fq_update_my_goal') { const m3 = db.fq_members.find((x) => x.profile_id === me.id); Object.assign(m3, { diet_type: a.p_diet_type, target_weight: a.p_target_weight ?? m3.target_weight, goal: a.p_goal || m3.goal, height_cm: a.p_height_cm ?? m3.height_cm }); return { data: null, error: null }; }
       return { error: { message: 'Unknown' } };

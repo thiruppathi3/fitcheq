@@ -16,8 +16,6 @@ interface Api {
   filter: 'mine' | 'all'; toggleFilter: () => void;
   // the 7 / 14 / 30 day window and the owner's trainer filter, shared by Client and Trainer performance
   win: number; setWin: (d: number) => void; ctrainer: string; setCtrainer: (id: string) => void;
-  // the diet and week the Diet templates page was left on (the old page kept these until a reload)
-  dietType: string; setDietType: (t: string) => void; dietOff: number; setDietOff: (o: number) => void;
   // the members this person works with: everyone for the owner or when "all" is chosen, otherwise their own clients
   myList: (P: People) => Person[];
 }
@@ -28,14 +26,14 @@ export function StaffProvider({ children }: { children: ReactNode }) {
   const { me } = useSession();
   const qc = useQueryClient();
   const [filter, setFilter] = useState<'mine' | 'all'>('mine');
-  const [creds, setCreds] = useState<Creds | null>(null), [win, setWin] = useState(14), [ctrainer, setCtrainer] = useState(''), [dietType, setDietType] = useState('veg'), [dietOff, setDietOff] = useState(0);
+  const [creds, setCreds] = useState<Creds | null>(null), [win, setWin] = useState(14), [ctrainer, setCtrainer] = useState('');
   const isAdmin = me?.profile.role === 'admin';
   // the workout library is wanted by several screens; start loading it straight away
   useEffect(() => { if (me) void qc.prefetchQuery({ queryKey: ['workouts'], queryFn: loadWorkouts }); }, [me, qc]);
   const api = useMemo<Api | null>(() => (me ? {
-    me, isAdmin, showCredentials: setCreds, win, setWin, ctrainer, setCtrainer, dietType, setDietType, dietOff, setDietOff, filter, toggleFilter: () => setFilter((f) => (f === 'all' ? 'mine' : 'all')),
+    me, isAdmin, showCredentials: setCreds, win, setWin, ctrainer, setCtrainer, filter, toggleFilter: () => setFilter((f) => (f === 'all' ? 'mine' : 'all')),
     myList: (P) => (isAdmin || filter === 'all' ? P.members : P.members.filter((m) => m.trainer_id === me.user.id)),
-  } : null), [me, isAdmin, filter, win, ctrainer, dietType, dietOff]);
+  } : null), [me, isAdmin, filter, win, ctrainer]);
   if (!api) return null;
   return <Ctx.Provider value={api}>{children}{creds ? <CredentialsSheet name={creds.name} phone={creds.phone} pass={creds.pass} gym={api.me.gym.name} onClose={() => setCreds(null)} /> : null}</Ctx.Provider>;
 }

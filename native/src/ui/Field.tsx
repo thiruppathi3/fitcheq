@@ -26,7 +26,7 @@ export function SelectField({ label, value, options, onChange, style, hideLabel 
     <View style={[{ gap: 6 }, style]}>
       {hideLabel ? null : <T muted small weight={600}>{label}</T>}
       <Pressable accessibilityRole="combobox" accessibilityLabel={label} accessibilityValue={{ text: cur ? cur[1] : '' }} onPress={() => setOpen(true)} style={[s.input, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }]}>
-        <Text style={{ fontFamily: fw[400], fontSize: 16, color: colors.fg }}>{cur ? cur[1] : ''}</Text>
+        <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fw[400], fontSize: 16, color: colors.fg }}>{cur ? cur[1] : ''}</Text>
         <View style={{ transform: [{ rotate: '90deg' }] }}><Icon name="chev" size={16} color={colors.faint} /></View>
       </Pressable>
       {open ? (

@@ -51,6 +51,12 @@ export interface ActivityNote { member_id: string; created_at: string }
 export interface Activity { wa: ActivityWorkout[]; logs: ActivityLog[]; notes: ActivityNote[] }
 export interface WorkoutTemplate { id: string; gym_id: string; name: string; focus: string | null; duration_min: number | null; exercises: Exercise[] }
 
+// ---- week templates: a Monday-to-Sunday plan not tied to dates. day 0 = Monday ----
+export interface TemplateMeal { diet_type: DietType; day: number; meal: string; items: string; kcal: number | null; protein_g: number | null }
+export interface DietTemplate { id: string; gym_id: string; name: string; meals: TemplateMeal[]; created_by: string | null; updated_at: string }
+export interface TemplateDay { day: number; title: string; exercises: Exercise[]; note: string | null; workout_id: string | null }   // no entry for a day = rest
+export interface WeekTemplate { id: string; gym_id: string; name: string; days: TemplateDay[]; created_by: string | null; updated_at: string }
+
 // ---- a member's page in the staff app ----
 export interface Payment { id: string; amount_paise: number; paid_on: string; period_until: string; method: string | null; note: string | null }
 export interface DetailWorkout extends WorkoutAssignment { workout_id: string | null; member_id?: string; gym_id?: string; created_at?: string }

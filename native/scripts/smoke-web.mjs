@@ -262,7 +262,7 @@ async function layoutChecks(role, { s, ev, ok, until, click, text }) {
     ok(!!badge && !!label && (label.left >= badge.right - 1 || label.top >= badge.bottom - 1), 'on a phone the "14 days" label does not cover the last-workout badge');
     ok(!!label && label.bottom - label.top < 26, 'on a phone the "14 days" label stays on one line');
     await click('Arjun Mehta');
-    await until(async () => ((await text()) || '').includes('Fill from template'));
+    await until(async () => ((await text()) || '').includes('Apply template'));
     await sleep(500);
     const first = await box(`document.querySelector('[aria-label^="Plan for Today"]')`);
     ok(!!first && first.left >= 0 && first.left < 40, 'the day strip on a member’s plan starts at Today');

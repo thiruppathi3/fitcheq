@@ -1,7 +1,6 @@
 // What the owner's settings screens write: trainers and fee plans. Ported from trainerSheet() and feeSheet() in js/staff.js.
 import { adminCall, q } from '@/auth/auth';
 import { addDays, fmt, key, today } from '@/lib/dates';
-import type { DietItem } from '@/lib/plan';
 import type { Schedule } from '@/lib/hours';
 import { getClient } from '@/lib/supabase';
 import type { Facility, GymEvent, Notice, WorkoutTemplate } from './types';
@@ -51,17 +50,7 @@ export const createNotice = (gymId: string, userId: string, row: { member_id: st
   q(getClient().from('fq_notices').insert({ gym_id: gymId, member_id: row.member_id, kind: 'general', title: row.title, body: row.body, created_by: userId }));
 export const deleteNotice = (id: string) => q(getClient().from('fq_notices').delete().eq('id', id));
 
-// ---- diet templates and the workout library ----
-export interface TemplateRow { day: number; meal: string; items: string; kcal: number | null }
-export const loadTemplate = (weekStart: string, type: string) =>
-  q<{ id: string; fq_diet_items: DietItem[] } | null>(getClient().from('fq_diet_plans').select('id, fq_diet_items(*)').eq('week_start', weekStart).eq('diet_type', type).maybeSingle());
-// the week's template for that diet is replaced by these meals
-export async function saveTemplate(gymId: string, userId: string, weekStart: string, type: string, rows: TemplateRow[]) {
-  const plan = await q<{ id: string }>(getClient().from('fq_diet_plans').upsert({ gym_id: gymId, week_start: weekStart, diet_type: type, created_by: userId, updated_at: new Date().toISOString() }, { onConflict: 'gym_id,week_start,diet_type' }).select('id').single());
-  await q(getClient().from('fq_diet_items').delete().eq('plan_id', plan.id));
-  await q(getClient().from('fq_diet_items').insert(rows.map((r) => ({ ...r, plan_id: plan.id, gym_id: gymId }))));
-}
-
+// ---- the workout library ----
 export type WorkoutInput = Pick<WorkoutTemplate, 'name' | 'focus' | 'duration_min' | 'exercises'>;
 export async function saveWorkout(gymId: string, userId: string, row: WorkoutInput, id?: string) {
   if (id) await q(getClient().from('fq_workouts').update({ gym_id: gymId, ...row }).eq('id', id));
